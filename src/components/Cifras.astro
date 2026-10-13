@@ -1,0 +1,74 @@
+---
+// Cifras: las automáticas (calculadas desde Competencias) + las que capture la mesa.
+import { t, type Idioma } from '../i18n/ui';
+import { unica } from '../lib/contenido';
+import { cifras } from '../lib/logros';
+import { tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+  /** Fondo oscuro. */
+  oscuro?: boolean;
+}
+const { lang, oscuro = false } = Astro.props;
+const c = await cifras();
+const extra = (await unica('paginaPatrocinadores')).data.cifras_extra;
+const lista = [
+  ...extra.map((x) => ({ valor: x.valor, etiqueta: tr(lang, x.etiqueta, x.etiqueta_en) })),
+  { valor: String(c.anios), etiqueta: t(lang, 'cifra.anios') },
+  { valor: String(c.torneos), etiqueta: t(lang, 'cifra.torneos') },
+  { valor: String(c.podios), etiqueta: t(lang, 'cifra.podios') },
+  { valor: String(c.internacionales), etiqueta: t(lang, 'cifra.internacionales') },
+].filter((x) => x.valor !== '0');
+---
+
+{c.torneos > 0 && (
+  <dl class:list={['cifras', { 'cifras--oscuro': oscuro }]}>
+    {lista.map((x) => (
+      <div>
+        <dt>{x.etiqueta}</dt>
+        <dd>{x.valor}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--e-3);
+    margin: 0;
+  }
+  .cifras div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: var(--e-4);
+    border-radius: var(--radio-l);
+    background: var(--blanco);
+    border: 1px solid var(--gris-claro);
+  }
+  .cifras dd {
+    margin: 0;
+    font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--marino);
+  }
+  .cifras dt {
+    margin-top: var(--e-2);
+    font-size: var(--t-s);
+    color: var(--gris);
+    font-weight: 600;
+  }
+  .cifras--oscuro div {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.2);
+  }
+  .cifras--oscuro dd {
+    color: var(--acento);
+  }
+  .cifras--oscuro dt {
+    color: rgb(255 255 255 / 0.9);
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import NoticiaVista from '../../../views/NoticiaVista.astro';
+import { rutasNoticias } from '../../../lib/contenido';
+
+export async function getStaticPaths() {
+  return rutasNoticias();
+}
+interface Props {
+  noticia: CollectionEntry<'noticias'>;
+}
+const { noticia } = Astro.props;
+---
+
+<NoticiaVista lang="en" noticia={noticia} />

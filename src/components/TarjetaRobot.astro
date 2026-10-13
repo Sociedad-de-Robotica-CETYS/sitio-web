@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { resolver } from '../lib/contenido';
+import { langSi, trL, tr } from '../lib/traduccion';
+import MarcaEjemplo from './MarcaEjemplo.astro';
+
+interface Props {
+  lang: Idioma;
+  robot: CollectionEntry<'robots'>;
+  /** Nivel del título (h2 en listados, h3 dentro de secciones). */
+  nivel?: 'h2' | 'h3';
+}
+const { lang, robot, nivel: Titulo = 'h3' } = Astro.props;
+const d = robot.data;
+const resumen = trL(lang, d.resumen, d.en.resumen);
+const alt = tr(lang, d.foto_principal_alt, d.en.foto_principal_alt);
+const categorias = (await Promise.all(d.categorias.map((c) => resolver('categorias', c)))).filter((c) => !!c);
+---
+
+<article class="tarjeta">
+  <div class="tarjeta__imagen">
+    <Image src={d.foto_principal} alt={alt} widths={[400, 640, 800]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
+  </div>
+  <div class="tarjeta__cuerpo">
+    <ul class="lista-insignias">
+      <li><MarcaEjemplo lang={lang} si={d.ejemplo} /></li>
+      {categorias.map((c) => (
+        <li><span class="insignia">{tr(lang, c.data.nombre, c.data.en.nombre)}</span></li>
+      ))}
+      {d.estado !== 'activo' && <li><span class="insignia">{t(lang, `estado.${d.estado}`)}</span></li>}
+    </ul>
+    <Titulo><a class="tarjeta__enlace" href={url(lang, `robots/${robot.id}`)}>{d.nombre}</a></Titulo>
+    <p lang={langSi(lang, resumen.lang)}>{resumen.texto}</p>
+  </div>
+</article>

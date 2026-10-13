@@ -1,0 +1,10 @@
+# Texto propuesto (revisar con docs/VERIFICACION-DATOS-SEMBRADOS.md).
+ejemplo: false
+titulo: Noticias
+intro: Lo más reciente del equipo, de los torneos y de nuestros proyectos.
+mensaje_vacio: Todavía no hay noticias publicadas. Síguenos en Instagram para enterarte de todo.
+seo: {}
+en:
+  titulo: News
+  intro: The latest from the team, our tournaments and our projects.
+  mensaje_vacio: No news yet. Follow us on Instagram to stay up to date.

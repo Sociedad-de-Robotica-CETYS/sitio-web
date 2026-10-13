@@ -1,0 +1,14 @@
+ejemplo: false
+nombre: RoboGames
+anio: 2018
+sede: California, EUA
+ambito: internacional
+rol: participamos
+resultados:
+  - categoria: sumobot-3kg-autonomo
+    categoria_torneo: Sumobot 3 kg Autónomo
+    lugar: participacion
+  - categoria: hockeybot
+    categoria_torneo: Hockeybot
+    lugar: participacion
+destacado: false

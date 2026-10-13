@@ -1,0 +1,13 @@
+ejemplo: true
+nombre: "[EJEMPLO] Principal"
+orden: 10
+aporte: "[EJEMPLO] Por definir"
+beneficios:
+  - texto: "[EJEMPLO] Logo en los robots y en los uniformes del equipo"
+    texto_en: "[EXAMPLE] Logo on the robots and team uniforms"
+  - texto: "[EJEMPLO] Logo grande en el sitio web y en redes sociales"
+    texto_en: "[EXAMPLE] Large logo on the website and social media"
+  - texto: "[EJEMPLO] Visita al laboratorio y demostración de robots"
+en:
+  nombre: "[EXAMPLE] Title sponsor"
+  aporte: "[EXAMPLE] To be defined"

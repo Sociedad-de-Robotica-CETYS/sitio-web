@@ -1,0 +1,67 @@
+---
+// Tarjeta de un logro destacado: el mejor resultado de una competencia.
+import { Image } from 'astro:assets';
+import emblema from '../assets/marca/emblema.png';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import type { Logro } from '../lib/logros';
+import { langSi, trL, tr } from '../lib/traduccion';
+import InsigniaLugar from './InsigniaLugar.astro';
+import MarcaEjemplo from './MarcaEjemplo.astro';
+
+interface Props {
+  lang: Idioma;
+  logro: Logro;
+}
+const { lang, logro } = Astro.props;
+const c = logro.competencia.data;
+const nombre = trL(lang, c.nombre, c.en.nombre);
+const categoria = logro.categoria ? tr(lang, logro.categoria.data.nombre, logro.categoria.data.en.nombre) : undefined;
+const alt = tr(lang, c.foto_principal_alt, c.en.foto_principal_alt) ?? '';
+---
+
+<article class="tarjeta logro">
+  <div class="tarjeta__imagen">
+    {c.foto_principal ? (
+      <Image src={c.foto_principal} alt={alt} widths={[400, 640]} sizes="(min-width: 64rem) 22rem, 92vw" />
+    ) : (
+      <div class="logro__sin-imagen"><Image src={emblema} alt="" width={80} height={80} /></div>
+    )}
+  </div>
+  <div class="tarjeta__cuerpo">
+    <p class="logro__arriba">
+      <InsigniaLugar lang={lang} lugar={logro.resultado.lugar} compartido={logro.resultado.lugar_compartido} />
+      <span>{c.anio} · {t(lang, `ambito.${c.ambito}`)}</span>
+      <MarcaEjemplo lang={lang} si={c.ejemplo} />
+    </p>
+    <h3 lang={langSi(lang, nombre.lang)}>
+      <a class="tarjeta__enlace" href={`${url(lang, 'competencias')}#${logro.competencia.id}`}>{nombre.texto}</a>
+    </h3>
+    {categoria && <p>{categoria}{logro.robot && ` · ${logro.robot.data.nombre}`}</p>}
+  </div>
+</article>
+
+<style>
+  .logro__arriba {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-2);
+    font-size: var(--t-xs) !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .logro__sin-imagen {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--marino), var(--marino-900));
+  }
+  .logro__sin-imagen :global(img) {
+    width: 5rem;
+    height: 5rem;
+    filter: brightness(0) invert(1);
+    opacity: 0.5;
+  }
+</style>

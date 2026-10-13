@@ -1,0 +1,48 @@
+---
+// Galería de fotos optimizadas, con texto alternativo en el idioma de la página.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Idioma } from '../i18n/ui';
+import { tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+  fotos: { imagen: ImageMetadata; alt: string; alt_en?: string }[];
+}
+const { lang, fotos } = Astro.props;
+---
+
+{fotos.length > 0 && (
+  <ul class="galeria">
+    {fotos.map((f) => (
+      <li>
+        <a href={f.imagen.src} target="_blank" rel="noopener">
+          <Image src={f.imagen} alt={tr(lang, f.alt, f.alt_en)} widths={[320, 480, 720]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .galeria {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+  .galeria a {
+    display: block;
+    border-radius: var(--radio);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--marino-100);
+  }
+  .galeria :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

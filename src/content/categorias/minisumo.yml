@@ -1,0 +1,9 @@
+ejemplo: false
+nombre: Minisumo
+modo: autonomo
+peso_maximo: 500 g
+descripcion: Robots autónomos de hasta 500 g que intentan sacar a su oponente de un dohyo circular.
+orden: 10
+en:
+  nombre: Minisumo
+  descripcion: Autonomous robots of up to 500 g that try to push their opponent out of a circular ring.

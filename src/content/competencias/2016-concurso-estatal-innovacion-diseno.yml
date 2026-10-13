@@ -1,0 +1,13 @@
+ejemplo: false
+nombre: Concurso Estatal de Innovación y Diseño
+anio: 2016
+ambito: estatal
+rol: participamos
+resultados:
+  - categoria: otra
+    lugar: primero
+  - categoria: otra
+    lugar: tercero
+destacado: false
+en:
+  nombre: State Innovation and Design Contest

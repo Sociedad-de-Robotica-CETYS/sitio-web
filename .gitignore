@@ -1,0 +1,39 @@
+# Dependencias
+node_modules/
+
+# Salida del build y tipos generados
+dist/
+.astro/
+
+# Cloudflare (wrangler): estado local y secretos para desarrollo
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Variables de entorno y secretos (nunca se suben)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credenciales*
+
+# Registros
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Configuración local de Claude Code (rutas de esta computadora)
+.claude/

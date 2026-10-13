@@ -1,0 +1,9 @@
+ejemplo: true
+nombre: "[EJEMPLO] Oro"
+orden: 20
+aporte: "[EJEMPLO] Por definir"
+beneficios:
+  - texto: "[EJEMPLO] Logo mediano en el sitio web"
+  - texto: "[EJEMPLO] Mención en redes después de cada torneo"
+en:
+  nombre: "[EXAMPLE] Gold"

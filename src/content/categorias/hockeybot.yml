@@ -1,0 +1,8 @@
+ejemplo: false
+nombre: Hockeybot
+modo: otro
+descripcion: Robots que juegan partidos de hockey en equipo.
+orden: 70
+en:
+  nombre: Hockeybot
+  descripcion: Robots that play hockey matches as a team.

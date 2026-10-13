@@ -1,0 +1,8 @@
+ejemplo: false
+nombre: Otra categoría
+modo: otro
+descripcion: Para resultados cuya categoría no se registró o no está en la lista.
+orden: 999
+en:
+  nombre: Other category
+  descripcion: For results whose category was not recorded or is not in the list.

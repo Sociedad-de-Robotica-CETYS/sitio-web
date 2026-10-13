@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Markdown from '../components/Markdown.astro';
+import MarcaEjemplo from '../components/MarcaEjemplo.astro';
+import TarjetaPersona from '../components/TarjetaPersona.astro';
+import Base from '../layouts/Base.astro';
+import { fechaLegible, t, type Idioma } from '../i18n/ui';
+import { consejos, listaMentores, unica } from '../lib/contenido';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('nosotros');
+const d = pagina.data;
+const intro = trL(lang, d.intro, d.en.intro);
+const historia = trL(lang, d.historia, d.en.historia);
+const mision = trL(lang, d.mision, d.en.mision);
+const vision = trL(lang, d.vision, d.en.vision);
+const { actual, anteriores } = await consejos();
+const mentores = await listaMentores();
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+---
+
+<Base
+  lang={lang}
+  ruta="nosotros"
+  titulo={t(lang, 'nav.nosotros')}
+  descripcion={intro.texto}
+  imagen={d.foto_grupo}
+  imagenAlt={tr(lang, d.foto_grupo_alt, d.en.foto_grupo_alt)}
+  seo={d.seo}
+  traducida={traduccion.nosotros(pagina)}
+>
+  <EncabezadoPagina
+    titulo={t(lang, 'nav.nosotros')}
+    antetitulo={`${t(lang, 'nosotros.desde')} ${d.anio_fundacion}`}
+    intro={intro.texto}
+    introLang={L(intro)}
+  />
+
+  <section class="seccion">
+    <div class="contenedor historia">
+      <div>
+        <h2>{t(lang, 'nosotros.historia')}</h2>
+        <Markdown texto={historia.texto} lang={L(historia)} />
+      </div>
+      {d.foto_grupo && (
+        <Image
+          class="historia__foto"
+          src={d.foto_grupo}
+          alt={tr(lang, d.foto_grupo_alt, d.en.foto_grupo_alt) ?? ''}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 64rem) 30rem, 100vw"
+        />
+      )}
+    </div>
+  </section>
+
+  <section class="seccion seccion--suave">
+    <div class="contenedor rejilla mision-vision">
+      <div class="tarjeta"><div class="tarjeta__cuerpo">
+        <h2>{t(lang, 'nosotros.mision')}</h2>
+        <p lang={L(mision)}>{mision.texto}</p>
+      </div></div>
+      <div class="tarjeta"><div class="tarjeta__cuerpo">
+        <h2>{t(lang, 'nosotros.vision')}</h2>
+        <p lang={L(vision)}>{vision.texto}</p>
+      </div></div>
+    </div>
+  </section>
+
+  {actual && (
+    <section class="seccion" id="consejo">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'nosotros.consejo')} {actual.data.periodo}</h2>
+          <MarcaEjemplo lang={lang} si={actual.data.ejemplo} />
+        </div>
+        {actual.data.foto_grupo && (
+          <Image
+            class="consejo__foto"
+            src={actual.data.foto_grupo}
+            alt={tr(lang, actual.data.foto_grupo_alt, actual.data.en.foto_grupo_alt) ?? ''}
+            widths={[640, 1024, 1400]}
+            sizes="100vw"
+          />
+        )}
+        <div class="rejilla rejilla--chica">
+          {actual.data.integrantes.map((p) => {
+            const puesto = trL(lang, p.puesto, p.puesto_en);
+            const carrera = p.carrera ? trL(lang, p.carrera, p.carrera_en) : undefined;
+            return (
+              <TarjetaPersona
+                lang={lang}
+                nombre={p.nombre}
+                puesto={puesto.texto}
+                puestoLang={L(puesto)}
+                detalle={carrera?.texto}
+                detalleLang={carrera ? L(carrera) : undefined}
+                foto={p.foto}
+              />
+            );
+          })}
+        </div>
+        {d.mostrar_consejos_anteriores && anteriores.length > 0 && (
+          <details class="plegable consejos-anteriores">
+            <summary>{t(lang, 'nosotros.consejosAnteriores')}</summary>
+            <div class="lista-plegables">
+              {anteriores.map((c) => (
+                <div>
+                  <h3>{c.data.periodo} <MarcaEjemplo lang={lang} si={c.data.ejemplo} /></h3>
+                  <ul>
+                    {c.data.integrantes.map((p) => {
+                      const puesto = trL(lang, p.puesto, p.puesto_en);
+                      return <li>{p.nombre} — <span lang={L(puesto)}>{puesto.texto}</span></li>;
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+    </section>
+  )}
+
+  {mentores.length > 0 && (
+    <section class="seccion seccion--suave" id="mentores">
+      <div class="contenedor">
+        <h2>{t(lang, 'nosotros.mentores')}</h2>
+        <div class="rejilla rejilla--chica">
+          {mentores.map((m) => {
+            const cargo = trL(lang, m.cargo, m.cargo_en);
+            return <TarjetaPersona lang={lang} nombre={m.nombre} puesto={cargo.texto} puestoLang={L(cargo)} foto={m.foto} />;
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {d.prensa.length > 0 && (
+    <section class="seccion" id="prensa">
+      <div class="contenedor">
+        <h2>{t(lang, 'nosotros.prensa')}</h2>
+        <ul class="prensa">
+          {d.prensa.map((p) => {
+            const titulo = trL(lang, p.titulo, p.titulo_en);
+            return (
+              <li>
+                <span class="antetitulo">{p.medio}{p.fecha && ` · ${fechaLegible(lang, p.fecha)}`}</span>
+                {p.url ? (
+                  <a href={p.url} rel="noopener" target="_blank" lang={L(titulo)}>{titulo.texto}</a>
+                ) : (
+                  <span lang={L(titulo)}>{titulo.texto}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .historia {
+    display: grid;
+    gap: var(--e-6);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .historia {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+  .historia :global(.historia__foto),
+  :global(.consejo__foto) {
+    border-radius: var(--radio-l);
+    width: 100%;
+    margin-bottom: var(--e-5);
+  }
+  .mision-vision h2 {
+    font-size: var(--t-l);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mision-vision p {
+    font-size: var(--t-m);
+    color: var(--texto);
+  }
+  .consejos-anteriores {
+    margin-top: var(--e-6);
+  }
+  .consejos-anteriores h3 {
+    font-size: 1.1rem;
+    margin-bottom: var(--e-2);
+  }
+  .consejos-anteriores ul {
+    margin: 0;
+  }
+  .prensa {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-4);
+    max-width: var(--ancho-texto);
+  }
+  .prensa li {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--e-4);
+    border-bottom: 1px solid var(--gris-claro);
+  }
+  .prensa a {
+    font-weight: 700;
+    font-size: var(--t-m);
+  }
+</style>

@@ -1,0 +1,37 @@
+# EJEMPLO hasta que la mesa revise los textos del inicio y desmarque "Contenido de EJEMPLO".
+ejemplo: true
+hero_titulo: Robótica competitiva desde Tijuana
+hero_texto: "[EJEMPLO] Somos la Sociedad de Robótica CETYS: estudiantes que diseñan, construyen y programan robots para competir en torneos nacionales e internacionales."
+hero_imagen: ../../assets/ejemplos/ejemplo-foto.webp
+hero_imagen_alt: "[EJEMPLO] Integrantes de la SRC con sus robots en un torneo"
+que_hacemos: |
+  La Sociedad de Robótica CETYS es un grupo estudiantil de CETYS Universidad Campus Tijuana que busca aprender y superarse en el área de la robótica competitiva.
+
+  Participamos y representamos a la universidad en eventos de robótica de nivel regional, nacional e internacional, y buscamos fomentar la competencia dentro de la comunidad estudiantil.
+pilares:
+  - titulo: Competimos
+    titulo_en: We compete
+    texto: "[EJEMPLO] Representamos a CETYS en torneos como RoboGames, Bajabot y el Torneo Nacional de la UTT."
+    texto_en: "[EXAMPLE] We represent CETYS at tournaments such as RoboGames, Bajabot and the UTT National Tournament."
+  - titulo: Aprendemos
+    titulo_en: We learn
+    texto: "[EJEMPLO] Cada generación nueva empieza con el curso de FinderBot: diseño, electrónica y programación desde cero."
+    texto_en: "[EXAMPLE] Every new class starts with the FinderBot course: design, electronics and programming from scratch."
+  - titulo: Inspiramos
+    titulo_en: We inspire
+    texto: "[EJEMPLO] Llevamos la robótica a más jóvenes con demostraciones y talleres."
+    texto_en: "[EXAMPLE] We bring robotics to more young people through demos and workshops."
+cta_unete_texto: "[EJEMPLO] ¿Estudias en CETYS? Aprende robótica desde cero con el curso de FinderBot."
+cta_patrocina_texto: "[EJEMPLO] Impulsa a estudiantes que representan a México en torneos internacionales."
+mostrar_cifras: true
+seo: {}
+en:
+  hero_titulo: Competitive robotics from Tijuana
+  hero_texto: "[EXAMPLE] We are the CETYS Robotics Society: students who design, build and program robots to compete in national and international tournaments."
+  hero_imagen_alt: "[EXAMPLE] SRC members with their robots at a tournament"
+  que_hacemos: |
+    The CETYS Robotics Society is a student organization at CETYS Universidad, Tijuana campus, whose members strive to learn and excel in competitive robotics.
+
+    We represent the university at regional, national and international robotics events, and we aim to foster friendly competition within the student community.
+  cta_unete_texto: "[EXAMPLE] Studying at CETYS? Learn robotics from scratch with the FinderBot course."
+  cta_patrocina_texto: "[EXAMPLE] Support students who represent Mexico at international tournaments."

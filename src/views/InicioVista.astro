@@ -1,0 +1,260 @@
+---
+import { Image } from 'astro:assets';
+import Cifras from '../components/Cifras.astro';
+import LogoDestacado from '../components/LogroDestacado.astro';
+import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
+import Markdown from '../components/Markdown.astro';
+import TarjetaNoticia from '../components/TarjetaNoticia.astro';
+import TarjetaRobot from '../components/TarjetaRobot.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { noticiasOrdenadas, patrocinadoresPorNivel, robotsOrdenados, unica } from '../lib/contenido';
+import { destacados } from '../lib/logros';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('inicio');
+const d = pagina.data;
+const titulo = trL(lang, d.hero_titulo, d.en.hero_titulo);
+const texto = trL(lang, d.hero_texto, d.en.hero_texto);
+const queHacemos = trL(lang, d.que_hacemos, d.en.que_hacemos);
+const ctaUnete = d.cta_unete_texto ? trL(lang, d.cta_unete_texto, d.en.cta_unete_texto) : undefined;
+const ctaPatrocina = d.cta_patrocina_texto ? trL(lang, d.cta_patrocina_texto, d.en.cta_patrocina_texto) : undefined;
+
+const robots = await robotsOrdenados();
+const robotsInicio = (robots.some((r) => r.data.destacado) ? robots.filter((r) => r.data.destacado) : robots.filter((r) => r.data.estado !== 'retirado')).slice(0, 3);
+const noticias = (await noticiasOrdenadas()).slice(0, 3);
+const logros = await destacados(3);
+const { activos } = await patrocinadoresPorNivel();
+const general = (await unica('general')).data;
+const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo);
+---
+
+<Base
+  lang={lang}
+  ruta=""
+  descripcion={texto.texto}
+  imagen={d.hero_imagen}
+  imagenAlt={tr(lang, d.hero_imagen_alt, d.en.hero_imagen_alt)}
+  seo={d.seo}
+  traducida={traduccion.inicio(pagina)}
+>
+  <section class="heroe seccion--oscura">
+    <div class="contenedor heroe__rejilla">
+      <div class="heroe__texto">
+        <span class="antetitulo">{nombreSitio}</span>
+        <h1 lang={langSi(lang, titulo.lang)}>{titulo.texto}</h1>
+        <p class="heroe__bajada" lang={langSi(lang, texto.lang)}>{texto.texto}</p>
+        <div class="grupo-botones">
+          <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.patrocina')}</a>
+          <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
+        </div>
+      </div>
+      {d.hero_imagen && (
+        <div class="heroe__imagen">
+          <Image
+            src={d.hero_imagen}
+            alt={tr(lang, d.hero_imagen_alt, d.en.hero_imagen_alt) ?? ''}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 64rem) 34rem, 100vw"
+            priority
+          />
+        </div>
+      )}
+    </div>
+  </section>
+
+  {d.mostrar_cifras && (
+    <section class="seccion seccion--suave" aria-label={t(lang, 'inicio.logros')}>
+      <div class="contenedor">
+        <Cifras lang={lang} />
+      </div>
+    </section>
+  )}
+
+  <section class="seccion">
+    <div class="contenedor que-hacemos">
+      <div>
+        <h2>{t(lang, 'inicio.queHacemos')}</h2>
+        <Markdown texto={queHacemos.texto} lang={langSi(lang, queHacemos.lang)} />
+      </div>
+      {d.pilares.length > 0 && (
+        <ul class="pilares">
+          {d.pilares.map((p) => {
+            const pt = trL(lang, p.titulo, p.titulo_en);
+            const px = p.texto ? trL(lang, p.texto, p.texto_en) : undefined;
+            return (
+              <li>
+                <h3 lang={langSi(lang, pt.lang)}>{pt.texto}</h3>
+                {px && <p lang={langSi(lang, px.lang)}>{px.texto}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  {logros.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.logros')}</h2>
+          <a class="enlace-flecha" href={url(lang, 'competencias')}>{t(lang, 'boton.verCompetencias')}</a>
+        </div>
+        <div class="rejilla">
+          {logros.map((l) => <LogoDestacado lang={lang} logro={l} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {robotsInicio.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.robots')}</h2>
+          <a class="enlace-flecha" href={url(lang, 'robots')}>{t(lang, 'boton.verRobots')}</a>
+        </div>
+        <div class="rejilla">
+          {robotsInicio.map((r) => <TarjetaRobot lang={lang} robot={r} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="seccion seccion--oscura">
+    <div class="contenedor llamados">
+      <div class="llamado">
+        <h2>{t(lang, 'boton.unete')}</h2>
+        {ctaUnete && <p lang={langSi(lang, ctaUnete.lang)}>{ctaUnete.texto}</p>}
+        <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'nav.unete')}</a>
+      </div>
+      <div class="llamado">
+        <h2>{t(lang, 'boton.patrocina')}</h2>
+        {ctaPatrocina && <p lang={langSi(lang, ctaPatrocina.lang)}>{ctaPatrocina.texto}</p>}
+        <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.verPatrocinio')}</a>
+      </div>
+    </div>
+  </section>
+
+  {noticias.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.noticias')}</h2>
+          <a class="enlace-flecha" href={url(lang, 'noticias')}>{t(lang, 'boton.verNoticias')}</a>
+        </div>
+        <div class="rejilla">
+          {noticias.map((n) => <TarjetaNoticia lang={lang} noticia={n} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {activos.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.patrocinadores')}</h2>
+          <a class="enlace-flecha" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.verPatrocinio')}</a>
+        </div>
+        <LogosPatrocinadores lang={lang} patrocinadores={activos} />
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .heroe {
+    background:
+      radial-gradient(60rem 30rem at 85% 0%, rgb(11 74 134 / 0.9), transparent 60%),
+      var(--marino-900);
+    padding-block: var(--e-7) var(--e-8);
+  }
+  .heroe__rejilla {
+    display: grid;
+    gap: var(--e-6);
+    align-items: center;
+  }
+  .heroe h1 {
+    font-size: var(--t-xxl);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin-bottom: var(--e-4);
+  }
+  .heroe__bajada {
+    font-size: var(--t-l);
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.92);
+    max-width: 36rem;
+    margin-bottom: var(--e-6);
+  }
+  .heroe__imagen {
+    border-radius: var(--radio-l);
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+    aspect-ratio: 4 / 3;
+  }
+  .heroe__imagen :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (min-width: 64rem) {
+    .heroe__rejilla {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+  .que-hacemos {
+    display: grid;
+    gap: var(--e-6);
+  }
+  @media (min-width: 64rem) {
+    .que-hacemos {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+  }
+  .pilares {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+  }
+  .pilares li {
+    padding: var(--e-4) var(--e-5);
+    border-left: 4px solid var(--acento);
+    background: var(--fondo-suave);
+    border-radius: 0 var(--radio) var(--radio) 0;
+  }
+  .pilares h3 {
+    margin-bottom: var(--e-1);
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pilares p {
+    margin: 0;
+    color: var(--gris);
+  }
+  .llamados {
+    display: grid;
+    gap: var(--e-6);
+  }
+  @media (min-width: 48rem) {
+    .llamados {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .llamado p {
+    color: rgb(255 255 255 / 0.9);
+    max-width: 30rem;
+  }
+</style>

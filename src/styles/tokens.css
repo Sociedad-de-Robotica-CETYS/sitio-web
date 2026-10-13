@@ -1,0 +1,58 @@
+/* Variables de diseño de la SRC. Colores tomados del logo oficial.
+   Contrastes verificados contra blanco (WCAG AA = 4.5:1 en texto normal). */
+:root {
+  /* Marca */
+  --marino: #003263;        /* 12.8:1 sobre blanco */
+  --marino-900: #001b36;    /* fondos oscuros (pie, héroe) */
+  --marino-700: #0b4a86;    /* hover sobre blanco: 9.0:1 */
+  --marino-100: #e6eef7;    /* fondos suaves */
+  --gris: #5f6870;          /* texto secundario: 5.7:1 */
+  --gris-claro: #d5dbe2;    /* bordes */
+  --blanco: #ffffff;
+  --fondo-suave: #f3f6fa;
+  --texto: #0f1d2b;         /* texto principal: 17.1:1 */
+
+  /* Acento (botón "Patrocina", detalles). Texto marino-900 sobre acento: 10.0:1 */
+  --acento: #ffb81c;
+  --acento-oscuro: #e09e00;
+
+  /* Foco del teclado: ≥3:1 contra el fondo. Las secciones oscuras lo cambian. */
+  --foco: var(--marino);
+
+  /* Insignias de resultado: el color siempre acompaña al texto (≥4.5:1). */
+  --oro-fondo: #f6cf4a;     --oro-texto: #3d2c00;
+  --plata-fondo: #dde2e8;   --plata-texto: #1f2933;
+  --bronce-fondo: #ecb48b;  --bronce-texto: #3d1f08;
+  --otro-fondo: var(--marino-100); --otro-texto: var(--marino);
+
+  /* Avisos */
+  --peligro: #b3261e;       /* blanco sobre peligro: 6.5:1 */
+  --peligro-fondo: #fdecea;
+  --aviso-fondo: #fff4d6;
+
+  /* Tipografía: fuentes del sistema (cero descargas). */
+  --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-titulos: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-xl: clamp(1.5rem, 1.25rem + 1.2vw, 2.125rem);
+  --t-xxl: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+
+  /* Espacios y formas */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4.5rem;
+  --radio: 0.5rem;
+  --radio-l: 0.875rem;
+  --ancho: 72rem;
+  --ancho-texto: 42rem;
+  --sombra: 0 1px 2px rgb(0 27 54 / 0.08), 0 4px 16px rgb(0 27 54 / 0.08);
+  --toque: 44px;            /* área táctil mínima */
+}

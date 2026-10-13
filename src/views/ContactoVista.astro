@@ -1,0 +1,56 @@
+---
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Redes from '../components/Redes.astro';
+import Base from '../layouts/Base.astro';
+import { t, type Idioma } from '../i18n/ui';
+import { unica } from '../lib/contenido';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('contacto');
+const d = pagina.data;
+const general = (await unica('general')).data;
+const intro = trL(lang, d.intro, d.en.intro);
+const ubicacion = trL(lang, d.ubicacion, d.en.ubicacion);
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+---
+
+<Base lang={lang} ruta="contacto" titulo={t(lang, 'nav.contacto')} descripcion={intro.texto} seo={d.seo} traducida={traduccion.contacto(pagina)}>
+  <EncabezadoPagina titulo={t(lang, 'nav.contacto')} intro={intro.texto} introLang={L(intro)} />
+  <section class="seccion">
+    <div class="contenedor rejilla">
+      <div class="tarjeta"><div class="tarjeta__cuerpo">
+        <h2>{t(lang, 'contacto.correo')}</h2>
+        <p><a class="correo" href={`mailto:${general.correo}`}>{general.correo}</a></p>
+      </div></div>
+      <div class="tarjeta"><div class="tarjeta__cuerpo">
+        <h2>{t(lang, 'contacto.redes')}</h2>
+        <Redes lang={lang} />
+      </div></div>
+      <div class="tarjeta"><div class="tarjeta__cuerpo">
+        <h2>{t(lang, 'contacto.ubicacion')}</h2>
+        <p lang={L(ubicacion)}>{ubicacion.texto}</p>
+        {d.mapa_url && <p><a class="boton boton--contorno" href={d.mapa_url} rel="noopener" target="_blank">{t(lang, 'boton.verMapa')}</a></p>}
+      </div></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h2 {
+    font-size: var(--t-l);
+  }
+  .correo {
+    font-weight: 700;
+    font-size: var(--t-m);
+    word-break: break-all;
+  }
+  .tarjeta__cuerpo p {
+    color: var(--texto) !important;
+    font-size: var(--t-m) !important;
+  }
+</style>

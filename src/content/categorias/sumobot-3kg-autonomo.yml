@@ -1,0 +1,9 @@
+ejemplo: false
+nombre: Sumobot 3 kg autónomo
+modo: autonomo
+peso_maximo: 3 kg
+descripcion: Robots de sumo autónomos de hasta 3 kg.
+orden: 20
+en:
+  nombre: Autonomous 3 kg Sumobot
+  descripcion: Autonomous sumo robots of up to 3 kg.

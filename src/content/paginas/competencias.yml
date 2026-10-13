@@ -1,0 +1,10 @@
+# Texto propuesto (revisar con docs/VERIFICACION-DATOS-SEMBRADOS.md).
+ejemplo: false
+titulo: Competencias
+intro: Torneos en los que la SRC ha representado a CETYS Universidad desde 2016, con sus resultados.
+mensaje_vacio: Todavía no hay competencias registradas.
+seo: {}
+en:
+  titulo: Competitions
+  intro: Tournaments where SRC has represented CETYS Universidad since 2016, and how we did.
+  mensaje_vacio: No competitions have been added yet.

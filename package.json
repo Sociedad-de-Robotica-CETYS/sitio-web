@@ -1,0 +1,34 @@
+{
+  "name": "sitio-src",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "cms": "decap-server",
+    "build": "astro build && node scripts/copiar-404-en.mjs",
+    "build:prueba": "astro build --mode prueba && node scripts/copiar-404-en.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro",
+    "limpiar-ejemplos": "node scripts/limpiar-ejemplos.mjs",
+    "verificar-panel": "node scripts/verificar-panel.mjs",
+    "sitio:local": "wrangler dev --port 8787"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.3",
+    "astro": "^7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/node": "^24.19.2",
+    "decap-server": "3.11.3",
+    "typescript": "^6.0.3",
+    "wrangler": "4.149.0",
+    "yaml": "^2.9.1"
+  },
+  "private": true,
+  "description": "Sitio web de la Sociedad de Robótica CETYS (SRC), CETYS Universidad Campus Tijuana"
+}

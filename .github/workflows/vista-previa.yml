@@ -1,0 +1,94 @@
+# Vista previa de cada borrador del panel (ramas cms/… que crea Decap).
+# Construye el sitio en modo prueba, lo sube a un proyecto aparte de Cloudflare Pages ("src-previas")
+# y publica el estado "deploy/vista-previa" con la URL. Decap lo lee y muestra "Ver vista previa".
+# El build de prueba lista en un banner rojo lo que detendría la publicación.
+# Configuración necesaria: docs/DESPLIEGUE-CLOUDFLARE.md
+name: Vista previa de borrador
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  statuses: write
+
+concurrency:
+  group: vista-previa-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  vista-previa:
+    # Este nombre es el "check" que puede exigirse en la protección de main.
+    # En PR que no vienen del panel, el job se salta y cuenta como aprobado.
+    name: Vista previa
+    if: startsWith(github.head_ref, 'cms/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: previas
+    timeout-minutes: 20
+    env:
+      # Siempre por variables de entorno, nunca interpolado dentro de los scripts.
+      RAMA: ${{ github.head_ref }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      PROYECTO: ${{ vars.PROYECTO_PREVIAS || 'src-previas' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Marcar la vista previa como "en proceso"
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: process.env.SHA, state: 'pending',
+              context: 'deploy/vista-previa', description: 'Construyendo la vista previa…',
+            });
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar que el panel y el contenido coincidan
+        run: npm run verificar-panel
+
+      - name: Construir (modo prueba)
+        run: npm run build:prueba
+
+      - name: Subir la vista previa a Cloudflare Pages
+        id: subir
+        run: |
+          set -o pipefail
+          npx wrangler pages deploy dist --project-name="$PROYECTO" --branch="$RAMA" --commit-hash="$SHA" --commit-dirty=true 2>&1 | tee salida.txt
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' salida.txt | head -n 1)
+          if [ -z "$URL" ]; then echo "::error::No se encontró la URL de la vista previa"; exit 1; fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Publicar el enlace de la vista previa
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          URL: ${{ steps.subir.outputs.url }}
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: process.env.SHA, state: 'success',
+              context: 'deploy/vista-previa', description: 'Vista previa lista', target_url: process.env.URL,
+            });
+
+      - name: Marcar la vista previa como fallida
+        if: failure()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: process.env.SHA, state: 'failure',
+              context: 'deploy/vista-previa', description: 'No se pudo construir la vista previa',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            });

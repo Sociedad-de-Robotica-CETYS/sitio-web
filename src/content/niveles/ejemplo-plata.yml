@@ -1,0 +1,8 @@
+ejemplo: true
+nombre: "[EJEMPLO] Plata"
+orden: 30
+aporte: "[EJEMPLO] Por definir"
+beneficios:
+  - texto: "[EJEMPLO] Logo en el sitio web"
+en:
+  nombre: "[EXAMPLE] Silver"

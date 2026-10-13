@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} ruta="404" titulo={t(lang, 'error.titulo')} error>
+  <section class="seccion">
+    <div class="contenedor texto-largo">
+      <span class="antetitulo">404</span>
+      <h1>{t(lang, 'error.titulo')}</h1>
+      <p>{t(lang, 'error.texto')}</p>
+      <div class="grupo-botones">
+        <a class="boton boton--primario" href={url(lang)}>{t(lang, 'boton.volverInicio')}</a>
+        <a class="boton boton--contorno" href={url(lang, 'robots')}>{t(lang, 'nav.robots')}</a>
+      </div>
+    </div>
+  </section>
+</Base>

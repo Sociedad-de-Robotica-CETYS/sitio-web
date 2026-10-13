@@ -1,0 +1,62 @@
+---
+// Enlaces a redes sociales (las vacías no se muestran).
+import type { Idioma } from '../i18n/ui';
+import { unica } from '../lib/contenido';
+
+interface Props {
+  lang: Idioma;
+  /** Versión para fondo oscuro. */
+  claro?: boolean;
+}
+const { claro = false } = Astro.props;
+const g = (await unica('general')).data;
+const redes = [
+  { nombre: 'Instagram', url: g.instagram_url },
+  { nombre: 'Facebook', url: g.facebook_url },
+  { nombre: 'TikTok', url: g.tiktok_url },
+  { nombre: 'LinkedIn', url: g.linkedin_url },
+  { nombre: 'YouTube', url: g.youtube_url },
+].filter((r): r is { nombre: string; url: string } => !!r.url);
+---
+
+{redes.length > 0 && (
+  <ul class:list={['redes', { 'redes--claro': claro }]}>
+    {redes.map((r) => (
+      <li>
+        <a href={r.url} rel="noopener me" target="_blank">{r.nombre}</a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .redes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+  .redes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+    padding: 0 var(--e-4);
+    border: 2px solid var(--marino);
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--marino);
+  }
+  .redes--claro a {
+    border-color: rgb(255 255 255 / 0.7);
+    color: var(--blanco);
+  }
+  .redes a:hover {
+    background: var(--marino-100);
+  }
+  .redes--claro a:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+</style>

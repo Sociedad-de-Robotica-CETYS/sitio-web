@@ -1,0 +1,36 @@
+# EJEMPLO: no publicar. Sirve para ver cómo se ve una ficha de robot.
+ejemplo: true
+nombre: "[EJEMPLO] Titán"
+categorias:
+  - minisumo
+estado: activo
+anio_construccion: 2026
+destacado: true
+resumen: "[EJEMPLO] Minisumo autónomo de 500 g diseñado y maquinado por estudiantes de Mecatrónica."
+descripcion: |
+  [EJEMPLO] Reemplaza este texto con la historia real del robot: **qué problema resolvieron**, qué aprendieron y quién lo construyó.
+
+  - Puedes usar listas.
+  - Y **negritas**.
+foto_principal: ../../assets/ejemplos/ejemplo-robot.webp
+foto_principal_alt: "[EJEMPLO] Robot minisumo negro sobre un dohyo blanco con borde negro"
+galeria:
+  - imagen: ../../assets/ejemplos/ejemplo-robot-2.webp
+    alt: "[EJEMPLO] Vista lateral del robot con sus sensores al frente"
+    alt_en: "[EXAMPLE] Side view of the robot with its sensors at the front"
+specs:
+  peso: 495 g
+  dimensiones: 10 × 10 × 4 cm
+  controlador: "[EJEMPLO] ESP32"
+  motores: 2 × micromotorreductor 1000 rpm
+  sensores: 4 × sensor de línea IR, 3 × sensor de distancia
+  bateria: LiPo 2S 7.4 V
+especificaciones_extra:
+  - etiqueta: Fabricación
+    etiqueta_en: Manufacturing
+    valor: "[EJEMPLO] Chasis de aluminio cortado en CNC"
+video_url: ""
+seo: {}
+en:
+  resumen: "[EXAMPLE] 500 g autonomous minisumo designed and machined by Mechatronics students."
+  foto_principal_alt: "[EXAMPLE] Black minisumo robot on a white ring with a black edge"

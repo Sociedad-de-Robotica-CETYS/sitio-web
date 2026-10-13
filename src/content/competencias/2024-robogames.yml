@@ -1,0 +1,27 @@
+ejemplo: false
+nombre: RoboGames
+anio: 2024
+sede: California, EUA
+ambito: internacional
+rol: participamos
+resumen: 13 estudiantes de la SRC ganaron 5 medallas en el torneo internacional de robótica RoboGames.
+resultados:
+  - categoria: combate-autonomo-3lb
+    categoria_torneo: Combate autónomo 3 lb
+    lugar: primero
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: primero
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: segundo
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: tercero
+    lugar_compartido: true
+  - categoria: seguidor-de-linea
+    categoria_torneo: Seguidores de línea
+    lugar: tercero
+destacado: true
+en:
+  resumen: 13 SRC students won 5 medals at the RoboGames international robotics tournament.

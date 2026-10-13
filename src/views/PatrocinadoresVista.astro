@@ -1,0 +1,231 @@
+---
+// "El minuto del patrocinador": propuesta de valor, cifras, logros, cómo apoyar y logos.
+import Cifras from '../components/Cifras.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import LogroDestacado from '../components/LogroDestacado.astro';
+import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
+import MarcaEjemplo from '../components/MarcaEjemplo.astro';
+import Vacio from '../components/Vacio.astro';
+import Base from '../layouts/Base.astro';
+import { t, type Idioma } from '../i18n/ui';
+import { patrocinadoresPorNivel, unica } from '../lib/contenido';
+import { destacados } from '../lib/logros';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('paginaPatrocinadores');
+const d = pagina.data;
+const general = (await unica('general')).data;
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+const intro = trL(lang, d.intro, d.en.intro);
+const contacto = trL(lang, d.contacto_texto, d.en.contacto_texto);
+const sinPatrocinadores = trL(lang, d.mensaje_sin_patrocinadores, d.en.mensaje_sin_patrocinadores);
+const correo = d.correo_patrocinios ?? general.correo;
+const asunto = tr(lang, d.asunto_correo, d.en.asunto_correo) ?? t(lang, 'patro.asuntoPorDefecto');
+const mailto = `mailto:${correo}?subject=${encodeURIComponent(asunto)}`;
+const kit = (lang === 'en' && d.kit_pdf_en) || d.kit_pdf;
+const logros = await destacados(3);
+const { niveles, grupos, sinNivel, activos, anteriores } = await patrocinadoresPorNivel();
+const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0);
+---
+
+<Base lang={lang} ruta="patrocinadores" titulo={t(lang, 'nav.patrocinadores')} descripcion={intro.texto} seo={d.seo} traducida={traduccion.patrocinadores(pagina)}>
+  <EncabezadoPagina titulo={t(lang, 'nav.patrocinadores')} intro={intro.texto} introLang={L(intro)}>
+    <div class="grupo-botones acciones">
+      {kit && <a class="boton boton--acento" href={kit} download>{t(lang, 'boton.descargarKit')}</a>}
+      <a class="boton boton--contorno" href={mailto}>{t(lang, 'boton.escribenos')}</a>
+    </div>
+  </EncabezadoPagina>
+
+  <section class="seccion seccion--suave">
+    <div class="contenedor">
+      <Cifras lang={lang} />
+    </div>
+  </section>
+
+  {logros.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <h2>{t(lang, 'inicio.logros')}</h2>
+        <div class="rejilla">
+          {logros.map((l) => <LogroDestacado lang={lang} logro={l} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {d.razones.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <h2>{t(lang, 'patro.razones')}</h2>
+        <ul class="razones">
+          {d.razones.map((r) => {
+            const titulo = trL(lang, r.titulo, r.titulo_en);
+            const texto = r.texto ? trL(lang, r.texto, r.texto_en) : undefined;
+            return (
+              <li>
+                <h3 lang={L(titulo)}>{titulo.texto}</h3>
+                {texto && <p lang={L(texto)}>{texto.texto}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {nivelesConBeneficios.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <h2>{t(lang, 'patro.niveles')}</h2>
+        <div class="rejilla">
+          {nivelesConBeneficios.map((n) => {
+            const nombre = trL(lang, n.data.nombre, n.data.en.nombre);
+            const aporte = n.data.aporte ? trL(lang, n.data.aporte, n.data.en.aporte) : undefined;
+            return (
+              <article class="tarjeta nivel">
+                <div class="tarjeta__cuerpo">
+                  <MarcaEjemplo lang={lang} si={n.data.ejemplo} />
+                  <h3 lang={L(nombre)}>{nombre.texto}</h3>
+                  {aporte && <p class="nivel__aporte"><strong>{t(lang, 'patro.aporte')}:</strong> <span lang={L(aporte)}>{aporte.texto}</span></p>}
+                  <ul>
+                    {n.data.beneficios.map((b) => {
+                      const x = trL(lang, b.texto, b.texto_en);
+                      return <li lang={L(x)}>{x.texto}</li>;
+                    })}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="seccion seccion--suave">
+    <div class="contenedor">
+      <h2>{t(lang, 'patro.actuales')}</h2>
+      {activos.length === 0 ? (
+        <Vacio mensaje={sinPatrocinadores.texto} lang={L(sinPatrocinadores)} />
+      ) : (
+        <div class="grupos">
+          {grupos.map((g, i) => {
+            const nombre = trL(lang, g.nivel.data.nombre, g.nivel.data.en.nombre);
+            return (
+              <div>
+                <h3 lang={L(nombre)}>{nombre.texto}</h3>
+                <LogosPatrocinadores lang={lang} patrocinadores={g.patrocinadores} grande={i === 0} conDetalle />
+              </div>
+            );
+          })}
+          {sinNivel.length > 0 && (
+            <div>
+              <h3>{t(lang, 'patro.otros')}</h3>
+              <LogosPatrocinadores lang={lang} patrocinadores={sinNivel} conDetalle />
+            </div>
+          )}
+        </div>
+      )}
+      {anteriores.length > 0 && (
+        <div class="anteriores">
+          <h3>{t(lang, 'patro.anteriores')}</h3>
+          <LogosPatrocinadores lang={lang} patrocinadores={anteriores} />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="seccion seccion--oscura">
+    <div class="contenedor cierre">
+      <h2>{t(lang, 'boton.patrocina')}</h2>
+      <p lang={L(contacto)}>{contacto.texto}</p>
+      <div class="grupo-botones">
+        <a class="boton boton--acento" href={mailto}>{t(lang, 'boton.escribenos')}</a>
+        {kit && <a class="boton boton--contorno" href={kit} download>{t(lang, 'boton.descargarKit')}</a>}
+      </div>
+      <p class="cierre__correo"><a href={mailto}>{correo}</a></p>
+    </div>
+  </section>
+
+  <div class="barra-patrocinio" aria-hidden="true">
+    {kit && <a class="boton boton--acento" href={kit} download tabindex="-1">{t(lang, 'boton.descargarKit')}</a>}
+    <a class="boton boton--primario" href={mailto} tabindex="-1">{t(lang, 'boton.escribenos')}</a>
+  </div>
+</Base>
+
+<style>
+  .acciones {
+    margin-top: var(--e-5);
+  }
+  .razones {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .razones li {
+    padding: var(--e-5);
+    border-top: 4px solid var(--acento);
+    background: var(--blanco);
+    border-radius: 0 0 var(--radio-l) var(--radio-l);
+  }
+  .razones h3 {
+    font-size: 1.15rem;
+  }
+  .razones p {
+    margin: 0;
+    color: var(--gris);
+  }
+  .nivel ul {
+    margin: var(--e-2) 0 0;
+    padding-left: 1.1rem;
+  }
+  .nivel__aporte {
+    color: var(--texto) !important;
+  }
+  .grupos {
+    display: grid;
+    gap: var(--e-6);
+  }
+  .grupos h3,
+  .anteriores h3 {
+    font-size: var(--t-m);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gris);
+  }
+  .anteriores {
+    margin-top: var(--e-7);
+  }
+  .cierre p {
+    max-width: 36rem;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .cierre__correo {
+    margin-top: var(--e-4);
+  }
+  /* Barra fija en celular para que "Descarga el kit / Escríbenos" esté siempre a la mano. */
+  .barra-patrocinio {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    gap: var(--e-2);
+    justify-content: center;
+    padding: var(--e-2) var(--e-4) calc(var(--e-2) + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 0.97);
+    border-top: 1px solid var(--gris-claro);
+  }
+  @media (min-width: 64rem) {
+    .barra-patrocinio {
+      display: none;
+    }
+  }
+</style>

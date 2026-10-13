@@ -1,0 +1,11 @@
+ejemplo: true
+nombre: "[EJEMPLO] Empresa Principal S.A."
+logo: ../../assets/ejemplos/ejemplo-logo.webp
+nivel: ejemplo-principal
+activo: true
+desde: 2025
+tipo_apoyo: especie
+apoyo: "[EJEMPLO] Maquinado CNC de piezas de aluminio"
+orden: 1
+en:
+  apoyo: "[EXAMPLE] CNC machining of aluminum parts"

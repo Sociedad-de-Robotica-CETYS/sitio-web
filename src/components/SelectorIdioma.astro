@@ -1,0 +1,37 @@
+---
+// Botón ES/EN: lleva a la misma página en el otro idioma.
+import { t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+  urls: Record<Idioma, string>;
+}
+const { lang, urls } = Astro.props;
+const otro: Idioma = lang === 'es' ? 'en' : 'es';
+---
+
+<a class="selector-idioma" href={urls[otro]} hreflang={otro} lang={otro} title={t(lang, 'idioma.cambiar')}>
+  <span aria-hidden="true">{t(lang, 'idioma.otro')}</span>
+  <span class="visualmente-oculto">{t(lang, 'idioma.nombreOtro')}</span>
+</a>
+
+<style>
+  .selector-idioma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--toque);
+    min-height: var(--toque);
+    border: 2px solid var(--marino);
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: var(--t-s);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    color: var(--marino);
+  }
+  .selector-idioma:hover {
+    background: var(--marino);
+    color: var(--blanco);
+  }
+</style>

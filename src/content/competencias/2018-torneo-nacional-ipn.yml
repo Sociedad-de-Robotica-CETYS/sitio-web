@@ -1,0 +1,13 @@
+ejemplo: false
+nombre: Torneo Nacional IPN
+anio: 2018
+organizador: Instituto Politécnico Nacional
+ambito: nacional
+rol: participamos
+resultados:
+  - categoria: hockeybot
+    categoria_torneo: Hockeybot
+    lugar: primero
+destacado: false
+en:
+  nombre: IPN National Tournament

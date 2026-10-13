@@ -1,0 +1,95 @@
+---
+// Logos de patrocinadores. Sin logo, se muestra el nombre de la empresa como texto.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { Idioma } from '../i18n/ui';
+import { tr } from '../lib/traduccion';
+import MarcaEjemplo from './MarcaEjemplo.astro';
+
+interface Props {
+  lang: Idioma;
+  patrocinadores: CollectionEntry<'patrocinadores'>[];
+  /** Logos más grandes (niveles altos). */
+  grande?: boolean;
+  /** Mostrar la frase "Qué aporta". */
+  conDetalle?: boolean;
+}
+const { lang, patrocinadores, grande = false, conDetalle = false } = Astro.props;
+---
+
+<ul class:list={['logos', { 'logos--grande': grande }]}>
+  {patrocinadores.map((p) => {
+    const contenido = p.data.logo ? (
+      <Image src={p.data.logo} alt={p.data.nombre} height={grande ? 96 : 64} class="logos__img" />
+    ) : (
+      <span class="logos__nombre">{p.data.nombre}</span>
+    );
+    const apoyo = conDetalle ? tr(lang, p.data.apoyo, p.data.en.apoyo) : undefined;
+    return (
+      <li>
+        {p.data.sitio_url ? (
+          <a href={p.data.sitio_url} rel="noopener sponsored" target="_blank">{contenido}</a>
+        ) : (
+          <div>{contenido}</div>
+        )}
+        {apoyo && <small>{apoyo}</small>}
+        <MarcaEjemplo lang={lang} si={p.data.ejemplo} />
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .logos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .logos--grande {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  }
+  .logos li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--e-2);
+    text-align: center;
+  }
+  .logos li > a,
+  .logos li > div {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 6rem;
+    padding: var(--e-3);
+    background: var(--blanco);
+    border: 1px solid var(--gris-claro);
+    border-radius: var(--radio);
+    text-decoration: none;
+  }
+  .logos--grande li > a,
+  .logos--grande li > div {
+    min-height: 8rem;
+  }
+  .logos :global(.logos__img) {
+    max-height: 4rem;
+    width: auto;
+    object-fit: contain;
+  }
+  .logos--grande :global(.logos__img) {
+    max-height: 6rem;
+  }
+  .logos__nombre {
+    font-weight: 800;
+    color: var(--marino);
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+  .logos small {
+    color: var(--gris);
+    font-size: var(--t-xs);
+  }
+</style>

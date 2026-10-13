@@ -1,0 +1,13 @@
+ejemplo: false
+nombre: Torneo CETYS
+anio: 2017
+organizador: CETYS Universidad
+ambito: interno
+rol: participamos
+resultados:
+  - categoria: sumobot-20kg-rc
+    categoria_torneo: Sumobot 20 kg RC
+    lugar: primero
+destacado: false
+en:
+  nombre: CETYS Tournament

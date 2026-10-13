@@ -1,0 +1,216 @@
+---
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Galeria from '../components/Galeria.astro';
+import InsigniaLugar from '../components/InsigniaLugar.astro';
+import MarcaEjemplo from '../components/MarcaEjemplo.astro';
+import Vacio from '../components/Vacio.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { fechaLegible, t, type Idioma } from '../i18n/ui';
+import { competenciasOrdenadas, unica } from '../lib/contenido';
+import { resultadosDe } from '../lib/logros';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('paginaCompetencias');
+const d = pagina.data;
+const titulo = trL(lang, d.titulo, d.en.titulo);
+const intro = d.intro ? trL(lang, d.intro, d.en.intro) : undefined;
+const vacio = trL(lang, d.mensaje_vacio, d.en.mensaje_vacio);
+const competencias = await Promise.all(
+  (await competenciasOrdenadas()).map(async (c) => ({ c, resultados: await resultadosDe(c) })),
+);
+const anios = [...new Set(competencias.map((x) => x.c.data.anio))];
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+const fechas = (inicio?: Date, fin?: Date) => {
+  if (!inicio) return undefined;
+  const corta: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+  return fin && fin.getTime() !== inicio.getTime()
+    ? `${fechaLegible(lang, inicio, corta)} – ${fechaLegible(lang, fin, corta)}`
+    : fechaLegible(lang, inicio, corta);
+};
+---
+
+<Base lang={lang} ruta="competencias" titulo={titulo.texto} descripcion={intro?.texto} seo={d.seo} traducida={traduccion.listado()}>
+  <EncabezadoPagina titulo={titulo.texto} tituloLang={L(titulo)} intro={intro?.texto} introLang={intro && L(intro)} />
+  <section class="seccion">
+    <div class="contenedor">
+      {competencias.length === 0 ? (
+        <Vacio mensaje={vacio.texto} lang={L(vacio)} />
+      ) : (
+        <ol class="linea">
+          {anios.map((anio) => (
+            <li class="linea__anio">
+              <h2>{anio}</h2>
+              <ol class="linea__torneos">
+                {competencias
+                  .filter((x) => x.c.data.anio === anio)
+                  .map(({ c, resultados }) => {
+                    const cd = c.data;
+                    const nombre = trL(lang, cd.nombre, cd.en.nombre);
+                    const resumen = cd.resumen ? trL(lang, cd.resumen, cd.en.resumen) : undefined;
+                    const cuando = fechas(cd.fecha_inicio, cd.fecha_fin);
+                    return (
+                      <li class="torneo" id={c.id}>
+                        <div class="torneo__cabeza">
+                          <h3 lang={L(nombre)}>{nombre.texto}</h3>
+                          <ul class="lista-insignias">
+                            <li><MarcaEjemplo lang={lang} si={cd.ejemplo} /></li>
+                            <li><span class="insignia">{t(lang, `ambito.${cd.ambito}`)}</span></li>
+                            {cd.rol === 'organizamos' && <li><span class="insignia">{t(lang, 'comp.organizamos')}</span></li>}
+                          </ul>
+                        </div>
+                        <p class="torneo__meta">
+                          {[cuando, cd.sede, cd.organizador && `${t(lang, 'comp.organiza')}: ${cd.organizador}`].filter(Boolean).join(' · ')}
+                        </p>
+                        {resumen && <p lang={L(resumen)}>{resumen.texto}</p>}
+                        {resultados.length > 0 ? (
+                          <ul class="resultados" aria-label={t(lang, 'comp.resultados')}>
+                            {resultados.map((r) => {
+                              const categoria = r.resultado.categoria_torneo ?? (r.categoria ? tr(lang, r.categoria.data.nombre, r.categoria.data.en.nombre) : undefined);
+                              const nota = r.resultado.nota ? trL(lang, r.resultado.nota, r.resultado.nota_en) : undefined;
+                              return (
+                                <li>
+                                  <InsigniaLugar lang={lang} lugar={r.resultado.lugar} compartido={r.resultado.lugar_compartido} />
+                                  <span>
+                                    {categoria}
+                                    {r.robot && (
+                                      <>
+                                        {categoria && ' · '}
+                                        <a href={url(lang, `robots/${r.robot.id}`)}>{r.robot.data.nombre}</a>
+                                      </>
+                                    )}
+                                    {nota && <span class="resultados__nota" lang={L(nota)}> — {nota.texto}</span>}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          cd.rol === 'participamos' && <p class="torneo__participamos">{t(lang, 'comp.participamos')}</p>
+                        )}
+                        <div class="torneo__extras">
+                          {cd.sitio_url && <a class="enlace-flecha" href={cd.sitio_url} rel="noopener" target="_blank">{t(lang, 'boton.verSitio')}</a>}
+                          {cd.galeria.length > 0 && (
+                            <details class="plegable">
+                              <summary>{t(lang, 'comp.fotos')} ({cd.galeria.length})</summary>
+                              <div><Galeria lang={lang} fotos={cd.galeria} /></div>
+                            </details>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .linea,
+  .linea__torneos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .linea__anio {
+    display: grid;
+    gap: var(--e-3);
+    padding-bottom: var(--e-6);
+  }
+  @media (min-width: 48rem) {
+    .linea__anio {
+      grid-template-columns: 7rem 1fr;
+    }
+  }
+  .linea__anio > h2 {
+    font-size: var(--t-xl);
+    color: var(--marino);
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+  }
+  .linea__torneos {
+    display: grid;
+    gap: var(--e-4);
+    border-left: 3px solid var(--marino-100);
+    padding-left: var(--e-5);
+  }
+  .torneo {
+    position: relative;
+    padding: var(--e-4) var(--e-5);
+    background: var(--blanco);
+    border: 1px solid var(--gris-claro);
+    border-radius: var(--radio-l);
+    scroll-margin-top: 6rem;
+  }
+  .torneo::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--e-5) - 9px);
+    top: 1.5rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--acento);
+    border: 3px solid var(--blanco);
+    box-shadow: 0 0 0 2px var(--marino);
+  }
+  .torneo:target {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 3px var(--acento);
+  }
+  .torneo__cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .torneo h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .torneo__meta {
+    color: var(--gris);
+    font-size: var(--t-s);
+    margin: var(--e-1) 0 var(--e-3);
+  }
+  .resultados {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-2);
+  }
+  .resultados li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    align-items: center;
+  }
+  .resultados__nota {
+    color: var(--gris);
+  }
+  .torneo__participamos {
+    font-weight: 700;
+    color: var(--marino);
+    margin: 0;
+  }
+  .torneo__extras {
+    display: grid;
+    gap: var(--e-3);
+    margin-top: var(--e-3);
+  }
+  .torneo__extras:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+// Pie de página: logo, texto del pie, redes, correo y secciones.
+import { Image } from 'astro:assets';
+import logoBlanco from '../assets/marca/logo-src-blanco.png';
+import { SECCIONES, url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { unica } from '../lib/contenido';
+import { tr } from '../lib/traduccion';
+import Redes from './Redes.astro';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const g = (await unica('general')).data;
+const nombre = tr(lang, g.nombre_completo, g.en.nombre_completo);
+const pie = tr(lang, g.pie_texto, g.en.pie_texto);
+const anio = new Date().getUTCFullYear();
+---
+
+<footer class="pie seccion--oscura">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <Image src={logoBlanco} alt={nombre} width={120} loading="lazy" />
+      {pie && <p>{pie}</p>}
+    </div>
+    <nav aria-label={t(lang, 'pie.secciones')}>
+      <h2 class="antetitulo">{t(lang, 'pie.secciones')}</h2>
+      <ul>
+        {SECCIONES.map((s) => (
+          <li>
+            <a href={url(lang, s.ruta)}>{t(lang, s.clave)}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="antetitulo">{t(lang, 'pie.siguenos')}</h2>
+      <Redes lang={lang} claro />
+      <p class="pie__correo">
+        <a href={`mailto:${g.correo}`}>{g.correo}</a>
+      </p>
+    </div>
+  </div>
+  <div class="contenedor pie__final">
+    <span>© {anio} {nombre}</span>
+    {g.aviso_privacidad_url && <a href={g.aviso_privacidad_url}>{t(lang, 'pie.privacidad')}</a>}
+  </div>
+</footer>
+
+<style>
+  .pie {
+    background: var(--marino-900);
+    padding-top: var(--e-7);
+    font-size: var(--t-s);
+  }
+  .pie__rejilla {
+    display: grid;
+    gap: var(--e-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .pie__marca p {
+    margin-top: var(--e-4);
+    color: rgb(255 255 255 / 0.85);
+    max-width: 22rem;
+  }
+  .pie ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-1);
+  }
+  .pie a {
+    color: var(--blanco);
+    display: inline-block;
+    padding-block: 0.3rem;
+  }
+  .pie__correo {
+    margin-top: var(--e-3);
+  }
+  .pie__final {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--e-3);
+    margin-top: var(--e-6);
+    padding-block: var(--e-5);
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    color: rgb(255 255 255 / 0.8);
+  }
+</style>

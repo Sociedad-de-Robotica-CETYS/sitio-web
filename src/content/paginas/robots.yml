@@ -1,0 +1,10 @@
+# Texto propuesto (revisar con docs/VERIFICACION-DATOS-SEMBRADOS.md).
+ejemplo: false
+titulo: Nuestros robots
+intro: Robots diseñados, construidos y programados por estudiantes de la SRC para competir en torneos de robótica.
+mensaje_vacio: Pronto presentaremos a nuestros robots. Mientras tanto, síguenos en Instagram para ver en qué estamos trabajando.
+seo: {}
+en:
+  titulo: Our robots
+  intro: Robots designed, built and programmed by SRC students to compete in robotics tournaments.
+  mensaje_vacio: Our robots are coming soon. In the meantime, follow us on Instagram to see what we are working on.

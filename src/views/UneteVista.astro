@@ -1,0 +1,237 @@
+---
+import { Image } from 'astro:assets';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Markdown from '../components/Markdown.astro';
+import Base from '../layouts/Base.astro';
+import { fechaLegible, t, type Idioma } from '../i18n/ui';
+import { publicas, unica } from '../lib/contenido';
+import { estadoRegistro, isoDia } from '../lib/convocatoria';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('unete');
+const d = pagina.data;
+const c = d.convocatoria;
+const general = (await unica('general')).data;
+const registro = estadoRegistro(pagina);
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+const intro = trL(lang, d.intro, d.en.intro);
+const paraQuien = d.para_quien ? trL(lang, d.para_quien, d.en.para_quien) : undefined;
+const finderbot = d.finderbot_texto ? trL(lang, d.finderbot_texto, d.en.finderbot_texto) : undefined;
+const cerrado = trL(lang, d.registro_cerrado_texto, d.en.registro_cerrado_texto);
+const reglamento = (await publicas('categorias')).find((x) => x.id === 'finderbot')?.data.reglamento_url;
+const datos = [
+  c.inicio_curso && { etiqueta: t(lang, 'unete.inicioCurso'), valor: fechaLegible(lang, c.inicio_curso) },
+  c.lugar && { etiqueta: t(lang, 'unete.lugar'), valor: tr(lang, c.lugar, c.lugar_en) },
+  c.horario && { etiqueta: t(lang, 'unete.horario'), valor: tr(lang, c.horario, c.horario_en) },
+  c.costo && { etiqueta: t(lang, 'unete.costo'), valor: tr(lang, c.costo, c.costo_en) },
+].filter((x): x is { etiqueta: string; valor: string } => !!x);
+---
+
+<Base lang={lang} ruta="unete" titulo={t(lang, 'nav.unete')} descripcion={intro.texto} seo={d.seo} traducida={traduccion.unete(pagina)}>
+  <EncabezadoPagina titulo={t(lang, 'nav.unete')} intro={intro.texto} introLang={L(intro)}>
+    <div class="registro" data-registro>
+      {registro.abierto && (
+        <div class="registro__abierto" data-abierto data-cierra={registro.cierra ? isoDia(registro.cierra) : undefined}>
+          <p class="registro__estado">
+            {registro.cierra ? `${t(lang, 'unete.abiertoHasta')} ${fechaLegible(lang, registro.cierra)}` : t(lang, 'unete.abierto')}
+          </p>
+          <a class="boton boton--acento" href={registro.url} rel="noopener" target="_blank">{t(lang, 'boton.registrate')}</a>
+        </div>
+      )}
+      <div class="registro__cerrado" data-cerrado hidden={registro.abierto}>
+        <p class="registro__estado">{t(lang, 'unete.cerrado')}</p>
+        <p lang={L(cerrado)}>{cerrado.texto}</p>
+        {general.instagram_url && <a class="boton boton--contorno" href={general.instagram_url} rel="noopener" target="_blank">Instagram</a>}
+      </div>
+    </div>
+  </EncabezadoPagina>
+  {registro.abierto && registro.cierra && <script is:inline src="/js/convocatoria.js" defer></script>}
+
+  {(paraQuien || datos.length > 0) && (
+    <section class="seccion">
+      <div class="contenedor dos-columnas">
+        {paraQuien && (
+          <div>
+            <h2>{t(lang, 'unete.paraQuien')}</h2>
+            <p lang={L(paraQuien)}>{paraQuien.texto}</p>
+          </div>
+        )}
+        {datos.length > 0 && (
+          <div class="tarjeta"><div class="tarjeta__cuerpo">
+            <h2>{t(lang, 'unete.convocatoria')}</h2>
+            <dl class="tabla-datos">
+              {datos.map((x) => (
+                <>
+                  <dt>{x.etiqueta}</dt>
+                  <dd>{x.valor}</dd>
+                </>
+              ))}
+            </dl>
+          </div></div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {d.pasos.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <h2>{t(lang, 'unete.pasos')}</h2>
+        <ol class="pasos">
+          {d.pasos.map((p) => {
+            const titulo = trL(lang, p.titulo, p.titulo_en);
+            const cuando = p.cuando ? trL(lang, p.cuando, p.cuando_en) : undefined;
+            const texto = p.texto ? trL(lang, p.texto, p.texto_en) : undefined;
+            return (
+              <li>
+                <h3 lang={L(titulo)}>{titulo.texto}</h3>
+                {cuando && <p class="pasos__cuando" lang={L(cuando)}>{cuando.texto}</p>}
+                {texto && <p lang={L(texto)}>{texto.texto}</p>}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {finderbot && (
+    <section class="seccion">
+      <div class="contenedor dos-columnas">
+        <div>
+          <h2>{t(lang, 'unete.finderbot')}</h2>
+          <Markdown texto={finderbot.texto} lang={L(finderbot)} />
+          {reglamento && <p><a class="enlace-flecha" href={reglamento} rel="noopener" target="_blank">{t(lang, 'boton.verReglamento')}</a></p>}
+        </div>
+        {d.finderbot_imagen && (
+          <Image
+            class="finderbot__foto"
+            src={d.finderbot_imagen}
+            alt={tr(lang, d.finderbot_imagen_alt, d.en.finderbot_imagen_alt) ?? ''}
+            widths={[480, 800]}
+            sizes="(min-width: 64rem) 30rem, 100vw"
+          />
+        )}
+      </div>
+    </section>
+  )}
+
+  {(d.requisitos.length > 0 || d.preguntas.length > 0) && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor dos-columnas">
+        {d.requisitos.length > 0 && (
+          <div>
+            <h2>{t(lang, 'unete.requisitos')}</h2>
+            <ul class="requisitos">
+              {d.requisitos.map((r) => {
+                const x = trL(lang, r.texto, r.texto_en);
+                return <li lang={L(x)}>{x.texto}</li>;
+              })}
+            </ul>
+          </div>
+        )}
+        {d.preguntas.length > 0 && (
+          <div>
+            <h2>{t(lang, 'unete.preguntas')}</h2>
+            <div class="lista-plegables">
+              {d.preguntas.map((q) => {
+                const pregunta = trL(lang, q.pregunta, q.pregunta_en);
+                const respuesta = trL(lang, q.respuesta, q.respuesta_en);
+                return (
+                  <details class="plegable">
+                    <summary lang={L(pregunta)}>{pregunta.texto}</summary>
+                    <p lang={L(respuesta)}>{respuesta.texto}</p>
+                  </details>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .registro {
+    margin-top: var(--e-6);
+    max-width: 36rem;
+    padding: var(--e-5);
+    border-radius: var(--radio-l);
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.25);
+  }
+  .registro p {
+    font-size: var(--t-m);
+  }
+  .registro__estado {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--acento) !important;
+  }
+  .dos-columnas {
+    display: grid;
+    gap: var(--e-6);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .dos-columnas {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pasos {
+    list-style: none;
+    counter-reset: paso;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .pasos li {
+    counter-increment: paso;
+    padding: var(--e-5);
+    background: var(--blanco);
+    border-radius: var(--radio-l);
+    border: 1px solid var(--gris-claro);
+  }
+  .pasos li::before {
+    content: counter(paso);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: var(--e-3);
+    border-radius: 50%;
+    background: var(--marino);
+    color: var(--blanco);
+    font-weight: 800;
+  }
+  .pasos h3 {
+    font-size: 1.15rem;
+    margin-bottom: var(--e-2);
+  }
+  .pasos p {
+    margin: 0;
+    color: var(--gris);
+  }
+  .pasos .pasos__cuando {
+    font-weight: 700;
+    color: var(--marino);
+    font-size: var(--t-s);
+    margin-bottom: var(--e-2);
+  }
+  .requisitos li + li {
+    margin-top: var(--e-2);
+  }
+  :global(.finderbot__foto) {
+    border-radius: var(--radio-l);
+    width: 100%;
+  }
+</style>

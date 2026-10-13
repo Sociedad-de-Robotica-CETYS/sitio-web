@@ -1,0 +1,12 @@
+ejemplo: false
+nombre: Bajabot
+anio: 2017
+sede: Tijuana, Baja California
+organizador: Museo El Trompo
+ambito: regional
+rol: participamos
+resultados:
+  - categoria: sumobot-20kg-rc
+    categoria_torneo: Sumobot 20 kg RC
+    lugar: participacion
+destacado: false

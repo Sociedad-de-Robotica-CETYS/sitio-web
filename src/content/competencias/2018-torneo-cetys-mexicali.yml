@@ -1,0 +1,14 @@
+ejemplo: false
+nombre: Torneo CETYS Mexicali
+anio: 2018
+sede: Mexicali, Baja California
+organizador: CETYS Universidad Campus Mexicali
+ambito: interno
+rol: participamos
+resultados:
+  - categoria: seguidor-de-linea
+    categoria_torneo: Seguidores de línea
+    lugar: primero
+destacado: false
+en:
+  nombre: CETYS Mexicali Tournament

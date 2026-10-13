@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Galeria from '../components/Galeria.astro';
+import InsigniaLugar from '../components/InsigniaLugar.astro';
+import Markdown from '../components/Markdown.astro';
+import MarcaEjemplo from '../components/MarcaEjemplo.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { resolver } from '../lib/contenido';
+import { logrosDeRobot } from '../lib/logros';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL, tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+  robot: CollectionEntry<'robots'>;
+}
+const { lang, robot } = Astro.props;
+const d = robot.data;
+const resumen = trL(lang, d.resumen, d.en.resumen);
+const descripcion = d.descripcion ? trL(lang, d.descripcion, d.en.descripcion) : undefined;
+const alt = tr(lang, d.foto_principal_alt, d.en.foto_principal_alt);
+const categorias = (await Promise.all(d.categorias.map((c) => resolver('categorias', c)))).filter((c) => !!c);
+const logros = await logrosDeRobot(robot.id);
+const SPECS = ['peso', 'dimensiones', 'controlador', 'motores', 'sensores', 'bateria'] as const;
+const specs = [
+  ...SPECS.filter((k) => d.specs[k]).map((k) => ({ etiqueta: t(lang, `spec.${k}`), valor: d.specs[k]! })),
+  ...d.especificaciones_extra.map((s) => ({ etiqueta: tr(lang, s.etiqueta, s.etiqueta_en), valor: s.valor })),
+];
+const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
+---
+
+<Base
+  lang={lang}
+  ruta={`robots/${robot.id}`}
+  titulo={d.nombre}
+  descripcion={resumen.texto}
+  imagen={d.foto_principal}
+  imagenAlt={alt}
+  seo={d.seo}
+  traducida={traduccion.robot(robot)}
+>
+  <article>
+    <header class="ficha seccion--oscura">
+      <div class="contenedor ficha__rejilla">
+        <div>
+          <a class="volver" href={url(lang, 'robots')}>← {t(lang, 'boton.volverRobots')}</a>
+          <ul class="lista-insignias">
+            <li><MarcaEjemplo lang={lang} si={d.ejemplo} /></li>
+            {categorias.map((c) => <li><span class="insignia">{tr(lang, c.data.nombre, c.data.en.nombre)}</span></li>)}
+            <li><span class="insignia">{t(lang, `estado.${d.estado}`)}</span></li>
+          </ul>
+          <h1>{d.nombre}</h1>
+          <p class="ficha__resumen" lang={L(resumen)}>{resumen.texto}</p>
+        </div>
+        <div class="ficha__foto">
+          <Image src={d.foto_principal} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 34rem, 100vw" priority />
+        </div>
+      </div>
+    </header>
+
+    <div class="seccion">
+      <div class="contenedor ficha__cuerpo">
+        <div>
+          {descripcion && <Markdown texto={descripcion.texto} lang={L(descripcion)} />}
+          {logros.length > 0 && (
+            <section class="logros">
+              <h2>{t(lang, 'robot.logros')}</h2>
+              <ul>
+                {logros.map((l) => {
+                  const nombre = trL(lang, l.competencia.data.nombre, l.competencia.data.en.nombre);
+                  const nota = l.resultado.nota ? trL(lang, l.resultado.nota, l.resultado.nota_en) : undefined;
+                  return (
+                    <li>
+                      <InsigniaLugar lang={lang} lugar={l.resultado.lugar} compartido={l.resultado.lugar_compartido} />
+                      <div>
+                        <a href={`${url(lang, 'competencias')}#${l.competencia.id}`} lang={L(nombre)}>{nombre.texto}</a>
+                        <span>
+                          {l.competencia.data.anio}
+                          {(l.resultado.categoria_torneo || l.categoria) && ` · ${l.resultado.categoria_torneo ?? tr(lang, l.categoria!.data.nombre, l.categoria!.data.en.nombre)}`}
+                        </span>
+                        {nota && <span lang={L(nota)}>{nota.texto}</span>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+        <aside class="ficha__datos">
+          {specs.length > 0 && (
+            <>
+              <h2>{t(lang, 'robot.specs')}</h2>
+              <dl class="tabla-datos">
+                <dt>{t(lang, 'robot.anio')}</dt>
+                <dd>{d.anio_construccion}</dd>
+                {specs.map((s) => (
+                  <>
+                    <dt>{s.etiqueta}</dt>
+                    <dd>{s.valor}</dd>
+                  </>
+                ))}
+              </dl>
+            </>
+          )}
+          {d.video_url && (
+            <p><a class="boton boton--contorno" href={d.video_url} rel="noopener" target="_blank">{t(lang, 'boton.verVideo')}</a></p>
+          )}
+        </aside>
+      </div>
+    </div>
+
+    {d.galeria.length > 0 && (
+      <section class="seccion seccion--suave">
+        <div class="contenedor">
+          <h2>{t(lang, 'robot.galeria')}</h2>
+          <Galeria lang={lang} fotos={d.galeria} />
+        </div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .ficha {
+    background: var(--marino-900);
+    padding-block: var(--e-6) var(--e-7);
+  }
+  .ficha__rejilla {
+    display: grid;
+    gap: var(--e-6);
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .ficha__rejilla {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .volver {
+    display: inline-block;
+    margin-bottom: var(--e-4);
+    padding-block: var(--e-2);
+    font-weight: 700;
+    font-size: var(--t-s);
+  }
+  .ficha h1 {
+    margin-top: var(--e-3);
+    text-transform: uppercase;
+  }
+  .ficha__resumen {
+    font-size: var(--t-l);
+    color: rgb(255 255 255 / 0.9);
+  }
+  .ficha__foto {
+    border-radius: var(--radio-l);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--marino);
+  }
+  .ficha__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ficha__cuerpo {
+    display: grid;
+    gap: var(--e-6);
+  }
+  @media (min-width: 64rem) {
+    .ficha__cuerpo {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+  .ficha__datos {
+    align-self: start;
+    padding: var(--e-5);
+    border-radius: var(--radio-l);
+    background: var(--fondo-suave);
+  }
+  .ficha__datos h2,
+  .logros h2 {
+    font-size: var(--t-l);
+  }
+  .logros {
+    margin-top: var(--e-6);
+  }
+  .logros ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--e-3);
+  }
+  .logros li {
+    display: flex;
+    gap: var(--e-3);
+    align-items: start;
+    padding: var(--e-3) 0;
+    border-bottom: 1px solid var(--gris-claro);
+  }
+  .logros li > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .logros li a {
+    font-weight: 700;
+  }
+  .logros li span {
+    color: var(--gris);
+    font-size: var(--t-s);
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Galeria from '../components/Galeria.astro';
+import Markdown from '../components/Markdown.astro';
+import MarcaEjemplo from '../components/MarcaEjemplo.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { fechaLegible, t, type Idioma } from '../i18n/ui';
+import { noticiaTraducida } from '../lib/noticias';
+
+interface Props {
+  lang: Idioma;
+  noticia: CollectionEntry<'noticias'>;
+}
+const { lang, noticia } = Astro.props;
+const d = noticia.data;
+// Todo o nada (D3): si falta el título o el cuerpo en inglés, la noticia se muestra completa en español.
+const enIngles = lang === 'en' && noticiaTraducida(noticia);
+const titulo = enIngles ? d.en.titulo! : d.titulo;
+const resumen = enIngles && d.en.resumen ? d.en.resumen : d.resumen;
+const cuerpo = enIngles ? d.en.cuerpo! : d.cuerpo;
+const alt = (enIngles && d.en.portada_alt) || d.portada_alt || titulo;
+const idiomaContenido = lang === 'en' && !enIngles ? 'es' : undefined;
+---
+
+<Base
+  lang={lang}
+  ruta={`noticias/${noticia.id}`}
+  titulo={titulo}
+  descripcion={resumen}
+  imagen={d.portada}
+  imagenAlt={alt}
+  seo={d.seo}
+  traducida={noticiaTraducida(noticia)}
+  tipo="article"
+  publicada={d.fecha}
+>
+  <article class="seccion">
+    <div class="contenedor noticia">
+      <a class="volver" href={url(lang, 'noticias')}>← {t(lang, 'boton.volverNoticias')}</a>
+      <header lang={idiomaContenido}>
+        <p class="noticia__fecha" lang={lang}>
+          <MarcaEjemplo lang={lang} si={d.ejemplo} />
+          {t(lang, 'noticia.publicada')} <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLegible(lang, d.fecha)}</time>
+        </p>
+        <h1>{titulo}</h1>
+        <p class="noticia__resumen">{resumen}</p>
+      </header>
+      {d.portada && (
+        <Image class="noticia__portada" src={d.portada} alt={alt} widths={[640, 960, 1400]} sizes="(min-width: 48rem) 46rem, 100vw" priority />
+      )}
+      <Markdown texto={cuerpo} lang={idiomaContenido} />
+      {d.video_url && (
+        <p><a class="boton boton--contorno" href={d.video_url} rel="noopener" target="_blank">{t(lang, 'boton.verVideo')}</a></p>
+      )}
+      {d.galeria.length > 0 && (
+        <section>
+          <h2>{t(lang, 'noticia.fotos')}</h2>
+          <Galeria lang={lang} fotos={d.galeria} />
+        </section>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .noticia {
+    max-width: 48rem;
+    display: grid;
+    gap: var(--e-5);
+  }
+  .volver {
+    font-weight: 700;
+    font-size: var(--t-s);
+    padding-block: var(--e-2);
+    justify-self: start;
+  }
+  .noticia__fecha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    align-items: center;
+    color: var(--gris);
+    font-size: var(--t-s);
+    font-weight: 600;
+    margin-bottom: var(--e-2);
+  }
+  .noticia h1 {
+    font-size: var(--t-xl);
+  }
+  .noticia__resumen {
+    font-size: var(--t-l);
+    color: var(--gris);
+    margin: 0;
+  }
+  .noticia :global(.noticia__portada) {
+    width: 100%;
+    border-radius: var(--radio-l);
+  }
+</style>

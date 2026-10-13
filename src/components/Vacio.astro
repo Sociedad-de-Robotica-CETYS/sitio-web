@@ -1,0 +1,32 @@
+---
+// Mensaje cuando una sección todavía no tiene contenido (el texto viene del panel).
+import type { Idioma } from '../i18n/ui';
+
+interface Props {
+  mensaje: string;
+  lang?: Idioma;
+}
+const { mensaje, lang } = Astro.props;
+---
+
+<div class="vacio" lang={lang}>
+  <p>{mensaje}</p>
+  <slot />
+</div>
+
+<style>
+  .vacio {
+    padding: var(--e-6) var(--e-5);
+    border: 2px dashed var(--gris-claro);
+    border-radius: var(--radio-l);
+    text-align: center;
+    color: var(--gris);
+  }
+  .vacio p {
+    margin: 0 auto var(--e-4);
+    max-width: 32rem;
+  }
+  .vacio p:last-child {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,21 @@
+# Configuración general (aparece en todas las páginas). Datos públicos del sitio actual; revisar
+# con docs/VERIFICACION-DATOS-SEMBRADOS.md.
+ejemplo: false
+nombre_corto: SRC CETYS Tijuana
+nombre_completo: Sociedad de Robótica CETYS
+descripcion: Grupo estudiantil de robótica competitiva de CETYS Universidad Campus Tijuana. Representamos a la universidad en torneos regionales, nacionales e internacionales.
+correo: soc.robotica.tij@cetys.edu.mx
+instagram_url: https://www.instagram.com/src_cetys/
+facebook_url: https://www.facebook.com/people/Sociedad-de-Rob%C3%B3tica-CETYS/100039598845590/
+tiktok_url: ""
+linkedin_url: ""
+youtube_url: ""
+imagen_compartir_alt: ""
+aviso:
+  activo: false
+pie_texto: Colectivo estudiantil de la Escuela de Ingeniería de CETYS Universidad Campus Tijuana.
+aviso_privacidad_url: ""
+en:
+  nombre_completo: CETYS Robotics Society
+  descripcion: Competitive robotics student organization at CETYS Universidad, Tijuana campus. We represent the university at regional, national and international tournaments.
+  pie_texto: Student organization of the School of Engineering at CETYS Universidad, Tijuana campus.

@@ -1,0 +1,14 @@
+ejemplo: false
+nombre: Torneo UABC Tijuana
+anio: 2019
+sede: Tijuana, Baja California
+organizador: Universidad Autónoma de Baja California
+ambito: regional
+rol: participamos
+resultados:
+  - categoria: seguidor-de-linea
+    categoria_torneo: Seguidores de línea
+    lugar: segundo
+destacado: false
+en:
+  nombre: UABC Tijuana Tournament

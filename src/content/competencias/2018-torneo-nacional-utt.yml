@@ -1,0 +1,14 @@
+ejemplo: false
+nombre: Torneo Nacional UTT
+anio: 2018
+sede: Tijuana, Baja California
+organizador: Universidad Tecnológica de Tijuana
+ambito: nacional
+rol: participamos
+resultados:
+  - categoria: hockeybot
+    categoria_torneo: Hockeybot
+    lugar: primero
+destacado: false
+en:
+  nombre: UTT National Tournament

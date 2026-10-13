@@ -1,0 +1,42 @@
+---
+// Encabezado de las páginas interiores: antetítulo, título e introducción.
+import type { Idioma } from '../i18n/ui';
+
+interface Props {
+  titulo: string;
+  tituloLang?: Idioma;
+  intro?: string;
+  introLang?: Idioma;
+  antetitulo?: string;
+}
+const { titulo, tituloLang, intro, introLang, antetitulo } = Astro.props;
+---
+
+<header class="encabezado-pagina seccion--oscura">
+  <div class="contenedor">
+    {antetitulo && <span class="antetitulo">{antetitulo}</span>}
+    <h1 lang={tituloLang}>{titulo}</h1>
+    {intro && <p lang={introLang}>{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .encabezado-pagina {
+    background:
+      radial-gradient(50rem 20rem at 100% 0%, rgb(11 74 134 / 0.85), transparent 60%),
+      var(--marino-900);
+    padding-block: var(--e-7);
+  }
+  h1 {
+    text-transform: uppercase;
+    margin-bottom: var(--e-3);
+  }
+  p {
+    font-size: var(--t-l);
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.9);
+    max-width: 44rem;
+    margin: 0;
+  }
+</style>

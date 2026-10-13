@@ -1,0 +1,35 @@
+# Contenido real tomado del sitio actual (srcetystj.com). Revisar con docs/VERIFICACION-DATOS-SEMBRADOS.md.
+ejemplo: false
+intro: La Sociedad de Robótica CETYS es un grupo estudiantil de CETYS Universidad Campus Tijuana que busca aprender y superarse en el área de la robótica competitiva.
+historia: |
+  La Sociedad de Robótica CETYS es uno de los colectivos adscritos a la Escuela de Ingeniería del campus Tijuana de CETYS Universidad. Se le dio el reconocimiento de colectivo en 2016, en vista de los crecientes desarrollos de estudiantes de ingeniería en competencias externas de robótica.
+
+  Fundada por alumnos de la carrera de Ingeniería en Mecatrónica, la Sociedad ha representado al campus Tijuana activamente en los ciclos de competencia regionales y ha aprovechado oportunidades para participar en torneos nacionales e internacionales. Se ha mantenido sumando miembros cada año y colabora ocasionalmente con los otros colectivos de ingeniería de la escuela para generar más y mejores proyectos o actividades.
+
+  Sus integrantes son estudiantes multidisciplinarios con excelencia académica, disciplina y enfoque en las áreas STEM bajo rigor científico.
+anio_fundacion: 2016
+mision: Dejar en alto el nombre de la Sociedad de Robótica CETYS, así como inspirar a los jóvenes a adentrarse al mundo de la ciencia, la tecnología y la innovación mediante el desarrollo de proyectos innovadores dentro de la robótica competitiva.
+vision: Dejar un legado para las futuras generaciones con nuestros logros y conocimientos adquiridos, además de promover el desarrollo de nuevas tecnologías dentro del país. Asimismo, inspirar a los jóvenes a adentrarse en las áreas STEM mediante proyectos innovadores y competencias internacionales de ingeniería.
+prensa:
+  - medio: CETYS Universidad
+    titulo: Estudiantes de CETYS Tijuana ganan medallas para BC en RoboGames 2024 y 1er lugar en Bajabot
+    titulo_en: CETYS Tijuana students win medals for Baja California at RoboGames 2024 and 1st place at Bajabot
+    url: https://www.cetys.mx/noticias/estudiantes-de-cetys-tijuana-ganan-medallas-para-bc-en-robogames-2024-y-1er-lugar-en-bajabot/
+  - medio: N+
+    titulo: Estudiantes de Mecatrónica de Tijuana destacan en RoboGames
+    titulo_en: Mechatronics students from Tijuana stand out at RoboGames
+    url: https://www.nmas.com.mx/tijuana/estudiantes-de-mecatronica-de-tijuana-destacan-en-robogames/
+mostrar_consejos_anteriores: true
+seo:
+  descripcion: Conoce la historia, la misión y el consejo de la Sociedad de Robótica CETYS, colectivo estudiantil de CETYS Universidad Campus Tijuana desde 2016.
+  descripcion_en: Meet the history, mission and board of the CETYS Robotics Society, a student organization at CETYS Universidad Tijuana since 2016.
+en:
+  intro: The CETYS Robotics Society is a student organization at CETYS Universidad, Tijuana campus, whose members strive to learn and excel in competitive robotics.
+  historia: |
+    The CETYS Robotics Society is one of the student organizations of the School of Engineering at CETYS Universidad's Tijuana campus. It was officially recognized in 2016, in light of the growing achievements of engineering students in external robotics competitions.
+
+    Founded by Mechatronics Engineering students, the Society has actively represented the Tijuana campus in regional competition cycles and has taken the opportunity to compete in national and international tournaments. It keeps adding members every year and occasionally collaborates with the school's other engineering organizations to create more and better projects and activities.
+
+    Its members are multidisciplinary students with academic excellence, discipline and a scientific, STEM-focused approach.
+  mision: To bring honor to the name of the CETYS Robotics Society and inspire young people to enter the world of science, technology and innovation by developing innovative projects in competitive robotics.
+  vision: To leave a legacy for future generations through our achievements and the knowledge we gain, and to promote the development of new technologies in Mexico. We also aim to inspire young people to pursue STEM fields through innovative projects and international engineering competitions.

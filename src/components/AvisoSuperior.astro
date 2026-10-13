@@ -1,0 +1,60 @@
+---
+// Franja de aviso arriba del sitio.
+// - Si la mesa activa "Aviso arriba del sitio" en Configuración general, se muestra ese texto.
+// - Si no, y el registro de Únete está abierto, se anuncia solo ("Registro abierto hasta …")
+//   y se oculta sola al pasar la fecha de cierre, aunque nadie vuelva a publicar.
+import { url } from '../i18n/rutas';
+import { fechaLegible, t, type Idioma } from '../i18n/ui';
+import { unica } from '../lib/contenido';
+import { estadoRegistro, isoDia } from '../lib/convocatoria';
+import { tr } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const g = (await unica('general')).data;
+const registro = estadoRegistro(await unica('unete'));
+
+let texto: string | undefined;
+let enlace: string | undefined;
+let cierra: string | undefined;
+if (g.aviso.activo && g.aviso.texto) {
+  texto = tr(lang, g.aviso.texto, g.aviso.texto_en);
+  enlace = g.aviso.url;
+} else if (registro.abierto) {
+  texto = registro.cierra
+    ? `${t(lang, 'unete.abiertoHasta')} ${fechaLegible(lang, registro.cierra, { day: 'numeric', month: 'long' })}`
+    : t(lang, 'unete.abierto');
+  enlace = url(lang, 'unete');
+  cierra = registro.cierra ? isoDia(registro.cierra) : undefined;
+}
+---
+
+{texto && (
+  <div class="aviso-superior" data-cierra={cierra}>
+    <div class="contenedor">
+      {enlace ? <a href={enlace}>{texto}</a> : <span>{texto}</span>}
+    </div>
+  </div>
+)}
+{cierra && <script is:inline src="/js/convocatoria.js" defer></script>}
+
+<style>
+  .aviso-superior {
+    --foco: var(--marino-900);
+    background: var(--acento);
+    color: var(--marino-900);
+    font-weight: 700;
+    font-size: var(--t-s);
+    text-align: center;
+  }
+  .aviso-superior .contenedor {
+    padding-block: var(--e-2);
+  }
+  .aviso-superior a {
+    color: inherit;
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

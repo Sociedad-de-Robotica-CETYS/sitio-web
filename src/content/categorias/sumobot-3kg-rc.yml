@@ -1,0 +1,9 @@
+ejemplo: false
+nombre: Sumobot 3 kg RC
+modo: radiocontrol
+peso_maximo: 3 kg
+descripcion: Robots de sumo controlados a distancia de hasta 3 kg.
+orden: 30
+en:
+  nombre: RC 3 kg Sumobot
+  descripcion: Remote-controlled sumo robots of up to 3 kg.

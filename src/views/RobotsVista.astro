@@ -1,0 +1,57 @@
+---
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import TarjetaRobot from '../components/TarjetaRobot.astro';
+import Vacio from '../components/Vacio.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { robotsOrdenados, unica } from '../lib/contenido';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('paginaRobots');
+const d = pagina.data;
+const titulo = trL(lang, d.titulo, d.en.titulo);
+const intro = d.intro ? trL(lang, d.intro, d.en.intro) : undefined;
+const vacio = trL(lang, d.mensaje_vacio, d.en.mensaje_vacio);
+const robots = await robotsOrdenados();
+const activos = robots.filter((r) => r.data.estado !== 'retirado');
+const retirados = robots.filter((r) => r.data.estado === 'retirado');
+---
+
+<Base lang={lang} ruta="robots" titulo={titulo.texto} descripcion={intro?.texto} seo={d.seo} traducida={traduccion.listado()}>
+  <EncabezadoPagina titulo={titulo.texto} tituloLang={langSi(lang, titulo.lang)} intro={intro?.texto} introLang={intro && langSi(lang, intro.lang)} />
+  <section class="seccion">
+    <div class="contenedor">
+      {robots.length === 0 ? (
+        <Vacio mensaje={vacio.texto} lang={langSi(lang, vacio.lang)}>
+          <a class="boton boton--primario" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
+        </Vacio>
+      ) : (
+        <>
+          <div class="rejilla">
+            {activos.map((r) => <TarjetaRobot lang={lang} robot={r} nivel="h2" />)}
+          </div>
+          {retirados.length > 0 && (
+            <>
+              <h2 class="retirados">{t(lang, 'robot.retirados')}</h2>
+              <div class="rejilla">
+                {retirados.map((r) => <TarjetaRobot lang={lang} robot={r} />)}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .retirados {
+    margin-top: var(--e-7);
+  }
+</style>

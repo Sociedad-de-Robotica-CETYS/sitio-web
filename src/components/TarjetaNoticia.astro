@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import emblema from '../assets/marca/emblema.png';
+import { url } from '../i18n/rutas';
+import { fechaLegible, type Idioma } from '../i18n/ui';
+import { noticiaTraducida } from '../lib/noticias';
+import MarcaEjemplo from './MarcaEjemplo.astro';
+
+interface Props {
+  lang: Idioma;
+  noticia: CollectionEntry<'noticias'>;
+  nivel?: 'h2' | 'h3';
+}
+const { lang, noticia, nivel: Titulo = 'h3' } = Astro.props;
+const d = noticia.data;
+// Las noticias se traducen completas o no se traducen (D3): la tarjeta sigue la misma regla.
+const enIngles = lang === 'en' && noticiaTraducida(noticia);
+const titulo = enIngles ? d.en.titulo! : d.titulo;
+const resumen = enIngles && d.en.resumen ? d.en.resumen : d.resumen;
+const idiomaTexto = enIngles || lang === 'es' ? undefined : 'es';
+---
+
+<article class="tarjeta" lang={idiomaTexto}>
+  <div class="tarjeta__imagen">
+    {d.portada ? (
+      <Image src={d.portada} alt="" widths={[400, 640, 800]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
+    ) : (
+      <div class="tarjeta__sin-imagen"><Image src={emblema} alt="" width={96} height={96} /></div>
+    )}
+  </div>
+  <div class="tarjeta__cuerpo">
+    <p class="tarjeta__fecha" lang={lang}>
+      <MarcaEjemplo lang={lang} si={d.ejemplo} />
+      <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLegible(lang, d.fecha)}</time>
+    </p>
+    <Titulo><a class="tarjeta__enlace" href={url(lang, `noticias/${noticia.id}`)}>{titulo}</a></Titulo>
+    <p>{resumen}</p>
+  </div>
+</article>
+
+<style>
+  .tarjeta__sin-imagen {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: var(--marino-100);
+  }
+  .tarjeta__sin-imagen :global(img) {
+    width: 6rem;
+    height: 6rem;
+    opacity: 0.35;
+  }
+  .tarjeta__fecha {
+    display: flex;
+    gap: var(--e-2);
+    align-items: center;
+    font-size: var(--t-xs) !important;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>

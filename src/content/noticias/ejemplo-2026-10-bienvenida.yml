@@ -1,0 +1,23 @@
+# EJEMPLO: no publicar.
+ejemplo: true
+titulo: "[EJEMPLO] Damos la bienvenida a la generación 2026"
+fecha: 2026-10-01
+resumen: "[EJEMPLO] Más de 30 estudiantes iniciaron el curso de FinderBot. Así fue la primera sesión."
+portada: ../../assets/ejemplos/ejemplo-foto.webp
+portada_alt: "[EJEMPLO] Estudiantes alrededor de una mesa con robots pequeños"
+cuerpo: |
+  [EJEMPLO] Este es un texto de ejemplo. Escribe aquí la noticia real.
+
+  ## Un subtítulo
+
+  Puedes usar **negritas**, *cursivas*, listas y [enlaces](https://www.instagram.com/src_cetys/).
+
+  - Primer punto
+  - Segundo punto
+galeria: []
+seo: {}
+en:
+  titulo: "[EXAMPLE] Welcoming the class of 2026"
+  resumen: "[EXAMPLE] More than 30 students started the FinderBot course."
+  cuerpo: |
+    [EXAMPLE] This is example text. Write the real news story here.

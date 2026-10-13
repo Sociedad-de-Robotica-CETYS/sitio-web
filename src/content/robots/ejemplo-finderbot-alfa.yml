@@ -1,0 +1,19 @@
+# EJEMPLO: no publicar. Robot sin traducción al inglés, para ver el respaldo a español.
+ejemplo: true
+nombre: "[EJEMPLO] FinderBot Alfa"
+categorias:
+  - finderbot
+estado: en_desarrollo
+anio_construccion: 2026
+destacado: false
+resumen: "[EJEMPLO] Robot del curso de FinderBot de la generación 2026. Esta ficha no tiene traducción al inglés."
+foto_principal: ../../assets/ejemplos/ejemplo-robot-2.webp
+foto_principal_alt: "[EJEMPLO] Robot pequeño de dos ruedas frente a vasos de plástico volteados"
+galeria: []
+specs:
+  peso: 350 g
+  dimensiones: 15 × 15 × 12 cm
+  controlador: Arduino Nano
+especificaciones_extra: []
+seo: {}
+en: {}

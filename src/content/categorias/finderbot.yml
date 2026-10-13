@@ -1,0 +1,10 @@
+ejemplo: false
+nombre: FinderBot
+modo: autonomo
+peso_maximo: 15 × 15 × 15 cm
+descripcion: Robot autónomo que debe sacar 14 vasos de una pista blanca de 1 m² en menos de 2 minutos.
+reglamento_url: https://uttijuana.edu.mx/wp-content/uploads/2026/03/Categoria-Finder-Bot-TNRyA-2026-1.pdf
+orden: 5
+en:
+  nombre: FinderBot
+  descripcion: Autonomous robot that must push 14 cups out of a 1 m² white arena in under 2 minutes.

@@ -1,0 +1,82 @@
+# PLAN B (inactivo). Para usarlo, ver docs/PLAN-B-GITHUB-PAGES.md:
+# copiar este archivo a .github/workflows/ y borrar .github/workflows/publicar.yml.
+name: Publicar sitio (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    name: Construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Revisar que el panel y el contenido coincidan
+        run: npm run verificar-panel
+
+      - name: Construir (modo estricto)
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+        env:
+          URL: ${{ vars.URL_PRODUCCION }}
+          PERMITIR_EJEMPLOS: ${{ vars.PERMITIR_EJEMPLOS }}
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+      - name: Avisar que la publicación falló
+        if: failure()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RESPONSABLES: ${{ vars.RESPONSABLES_AVISOS }}
+        with:
+          script: |
+            const fs = require('fs');
+            const ejecucion = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            let detalle = '';
+            try {
+              const log = fs.readFileSync('build.log', 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+              const i = log.indexOf('NO SE PUBLICÓ');
+              if (i >= 0) detalle = log.slice(i, i + 4000).trim();
+            } catch {}
+            const cuerpo = `La publicación no llegó al sitio; sigue la versión anterior.\n\n${detalle ? '```\n' + detalle + '\n```' : ''}\n\nRegistro: ${ejecucion}`;
+            const asignados = (process.env.RESPONSABLES || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const datos = { ...context.repo, title: 'La publicación del sitio falló', body: cuerpo, labels: ['publicacion-fallida'] };
+            try { await github.rest.issues.create({ ...datos, assignees: asignados }); }
+            catch { await github.rest.issues.create(datos); }
+
+  publicar:
+    name: Publicar
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

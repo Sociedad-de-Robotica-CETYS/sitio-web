@@ -1,0 +1,11 @@
+ejemplo: false
+nombre: RoboGames
+anio: 2016
+sede: California, EUA
+ambito: internacional
+rol: participamos
+resultados:
+  - categoria: sumobot-3kg-rc
+    categoria_torneo: Sumobot 3 kg RC
+    lugar: participacion
+destacado: false

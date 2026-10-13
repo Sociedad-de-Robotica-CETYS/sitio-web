@@ -1,0 +1,8 @@
+ejemplo: false
+nombre: Seguidor de línea
+modo: autonomo
+descripcion: Robots autónomos que recorren una pista siguiendo una línea en el menor tiempo posible.
+orden: 60
+en:
+  nombre: Line follower
+  descripcion: Autonomous robots that follow a line around a track as fast as possible.

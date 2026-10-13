@@ -1,0 +1,32 @@
+# Redirecciones permanentes (301) de las páginas del WordPress anterior de srcetystj.com.
+# Formato: origen  destino  código. Siempre escribir 301 (sin código, Cloudflare usa 302).
+# Ojo: estas reglas se aplican aunque exista un archivo con esa ruta; nunca redirigir una ruta del sitio nuevo.
+# Las URLs viejas con "?p=123" no se pueden redirigir aquí: se hacen con reglas "Single Redirect"
+# de la zona en Cloudflare (ver docs/DESPLIEGUE-CLOUDFLARE.md).
+
+/sample-page/           /nosotros/            301
+/sample-page            /nosotros/            301
+/consejo/               /nosotros/#consejo    301
+/consejo                /nosotros/#consejo    301
+/mentores/              /nosotros/#mentores   301
+/mentores               /nosotros/#mentores   301
+/2016-2/                /competencias/        301
+/2016-2                 /competencias/        301
+/inicio/                /competencias/        301
+/inicio                 /competencias/        301
+/galeria-de-imagenes/   /                     301
+/galeria-de-imagenes    /                     301
+
+# Álbumes de fotos por torneo (2023–2024 y "Antecedentes")
+/904-2/   /competencias/   301
+/923-2/   /competencias/   301
+/938-2/   /competencias/   301
+/757-2/   /competencias/   301
+/771-2/   /competencias/   301
+/758-2/   /competencias/   301
+/824-2/   /competencias/   301
+/801-2/   /competencias/   301
+/810-2/   /competencias/   301
+/816-2/   /competencias/   301
+/757/     /competencias/   301
+/758/     /competencias/   301

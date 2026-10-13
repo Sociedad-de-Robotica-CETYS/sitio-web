@@ -1,0 +1,9 @@
+ejemplo: false
+nombre: Combate autónomo 3 lb
+modo: autonomo
+peso_maximo: 3 lb
+descripcion: Robots de combate autónomos de hasta 3 libras.
+orden: 50
+en:
+  nombre: Autonomous 3 lb Combat
+  descripcion: Autonomous combat robots of up to 3 pounds.

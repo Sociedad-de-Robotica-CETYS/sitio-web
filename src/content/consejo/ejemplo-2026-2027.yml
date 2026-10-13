@@ -1,0 +1,22 @@
+# EJEMPLO: no publicar. Un archivo por periodo; el más reciente publicado es el "consejo actual".
+ejemplo: true
+periodo: "2026-2027"
+integrantes:
+  - nombre: "[EJEMPLO] Nombre Apellido"
+    puesto: Presidencia
+    puesto_en: President
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+    foto: ../../assets/ejemplos/ejemplo-persona.webp
+  - nombre: "[EJEMPLO] Nombre Apellido"
+    puesto: Vicepresidencia
+    puesto_en: Vice President
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: "[EJEMPLO] Nombre Apellido"
+    puesto: Tesorería
+    puesto_en: Treasurer
+  - nombre: "[EJEMPLO] Nombre Apellido"
+    puesto: Secretaría
+    puesto_en: Secretary
+en: {}

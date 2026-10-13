@@ -1,0 +1,32 @@
+# EJEMPLO hasta que la mesa defina los niveles y suba el kit de patrocinio real.
+ejemplo: true
+intro: "[EJEMPLO] Apoya a estudiantes de Tijuana que diseñan, fabrican y compiten con robots en torneos nacionales e internacionales. Tu marca viaja con nosotros a cada torneo."
+cifras_extra:
+  - valor: "40+"
+    etiqueta: "[EJEMPLO] integrantes activos"
+    etiqueta_en: "[EXAMPLE] active members"
+razones:
+  - titulo: Talento que puedes reclutar
+    titulo_en: Talent you can recruit
+    texto: "[EJEMPLO] Conoce a estudiantes de ingeniería con experiencia práctica en diseño, manufactura y programación."
+    texto_en: "[EXAMPLE] Meet engineering students with hands-on experience in design, manufacturing and programming."
+  - titulo: Visibilidad
+    titulo_en: Visibility
+    texto: "[EJEMPLO] Tu logo en los robots, el sitio web y las redes del equipo."
+    texto_en: "[EXAMPLE] Your logo on the robots, the website and the team's social media."
+  - titulo: Impacto en la comunidad
+    titulo_en: Community impact
+    texto: "[EJEMPLO] Impulsas la educación en ciencia y tecnología en Baja California."
+    texto_en: "[EXAMPLE] You support science and technology education in Baja California."
+kit_pdf: /docs/ejemplo-kit-patrocinio.pdf
+kit_pdf_en: ""
+correo_patrocinios: ""
+asunto_correo: Patrocinio a la Sociedad de Robótica CETYS
+contacto_texto: "[EJEMPLO] Escríbenos y te enviamos el kit con los números de la temporada."
+mensaje_sin_patrocinadores: Sé de las primeras empresas en apoyar a la siguiente generación de ingenieros de Tijuana.
+seo: {}
+en:
+  intro: "[EXAMPLE] Support Tijuana students who design, build and compete with robots at national and international tournaments. Your brand travels with us to every tournament."
+  asunto_correo: Sponsorship for the CETYS Robotics Society
+  contacto_texto: "[EXAMPLE] Email us and we will send you the kit with this season's numbers."
+  mensaje_sin_patrocinadores: Be one of the first companies to support the next generation of engineers in Tijuana.

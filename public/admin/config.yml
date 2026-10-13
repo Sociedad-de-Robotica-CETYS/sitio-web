@@ -1,0 +1,1093 @@
+# Configuración del panel de edición (Decap CMS) del sitio de la SRC.
+# Cada colección corresponde a un esquema de src/content.config.ts: si cambias un campo aquí,
+# cámbialo también allá (y al revés). `npm run verificar-panel` revisa que coincidan.
+# Guía para la mesa directiva: GUIA-EDICION.md
+
+backend:
+  name: github
+  repo: Sociedad-de-Robotica-CETYS/sitio-web
+  branch: main
+  # Solo pide acceso a repositorios públicos (no a los privados de cada integrante).
+  auth_scope: public_repo
+  squash_merges: true
+  # Inicio de sesión con GitHub a través del Worker propio en Cloudflare
+  # (docs/DESPLIEGUE-CLOUDFLARE.md, paso 4). PENDIENTE: poner la URL real del Worker,
+  # p. ej. https://decap-auth.<subdominio>.workers.dev y, después del lanzamiento, https://auth.srcetystj.com
+  # ".invalid" es un dominio reservado que nunca existe: hasta cambiarlo, el inicio de sesión no funciona.
+  base_url: https://pendiente.invalid
+  auth_endpoint: auth
+  # Las vistas previas de los borradores las publica .github/workflows/vista-previa.yml con este estado.
+  preview_context: deploy/vista-previa
+  commit_messages:
+    create: 'Crear {{collection}} "{{slug}}"'
+    update: 'Actualizar {{collection}} "{{slug}}"'
+    delete: 'Eliminar {{collection}} "{{slug}}"'
+    # Subir una foto desde "Medios" no publica nada por sí solo: no hace falta reconstruir el sitio.
+    uploadMedia: '[skip ci] Subir "{{path}}"'
+    # Borrar un archivo SÍ reconstruye: si algo lo usaba, el error aparece de inmediato.
+    deleteMedia: 'Eliminar archivo "{{path}}"'
+
+# Borrador → En revisión → Listo para publicar. "Publicar" actualiza el sitio.
+publish_mode: editorial_workflow
+
+# Para editar en tu computadora: `npm run cms` y `npm run dev`, luego abre http://localhost:4321/admin/
+local_backend: true
+
+locale: es
+site_url: https://srcetystj.com
+display_url: https://srcetystj.com
+logo:
+  src: /admin/logo-src.png
+search: false
+
+media_folder: src/assets/general
+public_folder: ../../assets/general
+# Las fotos no tienen límite de peso a propósito: el panel las reduce (media_processing) ANTES de
+# subirlas, y Decap revisa el límite antes de reducirlas. Solo logos y PDFs llevan límite.
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+editor:
+  preview: false
+
+collections:
+  # ===========================================================================
+  - name: noticias
+    label: Noticias
+    label_singular: Noticia
+    description: >-
+      Noticias del equipo. Es la única sección donde se puede borrar: al borrar, la noticia desaparece
+      del sitio en cuanto termina de publicarse, sin pasar por revisión.
+    folder: src/content/noticias
+    format: yml
+    extension: yml
+    create: true
+    delete: true
+    identifier_field: titulo
+    slug: '{{year}}-{{month}}-{{slug}}'
+    preview_path: 'noticias/{{slug}}/'
+    media_folder: '/src/assets/noticias/{{slug}}'
+    public_folder: '../../assets/noticias/{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{titulo}} · {{fecha | date('DD/MM/YYYY')}}"
+    sortable_fields: [fecha, titulo]
+    view_filters:
+      - { label: 'Solo EJEMPLO', field: ejemplo, pattern: true }
+    fields:
+      - &ejemplo
+        name: ejemplo
+        label: Contenido de EJEMPLO (no se publica)
+        widget: boolean
+        default: false
+        hint: Déjalo apagado. Solo los textos de muestra que venían con el sitio están marcados como EJEMPLO.
+      - name: titulo
+        label: Título
+        widget: string
+        pattern: ['^.{1,120}$', 'Máximo 120 caracteres']
+        hint: La dirección web de la noticia se crea con el primer título que guardes. Puedes corregir el título después; la dirección no cambia.
+      - name: fecha
+        label: Fecha de publicación
+        widget: datetime
+        format: 'YYYY-MM-DD'
+        date_format: 'DD/MM/YYYY'
+        time_format: false
+        picker_utc: true
+        default: '{{now}}'
+      - name: resumen
+        label: Resumen (aparece en la lista y al compartir en redes)
+        widget: text
+        pattern: ['^[\s\S]{1,220}$', 'Máximo 220 caracteres']
+      - name: portada
+        label: Imagen de portada
+        widget: image
+        required: false
+        choose_url: false
+        hint: Horizontal, de preferencia. Formatos JPG, PNG o WebP (no HEIC). Se reduce sola antes de subirse.
+        pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+        media_processing: &procesar_foto
+          enabled: true
+          format: { enabled: true, default: webp }
+          quality: 80
+          width: 2000
+      - name: portada_alt
+        label: Describe la portada
+        widget: string
+        required: false
+        hint: La leen los lectores de pantalla y aparece si la imagen no carga. Ej. "Integrantes de la SRC con su robot en RoboGames".
+      - name: cuerpo
+        label: Texto de la noticia
+        widget: richtext
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: []
+        hint: Las fotos van en "Fotos", más abajo, no dentro del texto.
+      - &galeria
+        name: galeria
+        label: Fotos
+        label_singular: foto
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.alt}}'
+        min: 0
+        max: 30
+        fields:
+          - name: imagen
+            label: Foto
+            widget: image
+            choose_url: false
+            pattern: ['\.(jpe?g|png|webp)$', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - name: alt
+            label: Describe la foto
+            widget: string
+            hint: La leen los lectores de pantalla y aparece si la imagen no carga.
+          - { name: alt_en, label: "Descripción en inglés", widget: string, required: false }
+      - name: video_url
+        label: Video (YouTube o Instagram)
+        widget: string
+        required: false
+      - &seo
+        name: seo
+        label: Para redes y buscadores
+        widget: object
+        collapsed: true
+        required: false
+        hint: Si lo dejas vacío, se usan el título, el resumen y la portada.
+        fields:
+          - { name: titulo, label: "Título para buscadores", widget: string, required: false, pattern: ['^.{0,60}$', 'Máximo 60 caracteres'] }
+          - { name: titulo_en, label: "Título en inglés", widget: string, required: false, pattern: ['^.{0,60}$', 'Máximo 60 caracteres'] }
+          - { name: descripcion, label: "Descripción para buscadores", widget: text, required: false, pattern: ['^[\s\S]{0,160}$', 'Máximo 160 caracteres'] }
+          - { name: descripcion_en, label: "Descripción en inglés", widget: text, required: false, pattern: ['^[\s\S]{0,160}$', 'Máximo 160 caracteres'] }
+          - { name: imagen, label: "Imagen al compartir (1200 × 630)", widget: image, required: false, choose_url: false, media_processing: *procesar_foto }
+          - { name: imagen_alt, label: "Describe esa imagen", widget: string, required: false }
+          - { name: imagen_alt_en, label: "Descripción en inglés", widget: string, required: false }
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        hint: La noticia se muestra en inglés solo si tiene título Y texto en inglés. Si no, la versión en inglés del sitio la muestra en español.
+        fields:
+          - { name: titulo, label: "Título en inglés", widget: string, required: false }
+          - { name: resumen, label: "Resumen en inglés", widget: text, required: false }
+          - { name: portada_alt, label: "Descripción de la portada en inglés", widget: string, required: false }
+          - name: cuerpo
+            label: Texto en inglés
+            widget: richtext
+            required: false
+            buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+            editor_components: []
+
+  # ===========================================================================
+  - name: robots
+    label: Robots
+    label_singular: Robot
+    description: >-
+      Los robots no se borran: si uno ya no compite, cambia su Estado a "Retirado".
+      Sus logros se calculan solos desde "Competencias y resultados".
+    folder: src/content/robots
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: nombre
+    slug: '{{slug}}'
+    preview_path: 'robots/{{slug}}/'
+    media_folder: '/src/assets/robots/{{slug}}'
+    public_folder: '../../assets/robots/{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{nombre}}"
+    sortable_fields: [nombre, anio_construccion]
+    view_filters:
+      - { label: 'Solo EJEMPLO', field: ejemplo, pattern: true }
+      - { label: Activos, field: estado, pattern: activo }
+      - { label: Retirados, field: estado, pattern: retirado }
+    fields:
+      - *ejemplo
+      - name: nombre
+        label: Nombre del robot
+        widget: string
+        pattern: ['^.{1,60}$', 'Máximo 60 caracteres']
+        hint: La dirección web del robot se crea con el primer nombre que guardes. Puedes corregir el nombre después; la dirección no cambia.
+      - name: categorias
+        label: Categorías en las que compite
+        widget: relation
+        collection: categorias
+        value_field: '{{slug}}'
+        search_fields: [nombre]
+        display_fields: [nombre]
+        multiple: true
+        min: 1
+        max: 5
+        filters:
+          - { field: ejemplo, values: [false] }
+      - name: estado
+        label: Estado
+        widget: select
+        default: activo
+        options:
+          - { label: Activo, value: activo }
+          - { label: En desarrollo, value: en_desarrollo }
+          - { label: Retirado, value: retirado }
+      - { name: anio_construccion, label: "Año en que se construyó", widget: number, value_type: int, min: 2000, max: 2100 }
+      - { name: destacado, label: "Mostrar en el inicio", widget: boolean, default: false }
+      - name: resumen
+        label: Resumen (1 o 2 frases)
+        widget: text
+        pattern: ['^[\s\S]{1,220}$', 'Máximo 220 caracteres']
+      - name: descripcion
+        label: Historia y descripción
+        widget: richtext
+        required: false
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: []
+      - name: foto_principal
+        label: Foto principal (horizontal)
+        widget: image
+        choose_url: false
+        hint: Formatos JPG, PNG o WebP (no HEIC). Se reduce sola antes de subirse.
+        pattern: ['\.(jpe?g|png|webp)$', 'Usa una foto JPG, PNG o WebP']
+        media_processing: *procesar_foto
+      - name: foto_principal_alt
+        label: Describe la foto principal
+        widget: string
+        hint: La leen los lectores de pantalla y aparece si la imagen no carga. Ej. "Robot minisumo negro sobre un dohyo blanco".
+      - *galeria
+      - name: specs
+        label: Especificaciones clave
+        widget: object
+        collapsed: true
+        required: false
+        hint: Valores técnicos; se muestran igual en español y en inglés (ej. "480 g", "ESP32").
+        fields:
+          - { name: peso, label: "Peso", widget: string, required: false }
+          - { name: dimensiones, label: "Dimensiones", widget: string, required: false }
+          - { name: controlador, label: "Controlador", widget: string, required: false }
+          - { name: motores, label: "Motores", widget: string, required: false }
+          - { name: sensores, label: "Sensores", widget: string, required: false }
+          - { name: bateria, label: "Batería", widget: string, required: false }
+      - name: especificaciones_extra
+        label: Otras especificaciones
+        label_singular: especificación
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.etiqueta}}: {{fields.valor}}'
+        min: 0
+        max: 8
+        fields:
+          - { name: etiqueta, label: "Nombre", widget: string }
+          - { name: etiqueta_en, label: "Nombre en inglés", widget: string, required: false }
+          - { name: valor, label: "Valor", widget: string }
+      - { name: video_url, label: "Video (YouTube o Instagram)", widget: string, required: false }
+      - *seo
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+        fields:
+          - { name: resumen, label: "Resumen en inglés", widget: text, required: false }
+          - name: descripcion
+            label: Historia y descripción en inglés
+            widget: richtext
+            required: false
+            buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+            editor_components: []
+          - { name: foto_principal_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: competencias
+    label: Competencias y resultados
+    label_singular: Competencia
+    description: >-
+      Un torneo por entrada, con sus resultados. De aquí salen los logros de cada robot, las cifras del inicio
+      y los logros destacados. Para ligar un robot, primero publícalo en "Robots". No se borran.
+    folder: src/content/competencias
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: nombre
+    slug: '{{anio}}-{{slug}}'
+    preview_path: 'competencias/'
+    media_folder: '/src/assets/competencias/{{slug}}'
+    public_folder: '../../assets/competencias/{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{anio}} · {{nombre}}"
+    sortable_fields: [anio, nombre]
+    view_groups:
+      - { label: Año, field: anio }
+    view_filters:
+      - { label: 'Solo EJEMPLO', field: ejemplo, pattern: true }
+    fields:
+      - *ejemplo
+      - { name: nombre, label: "Nombre del torneo", widget: string, pattern: ['^.{1,100}$', 'Máximo 100 caracteres'] }
+      - { name: anio, label: "Año", widget: number, value_type: int, min: 2000, max: 2100 }
+      - { name: fecha_inicio, label: "Fecha de inicio", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+      - { name: fecha_fin, label: "Fecha de fin", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+      - { name: sede, label: "Ciudad y país", widget: string, required: false }
+      - { name: organizador, label: "Organizador", widget: string, required: false }
+      - name: ambito
+        label: Alcance
+        widget: select
+        default: regional
+        options:
+          - { label: Interno (CETYS), value: interno }
+          - { label: Regional, value: regional }
+          - { label: Estatal, value: estatal }
+          - { label: Nacional, value: nacional }
+          - { label: Internacional, value: internacional }
+      - name: rol
+        label: Participación de la SRC
+        widget: select
+        default: participamos
+        options:
+          - { label: Participamos, value: participamos }
+          - { label: Organizamos, value: organizamos }
+      - { name: sitio_url, label: "Sitio del torneo", widget: string, required: false }
+      - name: resumen
+        label: Reseña breve
+        widget: text
+        required: false
+        pattern: ['^[\s\S]{0,600}$', 'Máximo 600 caracteres']
+      - name: foto_principal
+        label: Foto para la tarjeta de logro
+        widget: image
+        required: false
+        choose_url: false
+        pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+        media_processing: *procesar_foto
+      - { name: foto_principal_alt, label: "Describe esa foto", widget: string, required: false }
+      - name: resultados
+        label: Resultados
+        label_singular: resultado
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.lugar}} · {{fields.categoria}}'
+        hint: Una fila por resultado. Si ganaron 1.º y 3.º en la misma categoría, son dos filas. Si no hubo premios, deja la lista vacía y se mostrará "Participamos".
+        min: 0
+        max: 30
+        fields:
+          - name: categoria
+            label: Categoría
+            widget: relation
+            collection: categorias
+            value_field: '{{slug}}'
+            search_fields: [nombre]
+            display_fields: [nombre]
+            filters:
+              - { field: ejemplo, values: [false] }
+          - { name: categoria_torneo, label: "Nombre de la categoría en este torneo", widget: string, required: false }
+          - name: robot
+            label: Robot
+            widget: relation
+            required: false
+            collection: robots
+            value_field: '{{slug}}'
+            search_fields: [nombre]
+            display_fields: [nombre]
+            filters:
+              - { field: ejemplo, values: [false] }
+          - name: lugar
+            label: Resultado
+            widget: select
+            options:
+              - { label: 1.er lugar, value: primero }
+              - { label: 2.º lugar, value: segundo }
+              - { label: 3.er lugar, value: tercero }
+              - { label: Finalista, value: finalista }
+              - { label: Mención, value: mencion }
+              - { label: Participación, value: participacion }
+          - { name: lugar_compartido, label: "¿Lugar compartido?", widget: boolean, required: false }
+          - { name: nota, label: "Nota (premio especial, detalle)", widget: string, required: false }
+          - { name: nota_en, label: "Nota en inglés", widget: string, required: false }
+      - *galeria
+      - { name: destacado, label: "Logro destacado (aparece en el inicio y en Patrocinadores)", widget: boolean, default: false }
+      - *seo
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+        fields:
+          - { name: nombre, label: "Nombre del torneo en inglés", widget: string, required: false }
+          - { name: resumen, label: "Reseña en inglés", widget: text, required: false }
+          - { name: foto_principal_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: patrocinadores
+    label: Empresas patrocinadoras
+    label_singular: Empresa patrocinadora
+    description: >-
+      Una entrada por empresa. No se borran: si una empresa deja de patrocinar, apaga "¿Patrocina actualmente?"
+      y pasará a "Nos han apoyado".
+    folder: src/content/patrocinadores
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: nombre
+    slug: '{{slug}}'
+    preview_path: 'patrocinadores/'
+    media_folder: '/src/assets/patrocinadores'
+    public_folder: '../../assets/patrocinadores'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{nombre}} · {{nivel}}"
+    sortable_fields: [nombre]
+    view_filters:
+      - { label: 'Solo EJEMPLO', field: ejemplo, pattern: true }
+      - { label: Actuales, field: activo, pattern: true }
+    fields:
+      - *ejemplo
+      - { name: nombre, label: "Nombre de la empresa", widget: string, pattern: ['^.{1,80}$', 'Máximo 80 caracteres'] }
+      - name: logo
+        label: Logo
+        widget: image
+        required: false
+        choose_url: false
+        hint: PNG con fondo transparente, WebP o SVG; máximo 2 MB. Usa un nombre de archivo con el nombre de la empresa. Sin logo se muestra el nombre como texto.
+        pattern: ['(^$|\.(png|webp|svg|jpe?g)$)', 'Usa PNG, WebP, SVG o JPG']
+        media_library:
+          config:
+            max_file_size: 2097152
+      - { name: sitio_url, label: "Sitio web", widget: string, required: false }
+      - name: nivel
+        label: Nivel de patrocinio
+        widget: relation
+        collection: niveles
+        value_field: '{{slug}}'
+        search_fields: [nombre]
+        display_fields: [nombre]
+        filters:
+          - { field: ejemplo, values: [false] }
+      - { name: activo, label: "¿Patrocina actualmente?", widget: boolean, default: true }
+      - { name: desde, label: "Patrocinador desde (año)", widget: number, value_type: int, required: false, min: 2000, max: 2100 }
+      - name: tipo_apoyo
+        label: Tipo de apoyo
+        widget: select
+        required: false
+        options:
+          - { label: Económico, value: economico }
+          - { label: En especie, value: especie }
+          - { label: Servicios, value: servicios }
+          - { label: Institucional, value: institucional }
+      - { name: apoyo, label: "Qué aporta (1 frase)", widget: string, required: false, pattern: ['^.{0,140}$', 'Máximo 140 caracteres'] }
+      - { name: orden, label: "Orden dentro de su nivel (1 = primero)", widget: number, value_type: int, required: false }
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { name: apoyo, label: "Qué aporta, en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: consejo
+    label: Consejo (por periodo)
+    label_singular: Periodo del consejo
+    description: >-
+      Un archivo por periodo (ej. 2026-2027) con la lista de integrantes. El periodo más reciente publicado
+      es el "consejo actual"; los anteriores se muestran en "Consejos anteriores" sin foto. No se borran.
+    folder: src/content/consejo
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: periodo
+    slug: '{{periodo}}'
+    preview_path: 'nosotros/'
+    media_folder: '/src/assets/consejo/{{slug}}'
+    public_folder: '../../assets/consejo/{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}Consejo {{periodo}}"
+    sortable_fields: [periodo]
+    fields:
+      - *ejemplo
+      - name: periodo
+        label: Periodo
+        widget: string
+        pattern: ['^\d{4}-\d{4}$', 'Usa el formato 2026-2027']
+        hint: Ejemplo 2026-2027.
+      - name: integrantes
+        label: Integrantes
+        label_singular: integrante
+        widget: list
+        collapsed: true
+        allow_reorder: true
+        summary: '{{fields.puesto}}: {{fields.nombre}}'
+        hint: Arrastra para cambiar el orden en que aparecen.
+        min: 1
+        max: 20
+        fields:
+          - { name: nombre, label: "Nombre completo", widget: string }
+          - { name: puesto, label: "Puesto", widget: string, hint: 'Ej. Presidencia, Vicepresidencia, Tesorería, Secretaría, Coordinación de proyectos.' }
+          - { name: puesto_en, label: "Puesto en inglés", widget: string, required: false }
+          - { name: carrera, label: "Carrera", widget: string, required: false }
+          - { name: carrera_en, label: "Carrera en inglés", widget: string, required: false }
+          - name: foto
+            label: Foto (con permiso de la persona)
+            widget: image
+            required: false
+            choose_url: false
+            hint: Solo con permiso; queda en un repositorio público. Sin foto se muestran las iniciales.
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+      - name: foto_grupo
+        label: Foto del consejo
+        widget: image
+        required: false
+        choose_url: false
+        pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+        media_processing: *procesar_foto
+      - { name: foto_grupo_alt, label: "Describe la foto del consejo", widget: string, required: false }
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { name: foto_grupo_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: mentores
+    label: Mentores
+    description: La lista de mentores que aparece en Nosotros. Para quitar a alguien, bórralo de la lista.
+    editor: { preview: false }
+    files:
+      - name: mentores
+        label: Lista de mentores
+        file: src/content/mentores/mentores.yml
+        preview_path: nosotros/
+        media_folder: /src/assets/mentores
+        public_folder: ../../assets/mentores
+        fields:
+          - *ejemplo
+          - name: mentores
+            label: Mentores
+            label_singular: mentor
+            widget: list
+            collapsed: true
+            allow_reorder: true
+            summary: '{{fields.nombre}}'
+            min: 0
+            max: 20
+            fields:
+              - { name: nombre, label: "Nombre", widget: string }
+              - { name: cargo, label: "Cargo o área (1 línea)", widget: string, hint: 'Ej. Docente de Ingeniería Mecatrónica.' }
+              - { name: cargo_en, label: "Cargo en inglés", widget: string, required: false }
+              - name: foto
+                label: Foto
+                widget: image
+                required: false
+                choose_url: false
+                pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+                media_processing: *procesar_foto
+
+  # ===========================================================================
+  - name: paginas
+    label: Páginas del sitio
+    description: Los textos de cada página. Estas páginas no se pueden crear ni borrar.
+    editor: { preview: false }
+    files:
+      # --- Inicio ---
+      - name: inicio
+        label: Inicio
+        file: src/content/paginas/inicio.yml
+        media_folder: /src/assets/paginas
+        public_folder: ../../assets/paginas
+        fields:
+          - *ejemplo
+          - { name: hero_titulo, label: "Título principal", widget: string, pattern: ['^.{1,80}$', 'Máximo 80 caracteres'] }
+          - { name: hero_texto, label: "Subtítulo", widget: text, pattern: ['^[\s\S]{1,240}$', 'Máximo 240 caracteres'] }
+          - name: hero_imagen
+            label: Imagen principal
+            widget: image
+            required: false
+            choose_url: false
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - { name: hero_imagen_alt, label: "Describe la imagen principal", widget: string, required: false }
+          - name: que_hacemos
+            label: ¿Qué es la SRC?
+            widget: richtext
+            buttons: [bold, italic, link, bulleted-list, numbered-list]
+            editor_components: []
+          - name: pilares
+            label: Lo que hacemos (bloques)
+            label_singular: bloque
+            widget: list
+            required: false
+            collapsed: true
+            allow_reorder: true
+            summary: '{{fields.titulo}}'
+            min: 0
+            max: 4
+            fields:
+              - { name: titulo, label: "Título", widget: string }
+              - { name: titulo_en, label: "Título en inglés", widget: string, required: false }
+              - { name: texto, label: "Texto", widget: text, required: false }
+              - { name: texto_en, label: "Texto en inglés", widget: text, required: false }
+          - { name: cta_unete_texto, label: "Frase para estudiantes (junto a \"Únete\")", widget: string, required: false }
+          - { name: cta_patrocina_texto, label: "Frase para empresas (junto a \"Patrocina\")", widget: string, required: false }
+          - { name: mostrar_cifras, label: "Mostrar cifras automáticas", widget: boolean, default: true }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+            fields:
+              - { name: hero_titulo, label: "Título principal en inglés", widget: string, required: false }
+              - { name: hero_texto, label: "Subtítulo en inglés", widget: text, required: false }
+              - { name: hero_imagen_alt, label: "Descripción de la imagen en inglés", widget: string, required: false }
+              - { name: que_hacemos, label: "¿Qué es la SRC?, en inglés", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+              - { name: cta_unete_texto, label: "Frase para estudiantes en inglés", widget: string, required: false }
+              - { name: cta_patrocina_texto, label: "Frase para empresas en inglés", widget: string, required: false }
+
+      # --- Nosotros ---
+      - name: nosotros
+        label: Nosotros
+        file: src/content/paginas/nosotros.yml
+        preview_path: nosotros/
+        media_folder: /src/assets/paginas
+        public_folder: ../../assets/paginas
+        fields:
+          - *ejemplo
+          - { name: intro, label: "Introducción", widget: text, pattern: ['^[\s\S]{1,400}$', 'Máximo 400 caracteres'] }
+          - { name: historia, label: "Historia", widget: richtext, buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list, quote], editor_components: [] }
+          - { name: anio_fundacion, label: "Año de reconocimiento como colectivo", widget: number, value_type: int, default: 2016 }
+          - { name: mision, label: "Misión", widget: text }
+          - { name: vision, label: "Visión", widget: text }
+          - name: foto_grupo
+            label: Foto del equipo
+            widget: image
+            required: false
+            choose_url: false
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - { name: foto_grupo_alt, label: "Describe la foto del equipo", widget: string, required: false }
+          - name: prensa
+            label: En los medios
+            label_singular: nota de prensa
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.medio}}: {{fields.titulo}}'
+            min: 0
+            max: 20
+            fields:
+              - { name: medio, label: "Medio", widget: string }
+              - { name: titulo, label: "Título de la nota", widget: string }
+              - { name: titulo_en, label: "Título en inglés", widget: string, required: false }
+              - { name: url, label: "Enlace", widget: string, required: false }
+              - { name: fecha, label: "Fecha", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+          - { name: mostrar_consejos_anteriores, label: "Mostrar consejos anteriores", widget: boolean, default: true }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+            fields:
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: historia, label: "Historia en inglés", widget: richtext, required: false, buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list, quote], editor_components: [] }
+              - { name: mision, label: "Misión en inglés", widget: text, required: false }
+              - { name: vision, label: "Visión en inglés", widget: text, required: false }
+              - { name: foto_grupo_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
+
+      # --- Listados ---
+      - name: robots
+        label: Robots (página del listado)
+        file: src/content/paginas/robots.yml
+        preview_path: robots/
+        fields:
+          - *ejemplo
+          - { name: titulo, label: "Título", widget: string }
+          - { name: intro, label: "Introducción", widget: text, required: false }
+          - { name: mensaje_vacio, label: "Mensaje cuando todavía no hay contenido", widget: text }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: titulo, label: "Título en inglés", widget: string, required: false }
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: mensaje_vacio, label: "Mensaje cuando no hay contenido, en inglés", widget: text, required: false }
+      - name: competencias
+        label: Competencias (página del listado)
+        file: src/content/paginas/competencias.yml
+        preview_path: competencias/
+        fields:
+          - *ejemplo
+          - { name: titulo, label: "Título", widget: string }
+          - { name: intro, label: "Introducción", widget: text, required: false }
+          - { name: mensaje_vacio, label: "Mensaje cuando todavía no hay contenido", widget: text }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: titulo, label: "Título en inglés", widget: string, required: false }
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: mensaje_vacio, label: "Mensaje cuando no hay contenido, en inglés", widget: text, required: false }
+      - name: noticias
+        label: Noticias (página del listado)
+        file: src/content/paginas/noticias.yml
+        preview_path: noticias/
+        fields:
+          - *ejemplo
+          - { name: titulo, label: "Título", widget: string }
+          - { name: intro, label: "Introducción", widget: text, required: false }
+          - { name: mensaje_vacio, label: "Mensaje cuando todavía no hay contenido", widget: text }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: titulo, label: "Título en inglés", widget: string, required: false }
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: mensaje_vacio, label: "Mensaje cuando no hay contenido, en inglés", widget: text, required: false }
+
+      # --- Únete ---
+      - name: unete
+        label: Únete
+        file: src/content/paginas/unete.yml
+        preview_path: unete/
+        media_folder: /src/assets/paginas
+        public_folder: ../../assets/paginas
+        fields:
+          - *ejemplo
+          - { name: intro, label: "Introducción", widget: text, pattern: ['^[\s\S]{1,500}$', 'Máximo 500 caracteres'] }
+          - { name: para_quien, label: "¿Quién puede unirse?", widget: text, required: false }
+          - name: convocatoria
+            label: Convocatoria y registro
+            widget: object
+            hint: El registro se muestra abierto solo si está marcado, tiene link y no ha pasado la fecha de cierre. Se cierra solo al pasar la fecha.
+            fields:
+              - { name: registro_abierto, label: "¿Registro abierto?", widget: boolean, default: false }
+              - { name: registro_url, label: "Link del formulario de registro", widget: string, required: false }
+              - { name: registro_cierra, label: "Último día para registrarse", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+              - { name: inicio_curso, label: "Inicio del curso", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+              - { name: lugar, label: "Lugar", widget: string, required: false }
+              - { name: lugar_en, label: "Lugar en inglés", widget: string, required: false }
+              - { name: horario, label: "Horario", widget: string, required: false }
+              - { name: horario_en, label: "Horario en inglés", widget: string, required: false }
+              - { name: costo, label: "Costo", widget: string, required: false }
+              - { name: costo_en, label: "Costo en inglés", widget: string, required: false }
+          - name: pasos
+            label: Pasos de la inducción
+            label_singular: paso
+            widget: list
+            required: false
+            collapsed: true
+            allow_reorder: true
+            summary: '{{fields.titulo}}'
+            min: 0
+            max: 8
+            fields:
+              - { name: titulo, label: "Título", widget: string }
+              - { name: titulo_en, label: "Título en inglés", widget: string, required: false }
+              - { name: cuando, label: "Cuándo (ej. \"Semana 1\")", widget: string, required: false }
+              - { name: cuando_en, label: "Cuándo, en inglés", widget: string, required: false }
+              - { name: texto, label: "Texto", widget: text, required: false }
+              - { name: texto_en, label: "Texto en inglés", widget: text, required: false }
+          - { name: finderbot_texto, label: "Curso de FinderBot", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+          - name: finderbot_imagen
+            label: Foto del curso
+            widget: image
+            required: false
+            choose_url: false
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - { name: finderbot_imagen_alt, label: "Describe la foto del curso", widget: string, required: false }
+          - name: requisitos
+            label: Qué necesitas
+            label_singular: requisito
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.texto}}'
+            min: 0
+            max: 10
+            fields:
+              - { name: texto, label: "Requisito", widget: string }
+              - { name: texto_en, label: "Requisito en inglés", widget: string, required: false }
+          - name: preguntas
+            label: Preguntas frecuentes
+            label_singular: pregunta
+            widget: list
+            required: false
+            collapsed: true
+            allow_reorder: true
+            summary: '{{fields.pregunta}}'
+            min: 0
+            max: 12
+            fields:
+              - { name: pregunta, label: "Pregunta", widget: string }
+              - { name: pregunta_en, label: "Pregunta en inglés", widget: string, required: false }
+              - { name: respuesta, label: "Respuesta", widget: text }
+              - { name: respuesta_en, label: "Respuesta en inglés", widget: text, required: false }
+          - { name: registro_cerrado_texto, label: "Mensaje cuando el registro está cerrado", widget: text }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+            fields:
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: para_quien, label: "¿Quién puede unirse?, en inglés", widget: text, required: false }
+              - { name: finderbot_texto, label: "Curso de FinderBot en inglés", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+              - { name: finderbot_imagen_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
+              - { name: registro_cerrado_texto, label: "Mensaje de registro cerrado en inglés", widget: text, required: false }
+
+      # --- Patrocinadores ---
+      - name: patrocinadores
+        label: Patrocinadores (textos, cifras y kit)
+        file: src/content/paginas/patrocinadores.yml
+        preview_path: patrocinadores/
+        fields:
+          - *ejemplo
+          - { name: intro, label: "¿Por qué patrocinar a la SRC? (frase principal)", widget: text, pattern: ['^[\s\S]{1,600}$', 'Máximo 600 caracteres'] }
+          - name: cifras_extra
+            label: Cifras que capturas a mano (ej. "40+ integrantes")
+            label_singular: cifra
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.valor}} {{fields.etiqueta}}'
+            hint: Se muestran junto a las cifras automáticas (años, torneos, podios) en el inicio y aquí.
+            min: 0
+            max: 4
+            fields:
+              - { name: valor, label: "Número", widget: string, hint: 'Ej. 40+' }
+              - { name: etiqueta, label: "Qué cuenta", widget: string, hint: 'Ej. integrantes activos' }
+              - { name: etiqueta_en, label: "Qué cuenta, en inglés", widget: string, required: false }
+          - name: razones
+            label: Beneficios para tu empresa
+            label_singular: beneficio
+            widget: list
+            required: false
+            collapsed: true
+            allow_reorder: true
+            summary: '{{fields.titulo}}'
+            min: 0
+            max: 6
+            fields:
+              - { name: titulo, label: "Título", widget: string }
+              - { name: titulo_en, label: "Título en inglés", widget: string, required: false }
+              - { name: texto, label: "Texto", widget: text, required: false }
+              - { name: texto_en, label: "Texto en inglés", widget: text, required: false }
+          - &kit_pdf
+            name: kit_pdf
+            label: Kit de patrocinio (PDF, español)
+            widget: file
+            required: false
+            choose_url: false
+            media_folder: /public/docs
+            public_folder: /docs
+            hint: Un PDF de máximo 5 MB. Para reemplazarlo, sube el nuevo aquí; no borres el anterior desde "Medios".
+            pattern: ['(^$|\.pdf$)', 'Sube un archivo PDF']
+            media_library:
+              config:
+                max_file_size: 5242880
+          - name: kit_pdf_en
+            label: Kit de patrocinio (PDF, inglés)
+            widget: file
+            required: false
+            choose_url: false
+            media_folder: /public/docs
+            public_folder: /docs
+            hint: Si no hay versión en inglés, se ofrece la de español.
+            pattern: ['(^$|\.pdf$)', 'Sube un archivo PDF']
+            media_library:
+              config:
+                max_file_size: 5242880
+          - { name: correo_patrocinios, label: "Correo para patrocinios (si está vacío, se usa el correo general)", widget: string, required: false }
+          - { name: asunto_correo, label: "Asunto del correo que se abre al presionar \"Escríbenos\"", widget: string, required: false }
+          - { name: contacto_texto, label: "Frase final (llamado a escribirnos)", widget: string }
+          - { name: mensaje_sin_patrocinadores, label: "Mensaje cuando no hay patrocinadores", widget: string }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
+            fields:
+              - { name: intro, label: "Frase principal en inglés", widget: text, required: false }
+              - { name: asunto_correo, label: "Asunto del correo en inglés", widget: string, required: false }
+              - { name: contacto_texto, label: "Frase final en inglés", widget: string, required: false }
+              - { name: mensaje_sin_patrocinadores, label: "Mensaje sin patrocinadores en inglés", widget: string, required: false }
+
+      # --- Contacto ---
+      - name: contacto
+        label: Contacto
+        file: src/content/paginas/contacto.yml
+        preview_path: contacto/
+        fields:
+          - *ejemplo
+          - { name: intro, label: "Introducción", widget: text, pattern: ['^[\s\S]{1,400}$', 'Máximo 400 caracteres'] }
+          - { name: ubicacion, label: "Ubicación en el campus", widget: text }
+          - { name: mapa_url, label: "Enlace a Google Maps", widget: string, required: false }
+          - *seo
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: intro, label: "Introducción en inglés", widget: text, required: false }
+              - { name: ubicacion, label: "Ubicación en inglés", widget: text, required: false }
+
+  # ===========================================================================
+  - name: ajustes
+    label: Configuración general
+    description: Lo que aparece en todas las páginas (correo, redes, aviso superior, pie de página).
+    editor: { preview: false }
+    files:
+      - name: general
+        label: Configuración general
+        file: src/content/ajustes/general.yml
+        media_folder: /src/assets/ajustes
+        public_folder: ../../assets/ajustes
+        fields:
+          - *ejemplo
+          - { name: nombre_corto, label: "Nombre corto (va al final de cada título de página)", widget: string, pattern: ['^.{1,40}$', 'Máximo 40 caracteres'] }
+          - { name: nombre_completo, label: "Nombre completo", widget: string }
+          - { name: descripcion, label: "Descripción para buscadores", widget: text, pattern: ['^[\s\S]{1,160}$', 'Máximo 160 caracteres'] }
+          - name: correo
+            label: Correo del grupo
+            widget: string
+            hint: Solo el correo institucional de la sociedad, nunca uno personal.
+            pattern: ['^[^@\s]+@[^@\s]+\.[^@\s]+$', 'Escribe un correo válido']
+          - { name: instagram_url, label: "Instagram (enlace completo)", widget: string, required: false }
+          - { name: facebook_url, label: "Facebook (enlace completo)", widget: string, required: false }
+          - { name: tiktok_url, label: "TikTok (enlace completo)", widget: string, required: false }
+          - { name: linkedin_url, label: "LinkedIn (enlace completo)", widget: string, required: false }
+          - { name: youtube_url, label: "YouTube (enlace completo)", widget: string, required: false }
+          - name: imagen_compartir
+            label: Imagen al compartir en redes (1200 × 630)
+            widget: image
+            required: false
+            choose_url: false
+            hint: Si está vacía, se usa el logo de la SRC sobre fondo azul.
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - { name: imagen_compartir_alt, label: "Describe esa imagen", widget: string, required: false }
+          - name: aviso
+            label: Aviso arriba del sitio
+            widget: object
+            collapsed: true
+            hint: Mientras el registro de Únete está abierto, el sitio ya muestra un aviso automático. Usa este solo para otros anuncios.
+            fields:
+              - { name: activo, label: "Mostrar aviso", widget: boolean, default: false }
+              - { name: texto, label: "Texto del aviso", widget: string, required: false, pattern: ['^.{0,120}$', 'Máximo 120 caracteres'] }
+              - { name: texto_en, label: "Texto del aviso en inglés", widget: string, required: false }
+              - { name: url, label: "Enlace del aviso (ej. /unete/ o https://…)", widget: string, required: false }
+          - { name: pie_texto, label: "Texto del pie de página", widget: string, required: false }
+          - { name: aviso_privacidad_url, label: "Enlace al aviso de privacidad", widget: string, required: false }
+          - name: en
+            label: Inglés
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: nombre_completo, label: "Nombre completo en inglés", widget: string, required: false }
+              - { name: descripcion, label: "Descripción para buscadores en inglés", widget: text, required: false }
+              - { name: imagen_compartir_alt, label: "Descripción de la imagen en inglés", widget: string, required: false }
+              - { name: pie_texto, label: "Texto del pie de página en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: niveles
+    label: Niveles de patrocinio
+    label_singular: Nivel de patrocinio
+    description: >-
+      Los niveles (ej. Oro, Plata) con sus beneficios. Un nivel sin beneficios sirve solo para agrupar logos y
+      no aparece en la tabla de niveles. No se borran.
+    folder: src/content/niveles
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: nombre
+    slug: '{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{orden}}. {{nombre}}"
+    sortable_fields: [orden, nombre]
+    fields:
+      - *ejemplo
+      - { name: nombre, label: "Nombre del nivel", widget: string }
+      - { name: orden, label: "Orden (1 = el más alto)", widget: number, value_type: int, default: 10 }
+      - { name: aporte, label: "Aporte sugerido", widget: string, required: false }
+      - name: beneficios
+        label: Beneficios
+        label_singular: beneficio
+        widget: list
+        required: false
+        collapsed: true
+        allow_reorder: true
+        summary: '{{fields.texto}}'
+        min: 0
+        max: 10
+        fields:
+          - { name: texto, label: "Beneficio", widget: string }
+          - { name: texto_en, label: "Beneficio en inglés", widget: string, required: false }
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { name: nombre, label: "Nombre del nivel en inglés", widget: string, required: false }
+          - { name: aporte, label: "Aporte sugerido en inglés", widget: string, required: false }
+
+  # ===========================================================================
+  - name: categorias
+    label: Categorías (avanzado)
+    label_singular: Categoría
+    description: >-
+      Las categorías de competencia (Minisumo, Seguidor de línea…). Agrega una nueva solo si no existe.
+      No se borran, porque los robots y los resultados las usan.
+    folder: src/content/categorias
+    format: yml
+    extension: yml
+    create: true
+    delete: false
+    identifier_field: nombre
+    slug: '{{slug}}'
+    summary: "{{ejemplo | ternary('(no se publica) ', '')}}{{nombre}}"
+    sortable_fields: [orden, nombre]
+    fields:
+      - *ejemplo
+      - { name: nombre, label: "Nombre de la categoría", widget: string }
+      - name: modo
+        label: Modo
+        widget: select
+        default: autonomo
+        options:
+          - { label: Autónomo, value: autonomo }
+          - { label: Radiocontrol, value: radiocontrol }
+          - { label: Otro, value: otro }
+      - { name: peso_maximo, label: "Peso o tamaño máximo", widget: string, required: false }
+      - { name: descripcion, label: "Descripción breve", widget: text, required: false }
+      - { name: reglamento_url, label: "Reglamento de referencia (enlace)", widget: string, required: false }
+      - { name: orden, label: "Orden en las listas", widget: number, value_type: int, required: false }
+      - name: en
+        label: Inglés
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { name: nombre, label: "Nombre en inglés", widget: string, required: false }
+          - { name: descripcion, label: "Descripción en inglés", widget: text, required: false }

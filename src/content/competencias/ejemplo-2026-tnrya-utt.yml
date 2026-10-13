@@ -1,0 +1,28 @@
+# EJEMPLO: no publicar. Muestra cómo se ligan los robots a sus resultados.
+ejemplo: true
+nombre: "[EJEMPLO] Torneo Nacional de Robótica y Aeronáutica (UTT)"
+anio: 2026
+fecha_inicio: 2026-04-17
+fecha_fin: 2026-04-18
+sede: Tijuana, Baja California
+organizador: Universidad Tecnológica de Tijuana
+ambito: nacional
+rol: participamos
+resumen: "[EJEMPLO] Reseña breve del torneo: cuántos integrantes viajaron y qué aprendieron."
+foto_principal: ../../assets/ejemplos/ejemplo-foto.webp
+foto_principal_alt: "[EJEMPLO] Equipo de la SRC con sus robots frente a la pista"
+resultados:
+  - categoria: minisumo
+    categoria_torneo: MinisumoBot 500 g
+    robot: ejemplo-titan
+    lugar: primero
+    nota: "[EJEMPLO] Invicto en la fase de grupos"
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    robot: ejemplo-finderbot-alfa
+    lugar: participacion
+galeria: []
+destacado: false
+seo: {}
+en:
+  nombre: "[EXAMPLE] National Robotics and Aeronautics Tournament (UTT)"

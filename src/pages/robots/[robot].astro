@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import RobotVista from '../../views/RobotVista.astro';
+import { rutasRobots } from '../../lib/contenido';
+
+export async function getStaticPaths() {
+  return rutasRobots();
+}
+interface Props {
+  robot: CollectionEntry<'robots'>;
+}
+const { robot } = Astro.props;
+---
+
+<RobotVista lang="es" robot={robot} />

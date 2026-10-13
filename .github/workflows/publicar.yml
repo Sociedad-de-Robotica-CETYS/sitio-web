@@ -1,0 +1,119 @@
+# Publica el sitio en Cloudflare cada vez que cambia la rama main
+# (por ejemplo, cuando alguien presiona "Publicar" en el panel).
+# Si el build falla, el sitio sigue mostrando la versión anterior y se abre un issue
+# "La publicación del sitio falló" con la lista de problemas en español.
+# Configuración necesaria: docs/DESPLIEGUE-CLOUDFLARE.md
+name: Publicar sitio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+# Una publicación a la vez; si llegan varias seguidas, todas terminan y la última queda en línea.
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Construir y publicar
+    runs-on: ubuntu-latest
+    environment: produccion
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar que el Worker sea solo de archivos estáticos
+        run: |
+          if grep -Eq '^\s*"(main|run_worker_first)"' wrangler.jsonc; then
+            echo "::error::wrangler.jsonc no debe tener \"main\" ni \"run_worker_first\" (ver comentario en el archivo)."
+            exit 1
+          fi
+
+      - name: Revisar que el panel y el contenido coincidan
+        run: npm run verificar-panel
+
+      - name: Construir (modo estricto)
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+        env:
+          # Antes del lanzamiento: URL temporal de workers.dev y PERMITIR_EJEMPLOS=true.
+          # Al lanzar: URL=https://srcetystj.com y borrar PERMITIR_EJEMPLOS.
+          URL: ${{ vars.URL_PRODUCCION }}
+          PERMITIR_EJEMPLOS: ${{ vars.PERMITIR_EJEMPLOS }}
+
+      - name: Publicar en Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Avisar que la publicación falló
+        if: failure()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RESPONSABLES: ${{ vars.RESPONSABLES_AVISOS }}
+        with:
+          script: |
+            const fs = require('fs');
+            const ejecucion = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            let detalle = '';
+            try {
+              const log = fs.readFileSync('build.log', 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+              const inicio = log.indexOf('NO SE PUBLICÓ');
+              if (inicio >= 0) {
+                const fin = log.indexOf('Corrígelos en /admin', inicio);
+                detalle = log.slice(inicio, fin > inicio ? fin : inicio + 4000).trim();
+              }
+            } catch {}
+            const cuerpo = [
+              `La publicación de \`${context.sha.slice(0, 7)}\` no llegó al sitio. **El sitio sigue mostrando la versión anterior.**`,
+              '',
+              detalle ? 'Esto es lo que hay que corregir en el panel (/admin):\n\n```\n' + detalle + '\n```' :
+                'El error no es de contenido (puede ser de Cloudflare o de GitHub). Revisa el registro o vuelve a intentar con "Run workflow".',
+              '',
+              `Registro completo: ${ejecucion}`,
+              '',
+              'Cuando la siguiente publicación salga bien, este aviso se cierra solo.',
+            ].join('\n');
+            const etiqueta = 'publicacion-fallida';
+            const { data: abiertos } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: etiqueta });
+            if (abiertos.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: abiertos[0].number, body: cuerpo });
+              return;
+            }
+            // Se asigna a los responsables por nombre de usuario: GitHub les avisa por correo.
+            // (Mencionar a un equipo desde aquí no avisa a nadie.)
+            const asignados = (process.env.RESPONSABLES || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const datos = { ...context.repo, title: 'La publicación del sitio falló', body: cuerpo, labels: [etiqueta] };
+            try {
+              await github.rest.issues.create({ ...datos, assignees: asignados });
+            } catch (e) {
+              core.warning(`No se pudo asignar a ${asignados.join(', ')}: ${e.message}`);
+              await github.rest.issues.create(datos);
+            }
+
+      - name: Cerrar el aviso de publicación fallida
+        if: success()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { data: abiertos } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'publicacion-fallida' });
+            for (const issue of abiertos) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `✓ Se publicó correctamente (\`${context.sha.slice(0, 7)}\`).` });
+              await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
+            }

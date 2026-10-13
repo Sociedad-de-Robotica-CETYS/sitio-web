@@ -1,0 +1,14 @@
+ejemplo: false
+nombre: Torneo UTSLRC
+anio: 2016
+sede: San Luis Río Colorado, Sonora
+organizador: Universidad Tecnológica de San Luis Río Colorado
+ambito: regional
+rol: participamos
+resultados:
+  - categoria: sumobot-20kg-rc
+    categoria_torneo: Sumobot 20 kg
+    lugar: segundo
+destacado: false
+en:
+  nombre: UTSLRC Tournament

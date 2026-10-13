@@ -1,0 +1,23 @@
+// Cloudflare: el sitio se sirve como un Worker de SOLO archivos estáticos (dist/).
+// IMPORTANTE: no agregar "main" ni "run_worker_first". Con código, el sitio quedaría sujeto al límite
+// gratuito de 100,000 peticiones al día; sin código, las peticiones a archivos son gratis e ilimitadas.
+// El workflow .github/workflows/publicar.yml revisa que "main" no aparezca en este archivo.
+// Guía completa: docs/DESPLIEGUE-CLOUDFLARE.md
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sitio-src",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // Sirve el 404.html más cercano (dist/en/404.html para /en/…) con estado 404.
+    "not_found_handling": "404-page",
+    // /robots → 307 → /robots/ (Astro genera todos los enlaces ya con "/" final).
+    "html_handling": "auto-trailing-slash"
+  },
+  // Sitio temporal: https://sitio-src.<subdominio-de-la-cuenta>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false
+  // LANZAMIENTO (no antes): cuando srcetystj.com ya esté en Cloudflare, agregar
+  //   "routes": [{ "pattern": "srcetystj.com", "custom_domain": true }]
+  // y seguir docs/DESPLIEGUE-CLOUDFLARE.md, sección "Lanzamiento".
+}

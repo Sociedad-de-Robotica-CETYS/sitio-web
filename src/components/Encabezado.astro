@@ -1,0 +1,212 @@
+---
+// Encabezado: logo, menú (en celular, plegable sin JavaScript), botones y selector ES/EN.
+import { Image } from 'astro:assets';
+import emblema from '../assets/marca/emblema.png';
+import { SECCIONES, url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import SelectorIdioma from './SelectorIdioma.astro';
+
+interface Props {
+  lang: Idioma;
+  ruta: string;
+  urls: Record<Idioma, string>;
+}
+const { lang, ruta, urls } = Astro.props;
+const actual = (r: string) => ruta === r || ruta.startsWith(`${r}/`);
+---
+
+<header class="encabezado">
+  <div class="contenedor encabezado__fila">
+    <a class="marca" href={url(lang)} aria-label={`SRC – ${t(lang, 'nav.inicio')}`}>
+      <Image src={emblema} alt="" width={44} height={44} loading="eager" layout="fixed" />
+      <span class="marca__texto" aria-hidden="true"><strong>SRC</strong><span>CETYS Tijuana</span></span>
+    </a>
+
+    <nav class="nav-escritorio" aria-label={t(lang, 'nav.principal')}>
+      <ul>
+        {SECCIONES.map((s) => (
+          <li>
+            <a href={url(lang, s.ruta)} aria-current={actual(s.ruta) ? 'page' : undefined}>{t(lang, s.clave)}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="encabezado__acciones">
+      <a class="boton boton--acento boton--compacto" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.patrocina')}</a>
+      <SelectorIdioma lang={lang} urls={urls} />
+      <details class="menu-movil">
+        <summary aria-label={t(lang, 'nav.menu')}>
+          <span class="menu-movil__icono" aria-hidden="true"></span>
+          <span class="menu-movil__texto">{t(lang, 'nav.menu')}</span>
+        </summary>
+        <nav aria-label={t(lang, 'nav.principal')}>
+          <ul>
+            <li><a href={url(lang)} aria-current={ruta === '' ? 'page' : undefined}>{t(lang, 'nav.inicio')}</a></li>
+            {SECCIONES.map((s) => (
+              <li>
+                <a href={url(lang, s.ruta)} aria-current={actual(s.ruta) ? 'page' : undefined}>{t(lang, s.clave)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .encabezado {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 255 255 / 0.97);
+    border-bottom: 1px solid var(--gris-claro);
+  }
+  .encabezado__fila {
+    display: flex;
+    align-items: center;
+    gap: var(--e-4);
+    min-height: 4rem;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    text-decoration: none;
+    color: var(--marino);
+    margin-right: auto;
+  }
+  .marca__texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+  .marca__texto strong {
+    font-size: 1.35rem;
+    letter-spacing: 0.06em;
+  }
+  .marca__texto span {
+    font-size: var(--t-xs);
+    color: var(--gris);
+    letter-spacing: 0.04em;
+  }
+  .encabezado__acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+  }
+  .boton--compacto {
+    padding-inline: 1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--texto);
+  }
+  nav a[aria-current='page'] {
+    color: var(--marino);
+    box-shadow: inset 0 -3px 0 var(--acento);
+  }
+
+  /* Escritorio */
+  .nav-escritorio {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .nav-escritorio {
+      display: block;
+    }
+    .nav-escritorio ul {
+      display: flex;
+      gap: var(--e-1);
+    }
+    .nav-escritorio a {
+      padding: var(--e-2) var(--e-2);
+      font-size: var(--t-s);
+    }
+    .menu-movil {
+      display: none;
+    }
+  }
+
+  /* Celular */
+  .menu-movil > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--toque);
+    min-width: var(--toque);
+    padding: 0 var(--e-2);
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radio);
+    font-weight: 700;
+    color: var(--marino);
+  }
+  .menu-movil > summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-movil__icono,
+  .menu-movil__icono::before,
+  .menu-movil__icono::after {
+    display: block;
+    width: 1.25rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    position: relative;
+  }
+  .menu-movil__icono::before,
+  .menu-movil__icono::after {
+    content: '';
+    position: absolute;
+  }
+  .menu-movil__icono::before {
+    top: -6px;
+  }
+  .menu-movil__icono::after {
+    top: 6px;
+  }
+  .menu-movil[open] .menu-movil__icono {
+    background: transparent;
+  }
+  .menu-movil[open] .menu-movil__icono::before {
+    top: 0;
+    transform: rotate(45deg);
+  }
+  .menu-movil[open] .menu-movil__icono::after {
+    top: 0;
+    transform: rotate(-45deg);
+  }
+  .menu-movil__texto {
+    font-size: var(--t-s);
+  }
+  @media (max-width: 24rem) {
+    .menu-movil__texto,
+    .marca__texto span {
+      display: none;
+    }
+  }
+  .menu-movil > nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--blanco);
+    border-bottom: 1px solid var(--gris-claro);
+    box-shadow: var(--sombra);
+    padding: var(--e-2) 0 var(--e-4);
+  }
+  .menu-movil > nav a {
+    padding: var(--e-3) var(--e-5);
+    min-height: var(--toque);
+    font-size: var(--t-m);
+  }
+</style>

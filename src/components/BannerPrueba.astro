@@ -1,0 +1,93 @@
+---
+// Banner rojo de los builds de PRUEBA (vista previa de borradores, desarrollo).
+// Lista lo que detendría la publicación, para corregirlo ANTES de presionar "Publicar".
+import { t, type Idioma } from '../i18n/ui';
+import { motivoModo } from '../lib/entorno';
+import type { Problema } from '../lib/revision';
+
+interface Props {
+  lang: Idioma;
+  problemas: Problema[];
+}
+const { lang, problemas } = Astro.props;
+const errores = problemas.filter((p) => p.nivel === 'error');
+const avisos = problemas.filter((p) => p.nivel === 'aviso');
+---
+
+<div class="banner-prueba" role="region" aria-label={t(lang, 'aviso.prueba')}>
+  <div class="contenedor">
+    <p class="banner-prueba__titulo">
+      <strong>{t(lang, 'aviso.prueba')}</strong> · {t(lang, 'aviso.pruebaTexto')}
+      <span class="banner-prueba__motivo">({motivoModo})</span>
+    </p>
+    {(errores.length > 0 || avisos.length > 0) && (
+      <details class="banner-prueba__detalle">
+        <summary>
+          <span>
+            {errores.length > 0 && `${t(lang, 'aviso.fallara')} ${errores.length}`}
+            {errores.length > 0 && avisos.length > 0 && ' · '}
+            {avisos.length > 0 && `${t(lang, 'aviso.revisar')} ${avisos.length}`}
+          </span>
+        </summary>
+        {errores.length > 0 && (
+          <ol lang="es">
+            {errores.map((p) => (
+              <li><strong>{p.donde}:</strong> {p.mensaje}</li>
+            ))}
+          </ol>
+        )}
+        {avisos.length > 0 && (
+          <ul lang="es" class="banner-prueba__avisos">
+            {avisos.map((p) => (
+              <li><strong>{p.donde}:</strong> {p.mensaje}</li>
+            ))}
+          </ul>
+        )}
+      </details>
+    )}
+  </div>
+</div>
+
+<style>
+  .banner-prueba {
+    --foco: var(--blanco);
+    background: var(--peligro);
+    color: var(--blanco);
+    font-size: var(--t-s);
+  }
+  .banner-prueba .contenedor {
+    padding-block: var(--e-3);
+  }
+  .banner-prueba__titulo {
+    margin: 0;
+  }
+  .banner-prueba__motivo {
+    opacity: 0.85;
+  }
+  .banner-prueba__detalle {
+    margin-top: var(--e-2);
+  }
+  .banner-prueba__detalle summary {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: var(--toque);
+    display: flex;
+    align-items: center;
+  }
+  .banner-prueba ol,
+  .banner-prueba ul {
+    margin: var(--e-2) 0 0;
+    background: var(--blanco);
+    color: var(--texto);
+    border-radius: var(--radio);
+    padding: var(--e-3) var(--e-3) var(--e-3) var(--e-6);
+    max-height: 50vh;
+    overflow: auto;
+  }
+  .banner-prueba__avisos {
+    background: var(--aviso-fondo) !important;
+  }
+  .banner-prueba li + li {
+    margin-top: var(--e-2);
+  }
+</style>

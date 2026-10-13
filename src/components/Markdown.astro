@@ -1,0 +1,16 @@
+---
+// Muestra un texto largo del panel (Markdown) como HTML. Ver src/lib/markdown.ts.
+import type { Idioma } from '../i18n/ui';
+import { markdownAHtml } from '../lib/markdown';
+
+interface Props {
+  texto?: string;
+  /** Idioma del texto si difiere del de la página (respaldo a español). */
+  lang?: Idioma;
+  class?: string;
+}
+const { texto, lang, class: clase } = Astro.props;
+const html = await markdownAHtml(texto);
+---
+
+{html && <div class:list={['prosa', clase]} lang={lang} set:html={html} />}

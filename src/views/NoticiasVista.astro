@@ -1,0 +1,39 @@
+---
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import TarjetaNoticia from '../components/TarjetaNoticia.astro';
+import Vacio from '../components/Vacio.astro';
+import Base from '../layouts/Base.astro';
+import type { Idioma } from '../i18n/ui';
+import { noticiasOrdenadas, unica } from '../lib/contenido';
+import { traduccion } from '../lib/traducidas';
+import { langSi, trL } from '../lib/traduccion';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const pagina = await unica('paginaNoticias');
+const d = pagina.data;
+const titulo = trL(lang, d.titulo, d.en.titulo);
+const intro = d.intro ? trL(lang, d.intro, d.en.intro) : undefined;
+const vacio = trL(lang, d.mensaje_vacio, d.en.mensaje_vacio);
+const general = (await unica('general')).data;
+const noticias = await noticiasOrdenadas();
+---
+
+<Base lang={lang} ruta="noticias" titulo={titulo.texto} descripcion={intro?.texto} seo={d.seo} traducida={traduccion.listado()}>
+  <EncabezadoPagina titulo={titulo.texto} tituloLang={langSi(lang, titulo.lang)} intro={intro?.texto} introLang={intro && langSi(lang, intro.lang)} />
+  <section class="seccion">
+    <div class="contenedor">
+      {noticias.length === 0 ? (
+        <Vacio mensaje={vacio.texto} lang={langSi(lang, vacio.lang)}>
+          {general.instagram_url && <a class="boton boton--primario" href={general.instagram_url} rel="noopener" target="_blank">Instagram</a>}
+        </Vacio>
+      ) : (
+        <div class="rejilla">
+          {noticias.map((n) => <TarjetaNoticia lang={lang} noticia={n} nivel="h2" />)}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

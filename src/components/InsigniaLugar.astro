@@ -1,0 +1,18 @@
+---
+// Insignia de resultado (1.er lugar, 2.º…). El color siempre va con texto.
+import { t, type Idioma } from '../i18n/ui';
+import type { Lugar } from '../lib/valores';
+
+interface Props {
+  lang: Idioma;
+  lugar: Lugar;
+  compartido?: boolean;
+}
+const { lang, lugar, compartido = false } = Astro.props;
+const conMedalla = lugar === 'primero' || lugar === 'segundo' || lugar === 'tercero';
+---
+
+<span class:list={['insignia', `insignia--${lugar}`]}>
+  {conMedalla && <span aria-hidden="true">●</span>}
+  {t(lang, `lugar.${lugar}`)}{compartido && ` (${t(lang, 'comp.compartido')})`}
+</span>

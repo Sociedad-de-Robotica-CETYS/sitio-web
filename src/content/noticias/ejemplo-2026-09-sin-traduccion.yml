@@ -1,0 +1,10 @@
+# EJEMPLO: no publicar. Noticia sin inglés: en /en/ se muestra completa en español con un aviso.
+ejemplo: true
+titulo: "[EJEMPLO] Noticia sin traducción al inglés"
+fecha: 2026-09-15
+resumen: "[EJEMPLO] Esta noticia no tiene versión en inglés, para ver cómo funciona el respaldo a español."
+cuerpo: |
+  [EJEMPLO] Si una noticia no tiene título y texto en inglés, la página en inglés la muestra completa en español con un aviso.
+galeria: []
+seo: {}
+en: {}

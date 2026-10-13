@@ -1,0 +1,7 @@
+# Nivel real para agrupar a los patrocinadores actuales. Revisar nombre y beneficios antes del lanzamiento.
+ejemplo: false
+nombre: Aliados
+orden: 40
+beneficios: []
+en:
+  nombre: Partners
