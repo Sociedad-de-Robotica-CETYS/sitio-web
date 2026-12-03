@@ -1,67 +1,61 @@
-# EJEMPLO: la SRC no ha publicado aún cómo funciona su inducción ni el curso de FinderBot.
-# La mesa debe reemplazar estos textos y desmarcar "Contenido de EJEMPLO".
-ejemplo: true
-intro: "[EJEMPLO] Si te interesa la robótica, no necesitas experiencia: te enseñamos desde cero. Cada semestre abrimos una convocatoria para nuevos integrantes."
-para_quien: "[EJEMPLO] Estudiantes de cualquier carrera de CETYS Universidad Campus Tijuana con ganas de aprender, construir y competir."
+# Basado en los Estatutos 2026 de la SRC, Sección 14 (ingreso de integrantes).
+# Revisar con docs/VERIFICACION-DATOS-SEMBRADOS.md. Faltan: fecha y lugar de la próxima reunión
+# informativa, link de registro y los grupos de trabajo, comités o proyectos actuales.
+ejemplo: false
+intro: La Sociedad de Robótica CETYS está abierta a estudiantes de cualquier carrera de CETYS Universidad. Puedes unirte por invitación o acercándote tú directamente.
+para_quien: Alumnas y alumnos de cualquier carrera de CETYS Universidad. No necesitas experiencia en robótica.
+costo: Pertenecer a la SRC no tiene costo; solo se paga el uniforme.
 convocatoria:
-  registro_abierto: true
-  registro_url: https://example.com/registro-ejemplo
-  registro_cierra: 2026-10-31
-  inicio_curso: 2026-11-03
-  lugar: "[EJEMPLO] Laboratorio de Mecatrónica, Campus Tijuana"
-  lugar_en: "[EXAMPLE] Mechatronics Lab, Tijuana campus"
-  horario: "[EJEMPLO] Martes y jueves de 16:00 a 18:00"
-  horario_en: "[EXAMPLE] Tuesdays and Thursdays, 4–6 p.m."
-  costo: "[EJEMPLO] Por definir"
-  costo_en: "[EXAMPLE] To be defined"
+  registro_abierto: false
+  registro_url: ""
+  registro_cierra: ""
+  reunion_fecha: ""
+  lugar: ""
+  horario: ""
 pasos:
-  - titulo: Regístrate
-    titulo_en: Sign up
-    cuando: "[EJEMPLO] Inicio del semestre"
-    cuando_en: "[EXAMPLE] Start of the semester"
-    texto: "[EJEMPLO] Llena el formulario de registro con tus datos y tu carrera."
-    texto_en: "[EXAMPLE] Fill out the sign-up form with your details and your major."
-  - titulo: Sesión de bienvenida
-    titulo_en: Welcome session
-    texto: "[EJEMPLO] Conoce al equipo, los robots y las categorías en las que competimos."
-    texto_en: "[EXAMPLE] Meet the team, the robots and the categories we compete in."
-  - titulo: Curso de FinderBot
-    titulo_en: FinderBot course
-    texto: "[EJEMPLO] En equipos de tres, construyen y programan su primer robot autónomo."
-    texto_en: "[EXAMPLE] In teams of three, you build and program your first autonomous robot."
-  - titulo: Primer torneo
-    titulo_en: First tournament
-    texto: "[EJEMPLO] Los equipos que terminan el curso compiten en la categoría FinderBot."
-    texto_en: "[EXAMPLE] Teams that finish the course compete in the FinderBot category."
+  - titulo: Acércate o recibe una invitación
+    titulo_en: Reach out or get invited
+    texto: Escríbenos, búscanos en Instagram o habla con un integrante. También invitamos a estudiantes interesados.
+    texto_en: Email us, find us on Instagram or talk to a member. We also invite interested students.
+  - titulo: Reunión informativa
+    titulo_en: Information session
+    texto: Te contamos cómo trabaja la sociedad, en qué competimos y cómo puedes participar.
+    texto_en: We explain how the society works, what we compete in and how you can take part.
+  - titulo: Intégrate
+    titulo_en: Get involved
+    texto: Te sumas a un grupo de trabajo, a un comité o a un proyecto nuevo.
+    texto_en: You join a work group, a committee or a new project.
+areas: []
 finderbot_texto: |
-  [EJEMPLO] El FinderBot es un robot autónomo de máximo 15 × 15 × 15 cm que debe sacar 14 vasos de una pista blanca en menos de 2 minutos. Es el proyecto con el que cada nueva generación aprende:
+  Si no tienes experiencia, puedes empezar con el curso de FinderBot. Es opcional, no es requisito para unirte.
 
-  - diseño y fabricación del chasis;
-  - electrónica y sensores;
-  - programación de un microcontrolador.
+  El FinderBot es un robot autónomo pequeño (máximo 15 × 15 × 15 cm) que debe sacar 14 vasos de una pista blanca en menos de 2 minutos. Construirlo es una forma práctica de aprender diseño, electrónica y programación.
 requisitos:
-  - texto: "[EJEMPLO] Ser estudiante de CETYS Universidad Campus Tijuana"
-    texto_en: "[EXAMPLE] Be a student at CETYS Universidad, Tijuana campus"
-  - texto: "[EJEMPLO] Asistir a las sesiones del curso"
-    texto_en: "[EXAMPLE] Attend the course sessions"
+  - texto: Ser alumna o alumno de CETYS Universidad, de cualquier carrera
+    texto_en: Be a CETYS Universidad student, in any major
+  - texto: Asistir a una reunión informativa
+    texto_en: Attend an information session
 preguntas:
-  - pregunta: ¿Necesito saber programar?
-    pregunta_en: Do I need to know how to code?
-    respuesta: "[EJEMPLO] No. El curso empieza desde cero."
-    respuesta_en: "[EXAMPLE] No. The course starts from scratch."
+  - pregunta: ¿Necesito saber de robótica o de programación?
+    pregunta_en: Do I need to know robotics or programming?
+    respuesta: No. Si no tienes experiencia, puedes tomar el curso de FinderBot, que es opcional.
+    respuesta_en: No. If you have no experience, you can take the FinderBot course, which is optional.
   - pregunta: ¿Puedo unirme si no estudio Mecatrónica?
     pregunta_en: Can I join if I am not a Mechatronics student?
-    respuesta: "[EJEMPLO] Sí. Hay integrantes de varias carreras."
-    respuesta_en: "[EXAMPLE] Yes. We have members from many majors."
-registro_cerrado_texto: "[EJEMPLO] Por ahora el registro está cerrado. Síguenos en Instagram para enterarte de la próxima convocatoria."
+    respuesta: Sí. Pueden unirse estudiantes de cualquier carrera de CETYS.
+    respuesta_en: Yes. Students of any CETYS major can join.
+  - pregunta: ¿Cuánto cuesta?
+    pregunta_en: How much does it cost?
+    respuesta: Pertenecer a la SRC no tiene costo; solo se paga el uniforme.
+    respuesta_en: Membership is free; you only pay for the uniform.
+registro_cerrado_texto: Puedes unirte en cualquier momento. Escríbenos o búscanos en Instagram y te avisamos cuándo es la próxima reunión informativa.
 seo: {}
 en:
-  intro: "[EXAMPLE] If you are interested in robotics, you don't need experience: we teach you from scratch. We open a call for new members every semester."
-  para_quien: "[EXAMPLE] Students of any major at CETYS Universidad, Tijuana campus, who want to learn, build and compete."
+  intro: The CETYS Robotics Society is open to students of any major at CETYS Universidad. You can join by invitation or by reaching out to us yourself.
+  para_quien: Students of any major at CETYS Universidad. No robotics experience needed.
+  costo: Membership is free; you only pay for the uniform.
   finderbot_texto: |
-    [EXAMPLE] FinderBot is an autonomous robot of up to 15 × 15 × 15 cm that must push 14 cups out of a white arena in under 2 minutes. It is the project every new class learns with:
+    If you have no experience, you can start with the FinderBot course. It is optional, not a requirement to join.
 
-    - chassis design and fabrication;
-    - electronics and sensors;
-    - microcontroller programming.
-  registro_cerrado_texto: "[EXAMPLE] Registration is closed for now. Follow us on Instagram to hear about the next call."
+    FinderBot is a small autonomous robot (up to 15 × 15 × 15 cm) that must push 14 cups out of a white arena in under 2 minutes. Building one is a hands-on way to learn design, electronics and programming.
+  registro_cerrado_texto: You can join at any time. Email us or find us on Instagram and we will let you know when the next information session is.

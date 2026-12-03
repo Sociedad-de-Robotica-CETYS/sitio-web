@@ -34,13 +34,14 @@ registros A/AAAA en el proveedor actual. Tampoco se pausa por consumo (límites 
    `meta refresh`, que Google trata como permanentes):
    ```js
    redirects: {
-     '/sample-page': '/nosotros/',
-     '/consejo': '/nosotros/#consejo',
-     '/mentores': '/nosotros/#mentores',
-     '/2016-2': '/competencias/',
+     '/home': '/',
      '/inicio': '/competencias/',
+     '/sample-page': '/nosotros/',
+     '/consejo': '/nosotros/',
+     '/mentores': '/nosotros/',
+     '/2016-2': '/competencias/',
      '/galeria-de-imagenes': '/',
-     // … y los álbumes de public/_redirects
+     // … y los álbumes numerados: ver public/_redirects (misma lista)
    },
    ```
 6. **Seguridad:** agregar en `src/layouts/Base.astro` una CSP como `<meta http-equiv="Content-Security-Policy">`

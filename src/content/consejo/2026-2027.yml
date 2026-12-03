@@ -1,0 +1,59 @@
+# Consejo 2026-2027. Fuente: publicación "Conoce al consejo" de @src_cetys (1 de octubre de 2026).
+# Orden: Presidencia, Vicepresidencia, Finanzas, Redes sociales y Talleres; dentro de cada área, por nombre.
+ejemplo: false
+periodo: "2026-2027"
+integrantes:
+  - nombre: David Avendaño
+    puesto: Presidencia
+    puesto_en: President
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Dominic Del Castillo
+    puesto: Vicepresidencia
+    puesto_en: Vice President
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Esteban Peña
+    puesto: Finanzas
+    puesto_en: Finance
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Jonathan
+    puesto: Finanzas
+    puesto_en: Finance
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Miranda
+    puesto: Finanzas
+    puesto_en: Finance
+    carrera: Ingeniería en Energías Renovables
+    carrera_en: Renewable Energy Engineering
+  - nombre: Monserrat Palmer
+    puesto: Finanzas
+    puesto_en: Finance
+    carrera: Ingeniería Mecánica
+    carrera_en: Mechanical Engineering
+  - nombre: Dana Godden
+    puesto: Redes sociales y comunicación
+    puesto_en: Social Media and Communications
+    carrera: Mercadotecnia Estratégica
+    carrera_en: Strategic Marketing
+  - nombre: Kitcia Solano
+    puesto: Redes sociales
+    puesto_en: Social Media
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Nicole
+    puesto: Redes sociales y talleres
+    puesto_en: Social Media and Workshops
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+  - nombre: Armando Ayala
+    puesto: Tallerista
+    puesto_en: Workshop Instructor
+  - nombre: Seth Uriel Sotelo
+    puesto: Tallerista
+    puesto_en: Workshop Instructor
+    carrera: Ingeniería Mecatrónica
+    carrera_en: Mechatronics Engineering
+en: {}

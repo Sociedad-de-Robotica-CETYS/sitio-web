@@ -404,7 +404,7 @@ C:\dev\web-SRC\                          ← fuera de OneDrive
     │   ├── competencias/                # 2018-torneo-nacional-utt.yml (real, si apruebas P4)
     │   │                                #   ejemplo-2026-tnrya-utt.yml
     │   ├── noticias/                    # ejemplo-2026-10-bienvenida.yml
-    │   ├── consejo/                     # ejemplo-2026-2027.yml   (un archivo por periodo)
+    │   ├── consejo/                     # 2026-2027.yml   (un archivo por periodo)
     │   ├── mentores/                    # mentores.yml            (un solo archivo con la lista)
     │   ├── patrocinadores/              # taller-industrial-munoz.yml (real, si P4), ejemplo-empresa-principal.yml
     │   ├── niveles/                     # ejemplo-principal.yml, ejemplo-oro.yml, …

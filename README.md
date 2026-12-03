@@ -79,7 +79,7 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 ## Lanzamiento (en este orden)
 
 1. Revisar [docs/VERIFICACION-DATOS-SEMBRADOS.md](docs/VERIFICACION-DATOS-SEMBRADOS.md) completa.
-2. Editar en el panel las páginas marcadas como EJEMPLO (Inicio, Únete, Patrocinadores, Mentores) y desmarcarlas.
+2. Editar en el panel las páginas marcadas como EJEMPLO (Inicio y Patrocinadores) y desmarcarlas.
 3. `npm run limpiar-ejemplos` → revisar la lista → `npm run limpiar-ejemplos -- --borrar` → commit.
 4. Borrar la variable `PERMITIR_EJEMPLOS` en GitHub y publicar: debe salir **en verde en modo estricto** en `workers.dev`.
 5. **Solo entonces** conectar srcetystj.com (con el inventario de DNS hecho de antemano).

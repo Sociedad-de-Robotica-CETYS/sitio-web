@@ -21,14 +21,14 @@ const registro = estadoRegistro(pagina);
 const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
 const intro = trL(lang, d.intro, d.en.intro);
 const paraQuien = d.para_quien ? trL(lang, d.para_quien, d.en.para_quien) : undefined;
+const costo = d.costo ? trL(lang, d.costo, d.en.costo) : undefined;
 const finderbot = d.finderbot_texto ? trL(lang, d.finderbot_texto, d.en.finderbot_texto) : undefined;
 const cerrado = trL(lang, d.registro_cerrado_texto, d.en.registro_cerrado_texto);
 const reglamento = (await publicas('categorias')).find((x) => x.id === 'finderbot')?.data.reglamento_url;
 const datos = [
-  c.inicio_curso && { etiqueta: t(lang, 'unete.inicioCurso'), valor: fechaLegible(lang, c.inicio_curso) },
+  c.reunion_fecha && { etiqueta: t(lang, 'unete.reunion'), valor: fechaLegible(lang, c.reunion_fecha) },
   c.lugar && { etiqueta: t(lang, 'unete.lugar'), valor: tr(lang, c.lugar, c.lugar_en) },
   c.horario && { etiqueta: t(lang, 'unete.horario'), valor: tr(lang, c.horario, c.horario_en) },
-  c.costo && { etiqueta: t(lang, 'unete.costo'), valor: tr(lang, c.costo, c.costo_en) },
 ].filter((x): x is { etiqueta: string; valor: string } => !!x);
 ---
 
@@ -46,20 +46,29 @@ const datos = [
       <div class="registro__cerrado" data-cerrado hidden={registro.abierto}>
         <p class="registro__estado">{t(lang, 'unete.cerrado')}</p>
         <p lang={L(cerrado)}>{cerrado.texto}</p>
-        {general.instagram_url && <a class="boton boton--contorno" href={general.instagram_url} rel="noopener" target="_blank">Instagram</a>}
+        <div class="grupo-botones">
+          <a class="boton boton--acento" href={`mailto:${general.correo}`}>{t(lang, 'boton.escribenos')}</a>
+          {general.instagram_url && <a class="boton boton--contorno" href={general.instagram_url} rel="noopener" target="_blank">Instagram</a>}
+        </div>
       </div>
     </div>
   </EncabezadoPagina>
   {registro.abierto && registro.cierra && <script is:inline src="/js/convocatoria.js" defer></script>}
 
-  {(paraQuien || datos.length > 0) && (
+  {(paraQuien || costo || datos.length > 0) && (
     <section class="seccion">
       <div class="contenedor dos-columnas">
         {paraQuien && (
           <div>
             <h2>{t(lang, 'unete.paraQuien')}</h2>
             <p lang={L(paraQuien)}>{paraQuien.texto}</p>
+            {costo && (
+              <p class="costo"><strong>{t(lang, 'unete.costo')}:</strong> <span lang={L(costo)}>{costo.texto}</span></p>
+            )}
           </div>
+        )}
+        {!paraQuien && costo && (
+          <p class="costo"><strong>{t(lang, 'unete.costo')}:</strong> <span lang={L(costo)}>{costo.texto}</span></p>
         )}
         {datos.length > 0 && (
           <div class="tarjeta"><div class="tarjeta__cuerpo">
@@ -96,6 +105,26 @@ const datos = [
             );
           })}
         </ol>
+      </div>
+    </section>
+  )}
+
+  {d.areas.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <h2>{t(lang, 'unete.areas')}</h2>
+        <ul class="areas">
+          {d.areas.map((a) => {
+            const titulo = trL(lang, a.titulo, a.titulo_en);
+            const texto = a.texto ? trL(lang, a.texto, a.texto_en) : undefined;
+            return (
+              <li>
+                <h3 lang={L(titulo)}>{titulo.texto}</h3>
+                {texto && <p lang={L(texto)}>{texto.texto}</p>}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   )}
@@ -229,6 +258,32 @@ const datos = [
   }
   .requisitos li + li {
     margin-top: var(--e-2);
+  }
+  .costo {
+    padding: var(--e-3) var(--e-4);
+    border-left: 4px solid var(--acento);
+    background: var(--fondo-suave);
+  }
+  .areas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .areas li {
+    padding: var(--e-5);
+    border-top: 4px solid var(--marino);
+    background: var(--fondo-suave);
+    border-radius: 0 0 var(--radio-l) var(--radio-l);
+  }
+  .areas h3 {
+    font-size: 1.15rem;
+  }
+  .areas p {
+    margin: 0;
+    color: var(--gris);
   }
   :global(.finderbot__foto) {
     border-radius: var(--radio-l);

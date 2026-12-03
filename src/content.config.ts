@@ -283,14 +283,14 @@ const unete = defineCollection({
         registro_abierto: siNo(false),
         registro_url: enlaceOpc(),
         registro_cierra: fechaOpc(),
-        inicio_curso: fechaOpc(),
+        reunion_fecha: fechaOpc(),
         lugar: textoOpc(),
         lugar_en: textoOpc(),
         horario: textoOpc(),
         horario_en: textoOpc(),
-        costo: textoOpc(),
-        costo_en: textoOpc(),
       }),
+      costo: textoOpc(),
+      areas: lista(textoPar),
       pasos: lista(
         z.object({
           titulo: texto(),
@@ -313,6 +313,7 @@ const unete = defineCollection({
       en: objeto({
         intro: textoOpc(),
         para_quien: textoOpc(),
+        costo: textoOpc(),
         finderbot_texto: textoOpc(),
         finderbot_imagen_alt: textoOpc(),
         registro_cerrado_texto: textoOpc(),

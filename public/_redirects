@@ -1,32 +1,52 @@
 # Redirecciones permanentes (301) de las páginas del WordPress anterior de srcetystj.com.
-# Formato: origen  destino  código. Siempre escribir 301 (sin código, Cloudflare usa 302).
-# Ojo: estas reglas se aplican aunque exista un archivo con esa ruta; nunca redirigir una ruta del sitio nuevo.
-# Las URLs viejas con "?p=123" no se pueden redirigir aquí: se hacen con reglas "Single Redirect"
-# de la zona en Cloudflare (ver docs/DESPLIEGUE-CLOUDFLARE.md).
+# Lista completa tomada de https://www.srcetystj.com/wp-sitemap.xml (17 de octubre de 2026): el sitio solo tenía
+# páginas (sin entradas de blog, categorías ni etiquetas). Formato: origen  destino  código.
+# Siempre escribir 301 (sin código, Cloudflare usa 302). Estas reglas se aplican aunque exista un archivo con
+# esa ruta: nunca redirigir una ruta del sitio nuevo. Las URLs con "?p=123" no se pueden redirigir aquí
+# (ver docs/DESPLIEGUE-CLOUDFLARE.md, "Single Redirect").
+# "/" y "/patrocinadores/" conservan su URL y no llevan regla.
 
-/sample-page/           /nosotros/            301
-/sample-page            /nosotros/            301
-/consejo/               /nosotros/#consejo    301
-/consejo                /nosotros/#consejo    301
-/mentores/              /nosotros/#mentores   301
-/mentores               /nosotros/#mentores   301
-/2016-2/                /competencias/        301
-/2016-2                 /competencias/        301
+# Páginas (cada una va a donde vive hoy su CONTENIDO, no a la página de su título:
+# en el WordPress, /inicio/ era la galería y /galeria-de-imagenes/ una plantilla titulada "Inicio")
+/home/                  /                     301
+/home                   /                     301
 /inicio/                /competencias/        301
 /inicio                 /competencias/        301
+/sample-page/           /nosotros/            301
+/sample-page            /nosotros/            301
+/consejo/               /nosotros/            301
+/consejo                /nosotros/            301
+/mentores/              /nosotros/            301
+/mentores               /nosotros/            301
+/2016-2/                /competencias/        301
+/2016-2                 /competencias/        301
 /galeria-de-imagenes/   /                     301
 /galeria-de-imagenes    /                     301
 
-# Álbumes de fotos por torneo (2023–2024 y "Antecedentes")
-/904-2/   /competencias/   301
-/923-2/   /competencias/   301
-/938-2/   /competencias/   301
-/757-2/   /competencias/   301
-/771-2/   /competencias/   301
-/758-2/   /competencias/   301
+# Álbumes de fotos (solo imágenes, sin texto), enlazados desde la galería del WordPress.
+# Cada uno va al torneo correspondiente en la línea de tiempo de /competencias/.
+# 2024 (fotos de abril y mayo de 2024)
+/904-2/   /competencias/#2024-robogames     301
+/904-2    /competencias/#2024-robogames     301
+/923-2/   /competencias/#2024-intercetys    301
+/923-2    /competencias/#2024-intercetys    301
+/938-2/   /competencias/#2024-bajabot       301
+/938-2    /competencias/#2024-bajabot       301
+# 2023 (UABC: fotos del 23 de septiembre; RoboGames: fotos del 7 de abril; CICESE)
+/757-2/   /competencias/#2023-uabc          301
+/757-2    /competencias/#2023-uabc          301
+/757/     /competencias/#2023-uabc          301
+/771-2/   /competencias/#2023-robogames     301
+/771-2    /competencias/#2023-robogames     301
+/758-2/   /competencias/#2023-cicese        301
+/758-2    /competencias/#2023-cicese        301
+/758/     /competencias/#2023-cicese        301
+# "Antecedentes": capturas e imágenes de los resultados 2016–2019 (mismo destino que /2016-2/: la línea de tiempo de resultados)
 /824-2/   /competencias/   301
+/824-2   /competencias/   301
 /801-2/   /competencias/   301
+/801-2   /competencias/   301
 /810-2/   /competencias/   301
+/810-2   /competencias/   301
 /816-2/   /competencias/   301
-/757/     /competencias/   301
-/758/     /competencias/   301
+/816-2   /competencias/   301

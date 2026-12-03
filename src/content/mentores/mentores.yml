@@ -1,9 +1,7 @@
-# EJEMPLO hasta que la mesa capture a los mentores reales y desmarque "Contenido de EJEMPLO".
-ejemplo: true
+# Mentores actuales de la SRC (indicación de la vicepresidencia, 2 de diciembre de 2026).
+# Regla de títulos: "Mtro." o "Mtra.", excepto el Dr. Jesús Antonio Camacho González.
+ejemplo: false
 mentores:
-  - nombre: "[EJEMPLO] Mtro. Nombre Apellido"
-    cargo: "[EJEMPLO] Docente de Ingeniería Mecatrónica"
-    cargo_en: "[EXAMPLE] Mechatronics Engineering faculty"
-    foto: ../../assets/ejemplos/ejemplo-persona.webp
-  - nombre: "[EJEMPLO] Dra. Nombre Apellido"
-    cargo: "[EJEMPLO] Coordinación de Ingeniería Industrial"
+  - nombre: Dr. Jesús Antonio Camacho González
+    cargo: Mentor docente
+    cargo_en: Faculty mentor

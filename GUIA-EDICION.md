@@ -124,7 +124,7 @@ Sirven para ver cómo se llena cada sección. **No se publican.**
 - ✅ Para agregar algo real, **crea una entrada nueva** con el botón **＋**.
 - ❌ **No dupliques ni edites un EJEMPLO** para convertirlo en real: su dirección web empieza con
   "ejemplo-" para siempre y el sitio se negará a publicarlo.
-- Las **páginas** (Inicio, Únete, Patrocinadores) sí se editan: reemplaza los textos que dicen [EJEMPLO] y
+- Las **páginas** marcadas como EJEMPLO (Inicio y Patrocinadores) sí se editan: reemplaza los textos que dicen [EJEMPLO] y
   apaga **Contenido de EJEMPLO**.
 
 ## 9. Qué se puede borrar

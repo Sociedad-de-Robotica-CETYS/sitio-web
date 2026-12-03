@@ -769,23 +769,22 @@ collections:
           - *ejemplo
           - { name: intro, label: "Introducción", widget: text, pattern: ['^[\s\S]{1,500}$', 'Máximo 500 caracteres'] }
           - { name: para_quien, label: "¿Quién puede unirse?", widget: text, required: false }
+          - { name: costo, label: "Costo de pertenecer", widget: string, required: false, hint: "Según los Estatutos, no se cobra nada salvo el uniforme." }
           - name: convocatoria
-            label: Convocatoria y registro
+            label: Próxima reunión informativa y registro
             widget: object
-            hint: El registro se muestra abierto solo si está marcado, tiene link y no ha pasado la fecha de cierre. Se cierra solo al pasar la fecha.
+            hint: El botón "Regístrate" aparece solo si está marcado, tiene link y no ha pasado la fecha de cierre (se oculta solo al pasar la fecha). Sin reunión programada, la página invita a escribir por correo o Instagram.
             fields:
-              - { name: registro_abierto, label: "¿Registro abierto?", widget: boolean, default: false }
+              - { name: registro_abierto, label: "¿Mostrar botón de registro?", widget: boolean, default: false }
               - { name: registro_url, label: "Link del formulario de registro", widget: string, required: false }
               - { name: registro_cierra, label: "Último día para registrarse", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
-              - { name: inicio_curso, label: "Inicio del curso", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
+              - { name: reunion_fecha, label: "Fecha de la reunión informativa", widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD/MM/YYYY', time_format: false, picker_utc: true, default: '' }
               - { name: lugar, label: "Lugar", widget: string, required: false }
               - { name: lugar_en, label: "Lugar en inglés", widget: string, required: false }
               - { name: horario, label: "Horario", widget: string, required: false }
               - { name: horario_en, label: "Horario en inglés", widget: string, required: false }
-              - { name: costo, label: "Costo", widget: string, required: false }
-              - { name: costo_en, label: "Costo en inglés", widget: string, required: false }
           - name: pasos
-            label: Pasos de la inducción
+            label: Cómo unirse (pasos)
             label_singular: paso
             widget: list
             required: false
@@ -801,7 +800,22 @@ collections:
               - { name: cuando_en, label: "Cuándo, en inglés", widget: string, required: false }
               - { name: texto, label: "Texto", widget: text, required: false }
               - { name: texto_en, label: "Texto en inglés", widget: text, required: false }
-          - { name: finderbot_texto, label: "Curso de FinderBot", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+          - name: areas
+            label: Dónde puede integrarse (grupos de trabajo, comités, proyectos)
+            label_singular: opción
+            widget: list
+            required: false
+            collapsed: true
+            allow_reorder: true
+            summary: "{{fields.titulo}}"
+            min: 0
+            max: 12
+            fields:
+              - { name: titulo, label: "Nombre", widget: string }
+              - { name: titulo_en, label: "Nombre en inglés", widget: string, required: false }
+              - { name: texto, label: "Descripción", widget: text, required: false }
+              - { name: texto_en, label: "Descripción en inglés", widget: text, required: false }
+          - { name: finderbot_texto, label: "Curso de FinderBot (para quien no tiene experiencia)", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
           - name: finderbot_imagen
             label: Foto del curso
             widget: image
@@ -848,6 +862,7 @@ collections:
             fields:
               - { name: intro, label: "Introducción en inglés", widget: text, required: false }
               - { name: para_quien, label: "¿Quién puede unirse?, en inglés", widget: text, required: false }
+              - { name: costo, label: "Costo de pertenecer, en inglés", widget: string, required: false }
               - { name: finderbot_texto, label: "Curso de FinderBot en inglés", widget: richtext, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
               - { name: finderbot_imagen_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
               - { name: registro_cerrado_texto, label: "Mensaje de registro cerrado en inglés", widget: text, required: false }

@@ -132,7 +132,7 @@ El panel necesita `'unsafe-eval'` en su CSP (sin él, Decap no carga su configur
 
 ### 6.1 Antes de mover el dominio
 1. Revisar completa [VERIFICACION-DATOS-SEMBRADOS.md](VERIFICACION-DATOS-SEMBRADOS.md).
-2. Editar en el panel las páginas marcadas como EJEMPLO (Inicio, Únete, Patrocinadores, Mentores) y desmarcarlas.
+2. Editar en el panel las páginas marcadas como EJEMPLO (Inicio y Patrocinadores) y desmarcarlas.
 3. `npm run limpiar-ejemplos` → revisar → `npm run limpiar-ejemplos -- --borrar` → commit.
 4. Borrar la variable `PERMITIR_EJEMPLOS` y correr *Publicar sitio*. **Debe salir en verde en modo estricto**
    en `workers.dev`. Si falla, el issue dice qué corregir.

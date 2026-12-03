@@ -15,13 +15,13 @@ pilares:
     texto_en: "[EXAMPLE] We represent CETYS at tournaments such as RoboGames, Bajabot and the UTT National Tournament."
   - titulo: Aprendemos
     titulo_en: We learn
-    texto: "[EJEMPLO] Cada generación nueva empieza con el curso de FinderBot: diseño, electrónica y programación desde cero."
-    texto_en: "[EXAMPLE] Every new class starts with the FinderBot course: design, electronics and programming from scratch."
+    texto: "[EJEMPLO] Trabajamos en grupos, comités y proyectos; quien no tiene experiencia puede empezar con el curso de FinderBot."
+    texto_en: "[EXAMPLE] We work in groups, committees and projects; newcomers without experience can start with the FinderBot course."
   - titulo: Inspiramos
     titulo_en: We inspire
     texto: "[EJEMPLO] Llevamos la robótica a más jóvenes con demostraciones y talleres."
     texto_en: "[EXAMPLE] We bring robotics to more young people through demos and workshops."
-cta_unete_texto: "[EJEMPLO] ¿Estudias en CETYS? Aprende robótica desde cero con el curso de FinderBot."
+cta_unete_texto: "[EJEMPLO] ¿Estudias en CETYS? Únete desde cualquier carrera, sin costo y sin experiencia previa."
 cta_patrocina_texto: "[EJEMPLO] Impulsa a estudiantes que representan a México en torneos internacionales."
 mostrar_cifras: true
 seo: {}
@@ -33,5 +33,5 @@ en:
     The CETYS Robotics Society is a student organization at CETYS Universidad, Tijuana campus, whose members strive to learn and excel in competitive robotics.
 
     We represent the university at regional, national and international robotics events, and we aim to foster friendly competition within the student community.
-  cta_unete_texto: "[EXAMPLE] Studying at CETYS? Learn robotics from scratch with the FinderBot course."
+  cta_unete_texto: "[EXAMPLE] Studying at CETYS? Join from any major, free of charge and with no prior experience."
   cta_patrocina_texto: "[EXAMPLE] Support students who represent Mexico at international tournaments."

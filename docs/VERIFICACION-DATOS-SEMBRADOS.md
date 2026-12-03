@@ -20,6 +20,9 @@ cargaron como contenido **real**, no como EJEMPLO. Por eso **sí se publicarían
 - **WP-Patrocinadores:** https://www.srcetystj.com/patrocinadores/ (imagen con logos de 2025).
 - **CETYS-2024:** https://www.cetys.mx/noticias/estudiantes-de-cetys-tijuana-ganan-medallas-para-bc-en-robogames-2024-y-1er-lugar-en-bajabot/
 - **N+-2024:** https://www.nmas.com.mx/tijuana/estudiantes-de-mecatronica-de-tijuana-destacan-en-robogames/
+- **Estatutos-2026:** Estatutos 2026 de la SRC, Sección 14 (ingreso de integrantes), citados por la vicepresidencia el 17 de octubre de 2026.
+- **WP-Export:** exportación del WordPress del 17 de octubre de 2026 (`sociedadrboticacetys-tijuana.WordPress.2026-10-17.xml`) y https://www.srcetystj.com/wp-sitemap.xml.
+- **IG-Consejo:** https://www.instagram.com/p/Dd-Z9SIG5U4/ (publicación "Conoce al consejo" de @src_cetys, 1 de octubre de 2026).
 - **UTT-2026:** https://uttijuana.edu.mx/wp-content/uploads/2026/03/Categoria-Finder-Bot-TNRyA-2026-1.pdf
 
 **Marcas en la columna "Ojo":**
@@ -117,6 +120,57 @@ con todos los logos juntos), **sin sitio web** y **sin "desde"**. Sin logo, el s
 | [ ] | **Contacto** → Ubicación | "CETYS Universidad, Campus Tijuana." | WP-Inicio | Falta el edificio o laboratorio y el enlace de Google Maps | |
 | [ ] | **Inicio** → "¿Qué es la SRC?" | Texto del WordPress (adaptado) | WP-Inicio | La página entera sigue marcada como EJEMPLO por sus otros textos | |
 
+### 4.1 Únete (`src/content/paginas/unete.yml`)
+
+Decisión del 17 de octubre de 2026: **la página es para unirse a la SRC, no solo al curso.** Se sembró como contenido
+real (ya no es EJEMPLO) con base en la Sección 14 de los Estatutos 2026. Se cambió también el modelo de la página:
+la "convocatoria" ahora es la **próxima reunión informativa**, se agregaron los campos **Costo de pertenecer** y
+**Dónde puede integrarse** (grupos de trabajo, comités o proyectos), y el curso FinderBot quedó como opción.
+
+| ✔ | Campo (panel) | Qué se sembró | Fuente | Ojo | Notas |
+|---|---|---|---|---|---|
+| [ ] | Introducción y ¿Quién puede unirse? | Alumnos de **cualquier carrera** de CETYS, **por invitación o por acercamiento propio**; sin experiencia previa | Estatutos-2026 | ¿Los Estatutos dicen "CETYS Universidad" o "Campus Tijuana"? Se dejó "CETYS Universidad" | |
+| [ ] | Costo de pertenecer | "No tiene costo; solo se paga el uniforme" | Estatutos-2026 | ¿Precio y dónde se pide el uniforme? | |
+| [ ] | Cómo unirse (3 pasos) | Acércate o recibe una invitación → reunión informativa → integración a un grupo de trabajo, comité o proyecto nuevo | Estatutos-2026 | Los textos de cada paso son **texto nuevo** | |
+| [ ] | Curso de FinderBot | Presentado como **opción para quien no tiene experiencia, no como requisito** | Indicación de la vicepresidencia | Descripción del robot tomada del reglamento UTT-2026 | |
+| [ ] | Qué necesitas y Preguntas frecuentes | Ser alumno de CETYS (cualquier carrera), asistir a una reunión informativa; costo; ¿necesito experiencia?; ¿y si no estudio Mecatrónica? | Estatutos-2026 | **texto nuevo** derivado de los Estatutos | |
+| [ ] | **Pendiente: Dónde puede integrarse** | Vacío | — | Capturar los grupos de trabajo, comités y proyectos actuales | |
+| [ ] | **Pendiente: Próxima reunión informativa** | Sin fecha, lugar ni link de registro (no aparece el botón "Regístrate"; la página invita a escribir por correo o Instagram) | — | Capturar cuando haya fecha | |
+| [ ] | Bloque "Inglés" de la página | | | **traducción** | |
+
+### 4.2 Consejo 2026-2027 (`src/content/consejo/2026-2027.yml`) y mentores (`src/content/mentores/mentores.yml`)
+
+Sembrados como **reales** el 2 de diciembre de 2026. Se borraron los dos consejos de EJEMPLO, así que **no hay
+"Consejos anteriores"** hasta que alguien capture uno (por ejemplo, el de 2025-2026). **Sin fotos:** las del post
+son diseños de Instagram; conviene subir retratos individuales desde el panel.
+
+Orden en la página: Presidencia, Vicepresidencia, Finanzas, Redes sociales y Talleres; dentro de cada área, por
+nombre.
+
+| ✔ | Nombre | Puesto | Carrera | Fuente | Ojo |
+|---|---|---|---|---|---|
+| [ ] | David Avendaño | Presidencia | Ingeniería Mecatrónica | IG-Consejo | |
+| [ ] | Dominic Del Castillo | Vicepresidencia | Ingeniería Mecatrónica | IG-Consejo | |
+| [ ] | Esteban Peña | Finanzas | Ingeniería Mecatrónica | IG-Consejo | |
+| [ ] | Jonathan | Finanzas | Ingeniería Mecatrónica | IG-Consejo | **Falta apellido** (el post solo dice "Jonathan") |
+| [ ] | Miranda | Finanzas | Ingeniería en Energías Renovables | IG-Consejo | **Falta apellido**; confirmar el nombre oficial de la carrera |
+| [ ] | Monserrat Palmer | Finanzas | Ingeniería Mecánica | IG-Consejo | |
+| [ ] | Dana Godden | Redes sociales y comunicación | Mercadotecnia Estratégica | IG-Consejo | Ella se describe como "coordinadora de Redes Sociales y Comunicación"; confirmar el nombre oficial de la carrera |
+| [ ] | Kitcia Solano | Redes sociales | Ingeniería Mecatrónica | IG-Consejo | En su texto dice que también es tallerista |
+| [ ] | Nicole | Redes sociales y talleres | Ingeniería Mecatrónica | IG-Consejo | **Falta apellido**; en su texto dice que está en Talleres y Redes |
+| [ ] | Armando Ayala | Tallerista | (vacío) | IG-Consejo | **Falta carrera** (el post no la dice) |
+| [ ] | Seth Uriel Sotelo | Tallerista | Ingeniería Mecatrónica | IG-Consejo + indicación de la vicepresidencia (17/10/2026) | Se escribe así, **sin segundo apellido** (el post dice "Seth Sotelo") |
+| [ ] | Bloque "Inglés" (puestos y carreras) | | | | **traducción** |
+
+**Mentores.** Regla: todos llevan **"Mtro."** o **"Mtra."**, excepto el **Dr. Jesús Antonio Camacho González**.
+
+| ✔ | Nombre | Cargo | Fuente | Ojo |
+|---|---|---|---|---|
+| [ ] | Dr. Jesús Antonio Camacho González | Mentor docente | Indicación de la vicepresidencia (2/12/2026): es el único mentor actual | **texto nuevo** en "Cargo"; se puede cambiar por su cargo en CETYS (en el WordPress de 2024 aparecía como "Coordinador de IIND") |
+
+Ya no aparecen los mentores del WordPress (2024): Dr. Fabian Bautista Saucedo, Mtro. Benjamín Frías Araya y Mtro.
+Arturo Escoto Méndez.
+
 ## 5. Configuración general (`src/content/ajustes/general.yml`)
 
 | ✔ | Campo | Valor sembrado | Fuente | Notas |
@@ -131,7 +185,32 @@ con todos los logos juntos), **sin sitio web** y **sin "desde"**. Sin logo, el s
 | [ ] | Pie de página | "Colectivo estudiantil de la Escuela de Ingeniería de CETYS Universidad Campus Tijuana." | WP-Nosotros (adaptado) | |
 | [ ] | Aviso de privacidad | vacío | — | ¿CETYS pide enlazar uno? |
 
-## 6. Al terminar
+## 6. Redirecciones 301 (`public/_redirects`)
+
+El WordPress solo tenía **páginas** (sin entradas de blog, categorías, etiquetas ni autores en el sitemap). Las
+páginas numeradas son **álbumes de fotos sin texto**; su torneo se dedujo del orden de los enlaces en la galería
+(`/inicio/`) y de las fechas de las fotos. Cada página va a donde vive hoy su **contenido**, no a la página
+de su título (decisión de la vicepresidencia, 2 de diciembre de 2026).
+
+| ✔ | URL del WordPress | Contenido | Va a |
+|---|---|---|---|
+| [ ] | `/` (portada, página "home") | Descripción, misión, visión | Se queda igual |
+| [ ] | `/home/` | La misma portada | `/` |
+| [ ] | `/inicio/` | Galería: enlaces a los álbumes por año | `/competencias/` |
+| [ ] | `/sample-page/` | "Sobre nosotros": historia del colectivo | `/nosotros/` |
+| [ ] | `/consejo/` y `/mentores/` | Imágenes con nombres y puestos (2024) | `/nosotros/` |
+| [ ] | `/2016-2/` | Resultados 2016–2019 | `/competencias/` |
+| [ ] | `/galeria-de-imagenes/` | Plantilla sin contenido real (título "Inicio") | `/` |
+| [ ] | `/patrocinadores/` | Imagen con logos 2025 | Se queda igual |
+| [ ] | `/904-2/` | Álbum RoboGames 2024 | `/competencias/#2024-robogames` |
+| [ ] | `/923-2/` | Álbum InterCETYS 2024 | `/competencias/#2024-intercetys` |
+| [ ] | `/938-2/` | Álbum Bajabot 2024 (fotos del 5 de mayo de 2024) | `/competencias/#2024-bajabot` |
+| [ ] | `/757-2/` (y el enlace roto `/757/`) | Álbum UABC 2023 (fotos del 23 de septiembre de 2023) | `/competencias/#2023-uabc` |
+| [ ] | `/771-2/` | Álbum RoboGames 2023 (fotos del 7 de abril de 2023) | `/competencias/#2023-robogames` |
+| [ ] | `/758-2/` (y el enlace roto `/758/`) | Álbum CICESE 2023 | `/competencias/#2023-cicese` |
+| [ ] | `/824-2/`, `/801-2/`, `/810-2/`, `/816-2/` | "Antecedentes": capturas e imágenes de los resultados 2016–2019 | `/competencias/` (mismo destino que `/2016-2/`) |
+
+## 7. Al terminar
 
 - [ ] Todas las casillas de arriba están marcadas o corregidas.
 - [ ] `npm run limpiar-ejemplos` ya no lista "Archivos REALES que todavía dicen [EJEMPLO]".
