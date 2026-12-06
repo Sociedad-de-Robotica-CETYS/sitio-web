@@ -18,12 +18,12 @@ integrantes:
     puesto_en: Finance
     carrera: Ingeniería Mecatrónica
     carrera_en: Mechatronics Engineering
-  - nombre: Jonathan
+  - nombre: Jonathan González
     puesto: Finanzas
     puesto_en: Finance
     carrera: Ingeniería Mecatrónica
     carrera_en: Mechatronics Engineering
-  - nombre: Miranda
+  - nombre: Miranda Hernández
     puesto: Finanzas
     puesto_en: Finance
     carrera: Ingeniería en Energías Renovables
@@ -43,7 +43,7 @@ integrantes:
     puesto_en: Social Media
     carrera: Ingeniería Mecatrónica
     carrera_en: Mechatronics Engineering
-  - nombre: Nicole
+  - nombre: Nicole Arredondo
     puesto: Redes sociales y talleres
     puesto_en: Social Media and Workshops
     carrera: Ingeniería Mecatrónica
@@ -51,6 +51,8 @@ integrantes:
   - nombre: Armando Ayala
     puesto: Tallerista
     puesto_en: Workshop Instructor
+    carrera: Ingeniería en Cibernética Electrónica
+    carrera_en: Electronic Cybernetics Engineering
   - nombre: Seth Uriel Sotelo
     puesto: Tallerista
     puesto_en: Workshop Instructor

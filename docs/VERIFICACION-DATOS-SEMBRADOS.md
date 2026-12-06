@@ -152,13 +152,13 @@ nombre.
 | [ ] | David Avendaño | Presidencia | Ingeniería Mecatrónica | IG-Consejo | |
 | [ ] | Dominic Del Castillo | Vicepresidencia | Ingeniería Mecatrónica | IG-Consejo | |
 | [ ] | Esteban Peña | Finanzas | Ingeniería Mecatrónica | IG-Consejo | |
-| [ ] | Jonathan | Finanzas | Ingeniería Mecatrónica | IG-Consejo | **Falta apellido** (el post solo dice "Jonathan") |
-| [ ] | Miranda | Finanzas | Ingeniería en Energías Renovables | IG-Consejo | **Falta apellido**; confirmar el nombre oficial de la carrera |
+| [x] | Jonathan González | Finanzas | Ingeniería Mecatrónica | IG-Consejo + vicepresidencia (6/12/2026) | Apellido confirmado (confirmar acento de González) |
+| [x] | Miranda Hernández | Finanzas | Ingeniería en Energías Renovables | IG-Consejo + vicepresidencia (6/12/2026) | Apellido y nombre oficial de la carrera confirmados (confirmar acento de Hernández) |
 | [ ] | Monserrat Palmer | Finanzas | Ingeniería Mecánica | IG-Consejo | |
-| [ ] | Dana Godden | Redes sociales y comunicación | Mercadotecnia Estratégica | IG-Consejo | Ella se describe como "coordinadora de Redes Sociales y Comunicación"; confirmar el nombre oficial de la carrera |
+| [x] | Dana Godden | Redes sociales y comunicación | Mercadotecnia Estratégica | IG-Consejo + vicepresidencia (6/12/2026) | Nombre oficial de la carrera confirmado |
 | [ ] | Kitcia Solano | Redes sociales | Ingeniería Mecatrónica | IG-Consejo | En su texto dice que también es tallerista |
-| [ ] | Nicole | Redes sociales y talleres | Ingeniería Mecatrónica | IG-Consejo | **Falta apellido**; en su texto dice que está en Talleres y Redes |
-| [ ] | Armando Ayala | Tallerista | (vacío) | IG-Consejo | **Falta carrera** (el post no la dice) |
+| [x] | Nicole Arredondo | Redes sociales y talleres | Ingeniería Mecatrónica | IG-Consejo + vicepresidencia (6/12/2026) | En su texto dice que está en Talleres y Redes |
+| [x] | Armando Ayala | Tallerista | Ingeniería en Cibernética Electrónica (ICE) | IG-Consejo + vicepresidencia (6/12/2026) | |
 | [ ] | Seth Uriel Sotelo | Tallerista | Ingeniería Mecatrónica | IG-Consejo + indicación de la vicepresidencia (17/10/2026) | Se escribe así, **sin segundo apellido** (el post dice "Seth Sotelo") |
 | [ ] | Bloque "Inglés" (puestos y carreras) | | | | **traducción** |
 
