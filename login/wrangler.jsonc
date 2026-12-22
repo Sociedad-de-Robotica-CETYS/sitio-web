@@ -12,7 +12,7 @@
     // a cualquier página. Al lanzar, quitar el de workers.dev.
     "ALLOWED_DOMAINS": "sitio-src.soc-robotica-tij.workers.dev, srcetystj.com, www.srcetystj.com",
     // Client ID de la OAuth App "Panel del sitio SRC". No es secreto.
-    "GITHUB_CLIENT_ID": ""
+    "GITHUB_CLIENT_ID": "Ov23ctWDok2RnTzFjvXQ"
   }
   // GITHUB_CLIENT_SECRET es SECRETO y nunca va en este archivo: se guarda en Cloudflare
   // (Workers & Pages → decap-auth → Settings → Variables and Secrets) y se conserva al volver a publicar.
