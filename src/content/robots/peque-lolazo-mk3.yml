@@ -1,0 +1,22 @@
+ejemplo: false
+nombre: Peque Lolazo MK3
+categorias:
+  - finderbot
+estado: activo
+anio_construccion: 2026
+destacado: true
+resumen: Campeón de FinderBot en el Torneo Nacional de Robótica y Aeronáutica 2026.
+descripcion: |
+  En FinderBot, el robot entra solo a una pista blanca y tiene que sacar todos los vasos antes de que se acabe el tiempo. Peque Lolazo MK3, de David Avendaño y Dominic del Castillo, lo hizo mejor que nadie en la edición 2026.
+foto_principal: ../../assets/robots/peque-lolazo-mk3/peque-lolazo-utt-2026.webp
+foto_principal_alt: Peque Lolazo MK3 con su trofeo y medalla de primer lugar sobre los cheques de premio del Torneo Nacional 2026
+galeria: []
+specs:
+  dimensiones: Hasta 15 × 15 × 15 cm
+especificaciones_extra: []
+seo: {}
+en:
+  resumen: FinderBot champion at the 2026 National Robotics and Aeronautics Tournament.
+  descripcion: |
+    In FinderBot, the robot enters a white arena on its own and has to clear every cup before time runs out. Peque Lolazo MK3, by David Avendaño and Dominic del Castillo, did it better than anyone at the 2026 edition.
+  foto_principal_alt: Peque Lolazo MK3 with its first place trophy and medal on top of the 2026 National Tournament prize cheques

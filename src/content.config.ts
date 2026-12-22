@@ -327,6 +327,8 @@ const paginaPatrocinadores = defineCollection({
     z.object({
       ejemplo: ejemplo(),
       intro: texto(),
+      foto: imagenOpc(image),
+      foto_alt: textoOpc(),
       cifras_extra: lista(z.object({ valor: texto(), etiqueta: texto(), etiqueta_en: textoOpc() })),
       razones: lista(textoPar),
       kit_pdf: textoOpc(),
@@ -338,6 +340,7 @@ const paginaPatrocinadores = defineCollection({
       seo: seo(image),
       en: objeto({
         intro: textoOpc(),
+        foto_alt: textoOpc(),
         asunto_correo: textoOpc(),
         contacto_texto: textoOpc(),
         mensaje_sin_patrocinadores: textoOpc(),

@@ -21,18 +21,18 @@ const categorias = (await Promise.all(d.categorias.map((c) => resolver('categori
 ---
 
 <article class="tarjeta">
-  <div class="tarjeta__imagen">
+  <div class="tarjeta__imagen" style={`view-transition-name: robot-${robot.id}`}>
     <Image src={d.foto_principal} alt={alt} widths={[400, 640, 800]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
   </div>
   <div class="tarjeta__cuerpo">
+    <Titulo><a class="tarjeta__enlace" href={url(lang, `robots/${robot.id}`)}>{d.nombre}</a></Titulo>
     <ul class="lista-insignias">
-      <li><MarcaEjemplo lang={lang} si={d.ejemplo} /></li>
+      {d.ejemplo && <li><MarcaEjemplo lang={lang} si /></li>}
       {categorias.map((c) => (
         <li><span class="insignia">{tr(lang, c.data.nombre, c.data.en.nombre)}</span></li>
       ))}
       {d.estado !== 'activo' && <li><span class="insignia">{t(lang, `estado.${d.estado}`)}</span></li>}
     </ul>
-    <Titulo><a class="tarjeta__enlace" href={url(lang, `robots/${robot.id}`)}>{d.nombre}</a></Titulo>
     <p lang={langSi(lang, resumen.lang)}>{resumen.texto}</p>
   </div>
 </article>

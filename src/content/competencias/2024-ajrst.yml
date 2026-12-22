@@ -1,0 +1,27 @@
+ejemplo: false
+nombre: All Japan Robot-Sumo Tournament
+anio: 2024
+fecha_inicio: 2024-12-07
+sede: Ryogoku Kokugikan, Tokio, Japón
+organizador: FUJISOFT
+ambito: internacional
+rol: participamos
+resumen: MiniFox compitió en la clase de 500 g en la arena del sumo profesional japonés. Fue la primera vez que un equipo de CETYS llegó a este torneo.
+foto_principal: ../../assets/competencias/2024-ajrst/dohyo-tokio.webp
+foto_principal_alt: Dohyo central del All Japan Robot-Sumo Tournament 2024, sobre una tarima roja y verde en el Ryogoku Kokugikan
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Autónomo 500 g
+    robot: minifox
+    lugar: participacion
+galeria:
+  - imagen: ../../assets/robots/minifox/minifox-tokio.webp
+    alt: MiniFox con las banderas de sus patrocinadores frente al mural del torneo en Tokio
+    alt_en: MiniFox carrying its sponsors' flags in front of the tournament wall in Tokyo
+  - imagen: ../../assets/robots/minifox/minifox-registro.webp
+    alt: Hoja de combates y gafetes de MiniFox, número 34 de la clase autónoma
+    alt_en: MiniFox match sheet and tags, number 34 in the autonomous class
+destacado: false
+en:
+  resumen: MiniFox competed in the 500 g class at the home of professional sumo in Japan. It was the first time a CETYS team reached this tournament.
+  foto_principal_alt: Centre ring of the All Japan Robot-Sumo Tournament 2024 on a red and green stage at Ryogoku Kokugikan

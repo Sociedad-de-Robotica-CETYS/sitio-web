@@ -41,7 +41,14 @@ const es = {
 
   // Inicio
   'inicio.logros': 'Logros destacados',
+  'inicio.temporada': 'Temporada',
   'inicio.robots': 'Nuestros robots',
+
+  // Combate animado del inicio
+  'dohyo.descripcion': 'Dohyo visto desde arriba: el robot de la SRC empuja a su rival hasta sacarlo del ring.',
+  'dohyo.regla': 'Así se gana en minisumo: dos robots autónomos, un dohyo de 77 cm y pierde el primero que sale.',
+  'dohyo.otra': 'Otra pelea',
+  'dohyo.pista': 'Toca el ring para mover al rival.',
   'inicio.noticias': 'Noticias recientes',
   'inicio.patrocinadores': 'Nos apoyan',
   'inicio.queHacemos': '¿Qué es la SRC?',
@@ -194,6 +201,11 @@ const en: Record<Clave, string> = {
   'boton.verReglamento': 'See the rules',
 
   'inicio.logros': 'Highlights',
+  'inicio.temporada': 'Season',
+  'dohyo.descripcion': 'A sumo ring seen from above: the SRC robot pushes its rival until it is out.',
+  'dohyo.regla': 'How to win at minisumo: two autonomous robots, a 77 cm ring, and the first one out loses.',
+  'dohyo.otra': 'Another match',
+  'dohyo.pista': 'Tap the ring to move the rival.',
   'inicio.robots': 'Our robots',
   'inicio.noticias': 'Latest news',
   'inicio.patrocinadores': 'Our supporters',

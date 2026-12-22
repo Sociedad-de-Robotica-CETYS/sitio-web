@@ -1,0 +1,21 @@
+ejemplo: false
+nombre: Lolazo MK3
+categorias:
+  - bumperbot
+estado: activo
+anio_construccion: 2026
+destacado: false
+resumen: Primer lugar de BumperBot Evolution en el Campeonato Robótico FCQI 2026.
+descripcion: |
+  Lolazo MK3 tiene una carcasa baja con paredes inclinadas y la electrónica al centro. Con el equipo Los Lolazos ganó el Campeonato Robótico FCQI y dos semanas después quedó en segundo lugar en InterCETYS 2026.
+foto_principal: ../../assets/robots/lolazo-mk3/lolazo-mk3-fcqi-2026.webp
+foto_principal_alt: Lolazo MK3, un robot negro de paredes inclinadas, sobre un dohyo junto a su reconocimiento y dos medallas
+galeria: []
+specs: {}
+especificaciones_extra: []
+seo: {}
+en:
+  resumen: First place in BumperBot Evolution at the FCQI 2026 Robotics Championship.
+  descripcion: |
+    Lolazo MK3 has a low shell with sloped walls and its electronics in the middle. With team Los Lolazos it won the FCQI Robotics Championship, and two weeks later it took second place at InterCETYS 2026.
+  foto_principal_alt: Lolazo MK3, a black robot with sloped walls, on a ring next to its certificate and two medals

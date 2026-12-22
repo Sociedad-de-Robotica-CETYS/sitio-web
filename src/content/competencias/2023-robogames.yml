@@ -6,5 +6,18 @@ fecha_fin: 2023-04-09
 sede: Pleasanton, California, EUA
 ambito: internacional
 rol: participamos
-resultados: []
+resumen: Once integrantes y su mentor viajaron con tres robots de hockey y Rusty Cage, un robot de combate de 60 lb con navajas giratorias.
+resultados:
+  - categoria: hockeybot
+    categoria_torneo: Robot hockey 15 lb
+    lugar: participacion
+    nota: Cuartos de final
+    nota_en: Quarterfinals
+  - categoria: otra
+    categoria_torneo: Combate 60 lb
+    lugar: participacion
+    nota: Rusty Cage
+    nota_en: Rusty Cage
 destacado: false
+en:
+  resumen: Eleven members and their mentor travelled with three hockey robots and Rusty Cage, a 60 lb combat robot with spinning blades.

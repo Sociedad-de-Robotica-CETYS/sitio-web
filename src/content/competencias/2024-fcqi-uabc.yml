@@ -1,0 +1,23 @@
+ejemplo: false
+nombre: Torneo del 50 aniversario de la FCQI
+anio: 2024
+fecha_inicio: 2024-04-12
+sede: UABC Otay, Tijuana, Baja California
+organizador: Facultad de Ciencias Químicas e Ingeniería, UABC
+ambito: regional
+rol: participamos
+resumen: Seis equipos de la SRC compitieron en tres categorías.
+resultados:
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: participacion
+  - categoria: otra
+    categoria_torneo: Robofutbol
+    lugar: participacion
+  - categoria: seguidor-de-linea
+    categoria_torneo: Seguidor de línea
+    lugar: participacion
+destacado: false
+en:
+  nombre: FCQI 50th Anniversary Tournament
+  resumen: Six SRC teams competed in three categories.

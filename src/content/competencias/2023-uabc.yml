@@ -1,10 +1,19 @@
 ejemplo: false
 nombre: Torneo UABC
 anio: 2023
+sede: Tijuana, Baja California
 organizador: Universidad Autónoma de Baja California
 ambito: regional
 rol: participamos
-resultados: []
+resumen: Cinco equipos de la SRC compitieron en septiembre de 2023.
+resultados:
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: participacion
+  - categoria: otra
+    categoria_torneo: Combate 3 lb
+    lugar: participacion
 destacado: false
 en:
   nombre: UABC Tournament
+  resumen: Five SRC teams competed in September 2023.

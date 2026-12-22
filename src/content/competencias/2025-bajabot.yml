@@ -1,0 +1,23 @@
+ejemplo: false
+nombre: Bajabot
+anio: 2025
+fecha_inicio: 2025-05-18
+sede: Tijuana, Baja California
+organizador: Museo El Trompo
+ambito: regional
+rol: participamos
+resumen: Segundo título seguido en FinderBot, en una edición con 87 equipos. El robot de Jesús Gómez y Fernando Muñoz completó la prueba en menos de tres minutos.
+foto_principal: ../../assets/competencias/2025-bajabot/equipo.webp
+foto_principal_alt: Equipo de la SRC con el trofeo de Bajabot 2025 frente al museo El Trompo
+resultados:
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    lugar: primero
+galeria:
+  - imagen: ../../assets/competencias/2025-bajabot/finderbot-pista.webp
+    alt: FinderBot blanco con los logos de CETYS, Electrón y Taller Industrial Muñoz, frente a la pista con vasos rojos
+    alt_en: White FinderBot with the CETYS, Electrón and Taller Industrial Muñoz logos, in front of the arena with red cups
+destacado: false
+en:
+  resumen: Second FinderBot title in a row, in an edition with 87 teams. Jesús Gómez and Fernando Muñoz's robot finished the task in under three minutes.
+  foto_principal_alt: The SRC team with the Bajabot 2025 trophy outside the El Trompo museum

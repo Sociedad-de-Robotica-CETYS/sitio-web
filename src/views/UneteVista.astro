@@ -190,18 +190,13 @@ const datos = [
   .registro {
     margin-top: var(--e-6);
     max-width: 36rem;
-    padding: var(--e-5);
-    border-radius: var(--radio-l);
-    background: rgb(255 255 255 / 0.08);
-    border: 1px solid rgb(255 255 255 / 0.25);
+    padding: 0;
   }
   .registro p {
     font-size: var(--t-m);
   }
   .registro__estado {
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: 700;
     color: var(--acento) !important;
   }
   .dos-columnas {
@@ -225,10 +220,6 @@ const datos = [
   }
   .pasos li {
     counter-increment: paso;
-    padding: var(--e-5);
-    background: var(--blanco);
-    border-radius: var(--radio-l);
-    border: 1px solid var(--gris-claro);
   }
   .pasos li::before {
     content: counter(paso);
@@ -260,9 +251,7 @@ const datos = [
     margin-top: var(--e-2);
   }
   .costo {
-    padding: var(--e-3) var(--e-4);
-    border-left: 4px solid var(--acento);
-    background: var(--fondo-suave);
+    font-weight: 600;
   }
   .areas {
     list-style: none;
@@ -273,10 +262,7 @@ const datos = [
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
   .areas li {
-    padding: var(--e-5);
-    border-top: 4px solid var(--marino);
-    background: var(--fondo-suave);
-    border-radius: 0 0 var(--radio-l) var(--radio-l);
+    padding: 0;
   }
   .areas h3 {
     font-size: 1.15rem;

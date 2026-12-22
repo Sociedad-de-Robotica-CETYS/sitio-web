@@ -1,0 +1,32 @@
+ejemplo: false
+nombre: Mini Lolazo
+categorias:
+  - minisumo
+estado: activo
+anio_construccion: 2026
+destacado: true
+resumen: Minisumo autónomo de David Avendaño y Dominic del Castillo. Ganó InterCETYS 2026 y compitió en Robochallenge, en Bucarest.
+descripcion: |
+  Mini Lolazo busca al rival, baja la cuña y empuja. Todo ocurre sin control remoto, en un dohyo de 77 cm.
+
+  La imagen muestra la versión MK2, con dos banderas móviles al frente. La base de la MK3 se programó en SolidCAM para maquinarla en CNC.
+foto_principal: ../../assets/robots/mini-lolazo/mini-lolazo-mk2-render.webp
+foto_principal_alt: Render de Mini Lolazo MK2, con cuña negra al frente, tarjeta electrónica expuesta, llantas blancas y servo magenta
+galeria:
+  - imagen: ../../assets/robots/mini-lolazo/mini-lolazo-utt-2026.webp
+    alt: Mini Lolazo junto a su medalla de segundo lugar del Torneo Nacional 2026
+    alt_en: Mini Lolazo next to its second place medal from the 2026 National Tournament
+specs:
+  peso: Hasta 500 g
+especificaciones_extra:
+  - etiqueta: Fabricación
+    etiqueta_en: Manufacturing
+    valor: CNC e impresión 3D
+seo: {}
+en:
+  resumen: Autonomous minisumo by David Avendaño and Dominic del Castillo. It won InterCETYS 2026 and competed at Robochallenge in Bucharest.
+  descripcion: |
+    Mini Lolazo finds its rival, drops its wedge and pushes. It all happens without a remote control, on a 77 cm ring.
+
+    The image shows the MK2 version, with two moving flags at the front. The MK3 base was programmed in SolidCAM for CNC machining.
+  foto_principal_alt: Render of Mini Lolazo MK2 with a black front wedge, exposed circuit board, white wheels and a magenta servo

@@ -10,7 +10,25 @@ historia: |
 anio_fundacion: 2016
 mision: Dejar en alto el nombre de la Sociedad de Robótica CETYS, así como inspirar a los jóvenes a adentrarse al mundo de la ciencia, la tecnología y la innovación mediante el desarrollo de proyectos innovadores dentro de la robótica competitiva.
 vision: Dejar un legado para las futuras generaciones con nuestros logros y conocimientos adquiridos, además de promover el desarrollo de nuevas tecnologías dentro del país. Asimismo, inspirar a los jóvenes a adentrarse en las áreas STEM mediante proyectos innovadores y competencias internacionales de ingeniería.
+foto_grupo: ../../assets/inicio/equipo-robogames-2024.webp
+foto_grupo_alt: Equipo de la SRC en RoboGames 2024 con la manta de la Sociedad de Robótica CETYS
 prensa:
+  - medio: La Jornada Baja California
+    titulo: Compiten estudiantes del CETYS Tijuana entre los mejores del mundo en Robochallenge 2026
+    titulo_en: CETYS Tijuana students compete among the best in the world at Robochallenge 2026
+    url: https://jornadabc.com.mx/bajacalifornia/compiten-estudiantes-del-cetys-tijuana-entre-los-mejores-del-mundo-en-robochallenge-2026/
+  - medio: CETYS Universidad
+    titulo: Estudiantes de CETYS ganan por tercer año consecutivo el BajaBot 2026
+    titulo_en: CETYS students win BajaBot for the third year in a row in 2026
+    url: https://www.cetys.mx/noticias/estudiantes-de-cetys-ganan-por-tercer-ano-consecutivo-el-bajabot-2026/
+  - medio: CETYS Universidad
+    titulo: Estudiantes de Ingeniería de CETYS Tijuana destacan en torneo nacional de robótica con cinco medallas
+    titulo_en: CETYS Tijuana engineering students stand out at national robotics tournament with five medals
+    url: https://www.cetys.mx/noticias/estudiantes-de-ingenieria-de-cetys-tijuana-destacan-en-torneo-nacional-de-robotica-con-cinco-medallas/
+  - medio: CETYS Universidad
+    titulo: Estudiantes de CETYS representan a México en competencia de robots sumo en Japón
+    titulo_en: CETYS students represent Mexico at robot sumo competition in Japan
+    url: https://www.cetys.mx/noticias/estudiantes-de-cetys-representan-a-mexico-en-competencia-de-robots-sumo-en-japon/
   - medio: CETYS Universidad
     titulo: Estudiantes de CETYS Tijuana ganan medallas para BC en RoboGames 2024 y 1er lugar en Bajabot
     titulo_en: CETYS Tijuana students win medals for Baja California at RoboGames 2024 and 1st place at Bajabot
@@ -24,6 +42,7 @@ seo:
   descripcion: Conoce la historia, la misión y el consejo de la Sociedad de Robótica CETYS, colectivo estudiantil de CETYS Universidad Campus Tijuana desde 2016.
   descripcion_en: Meet the history, mission and board of the CETYS Robotics Society, a student organization at CETYS Universidad Tijuana since 2016.
 en:
+  foto_grupo_alt: The SRC team at RoboGames 2024 with the CETYS Robotics Society banner
   intro: The CETYS Robotics Society is a student organization at CETYS Universidad, Tijuana campus, whose members strive to learn and excel in competitive robotics.
   historia: |
     The CETYS Robotics Society is one of the student organizations of the School of Engineering at CETYS Universidad's Tijuana campus. It was officially recognized in 2016, in light of the growing achievements of engineering students in external robotics competitions.

@@ -25,11 +25,29 @@ pasos:
     titulo_en: Get involved
     texto: Te sumas a un grupo de trabajo, a un comité o a un proyecto nuevo.
     texto_en: You join a work group, a committee or a new project.
-areas: []
+areas:
+  - titulo: Ingeniería
+    titulo_en: Engineering
+    texto: Diseño mecánico, electrónica y programación de los robots que compiten.
+    texto_en: Mechanical design, electronics and programming for the robots that compete.
+  - titulo: Administración y logística
+    titulo_en: Management and logistics
+    texto: Presupuestos, patrocinios, viajes y organización de torneos.
+    texto_en: Budgets, sponsorships, travel and tournament planning.
+  - titulo: Redes y comunicación
+    titulo_en: Social media and communication
+    texto: Fotos, video, diseño y publicaciones.
+    texto_en: Photos, video, design and posts.
+  - titulo: Desarrollo web
+    titulo_en: Web development
+    texto: Este sitio y las herramientas que usa el equipo.
+    texto_en: This website and the tools the team uses.
 finderbot_texto: |
   Si no tienes experiencia, puedes empezar con el curso de FinderBot. Es opcional, no es requisito para unirte.
 
   El FinderBot es un robot autónomo pequeño (máximo 15 × 15 × 15 cm) que debe sacar 14 vasos de una pista blanca en menos de 2 minutos. Construirlo es una forma práctica de aprender diseño, electrónica y programación.
+finderbot_imagen: ../../assets/competencias/2025-bajabot/finderbot-pista.webp
+finderbot_imagen_alt: FinderBot blanco en la mano de un integrante, frente a la pista con vasos rojos de Bajabot 2025
 requisitos:
   - texto: Ser alumna o alumno de CETYS Universidad, de cualquier carrera
     texto_en: Be a CETYS Universidad student, in any major
@@ -51,6 +69,7 @@ preguntas:
 registro_cerrado_texto: Puedes unirte en cualquier momento. Escríbenos o búscanos en Instagram y te avisamos cuándo es la próxima reunión informativa.
 seo: {}
 en:
+  finderbot_imagen_alt: White FinderBot held by a team member in front of the Bajabot 2025 arena with red cups
   intro: The CETYS Robotics Society is open to students of any major at CETYS Universidad. You can join by invitation or by reaching out to us yourself.
   para_quien: Students of any major at CETYS Universidad. No robotics experience needed.
   costo: Membership is free; you only pay for the uniform.

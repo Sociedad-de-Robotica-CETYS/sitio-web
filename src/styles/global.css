@@ -1,5 +1,25 @@
 @import './tokens.css';
 
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+}
+
+/* Transición entre páginas (navegadores compatibles, sin JavaScript). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.32s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -32,15 +52,17 @@ h2,
 h3,
 h4 {
   font-family: var(--fuente-titulos);
-  line-height: 1.15;
+  line-height: 1.08;
   margin: 0 0 var(--e-4);
   color: var(--marino);
   font-weight: 800;
-  letter-spacing: -0.015em;
+  font-stretch: var(--ancho-titulos);
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--t-xxl);
+  line-height: 1;
 }
 h2 {
   font-size: var(--t-xl);
@@ -81,7 +103,7 @@ ol {
   margin-inline: auto;
 }
 .seccion {
-  padding-block: var(--e-7);
+  padding-block: var(--e-8);
 }
 .seccion--suave {
   background: var(--fondo-suave);
@@ -105,15 +127,13 @@ ol {
 }
 .antetitulo {
   display: block;
-  font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--t-s);
+  font-weight: 600;
   color: var(--gris);
-  margin-bottom: var(--e-2);
+  margin-bottom: var(--e-3);
 }
 .seccion--oscura .antetitulo {
-  color: var(--acento);
+  color: rgb(255 255 255 / 0.8);
 }
 .encabezado-seccion {
   display: flex;
@@ -128,8 +148,8 @@ ol {
 }
 .rejilla {
   display: grid;
-  gap: var(--e-5);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--e-7) var(--e-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 .rejilla--chica {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
@@ -161,17 +181,17 @@ ol {
 
 /* ---------- Botones ---------- */
 .boton {
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--e-2);
   min-height: var(--toque);
   padding: 0.65rem 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--radio);
   border: 2px solid transparent;
   font-weight: 700;
   font-size: var(--t-s);
-  letter-spacing: 0.02em;
   text-decoration: none;
   line-height: 1.2;
   cursor: pointer;
@@ -203,6 +223,7 @@ ol {
 }
 .seccion--oscura .boton--contorno,
 .boton--contorno-claro {
+  background: transparent;
   color: var(--blanco);
   border-color: var(--blanco);
 }
@@ -218,48 +239,49 @@ ol {
 }
 .enlace-flecha {
   font-weight: 700;
-  text-decoration: none;
+  text-decoration-thickness: 2px;
   white-space: nowrap;
 }
-.enlace-flecha::after {
-  content: ' →';
-}
 
-/* ---------- Tarjetas ---------- */
+/* ---------- Tarjetas (sin caja: la foto y el título hacen el trabajo) ---------- */
 .tarjeta {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--blanco);
-  border: 1px solid var(--gris-claro);
-  border-radius: var(--radio-l);
-  overflow: hidden;
-  box-shadow: var(--sombra);
+  gap: var(--e-4);
 }
 .tarjeta__imagen {
   aspect-ratio: 4 / 3;
   background: var(--marino-100);
+  border-radius: var(--radio);
+  overflow: hidden;
 }
 .tarjeta__imagen img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tarjeta:has(.tarjeta__enlace:hover) .tarjeta__imagen img {
+  transform: scale(1.035);
+}
+.tarjeta:has(.tarjeta__enlace:hover) .tarjeta__enlace {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
 }
 .tarjeta__cuerpo {
   display: flex;
   flex-direction: column;
   gap: var(--e-2);
-  padding: var(--e-4) var(--e-4) var(--e-5);
-  flex: 1;
 }
+.tarjeta__cuerpo h2,
 .tarjeta__cuerpo h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--t-l);
 }
 .tarjeta__cuerpo p {
   margin: 0;
   color: var(--gris);
-  font-size: var(--t-s);
 }
 /* Toda la tarjeta es clicable sin anidar enlaces. */
 .tarjeta__enlace {
@@ -283,29 +305,45 @@ ol {
 .insignia {
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: var(--t-xs);
-  font-weight: 700;
+  gap: 0.5em;
+  font-size: var(--t-s);
+  font-weight: 600;
   line-height: 1.4;
-  background: var(--otro-fondo);
-  color: var(--otro-texto);
+  color: var(--gris);
   white-space: nowrap;
 }
-.insignia--primero {
+.seccion--oscura .insignia {
+  color: rgb(255 255 255 / 0.85);
+}
+/* Medalla: disco con el número del lugar, siempre acompañado de texto. */
+.medalla {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 1.05rem;
+  font-stretch: var(--ancho-titulos);
+  line-height: 1;
+}
+.medalla--primero {
   background: var(--oro-fondo);
   color: var(--oro-texto);
 }
-.insignia--segundo {
+.medalla--segundo {
   background: var(--plata-fondo);
   color: var(--plata-texto);
+  box-shadow: inset 0 0 0 1px rgb(31 41 51 / 0.18);
 }
-.insignia--tercero {
+.medalla--tercero {
   background: var(--bronce-fondo);
   color: var(--bronce-texto);
 }
 .insignia--ejemplo {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radio);
   background: var(--peligro);
   color: var(--blanco);
   letter-spacing: 0.06em;
@@ -313,7 +351,7 @@ ol {
 .lista-insignias {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--e-2);
+  gap: var(--e-1) var(--e-4);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -335,6 +373,9 @@ ol {
   padding-left: var(--e-4);
   border-left: 4px solid var(--acento);
   color: var(--gris);
+}
+.prosa h2 {
+  font-size: var(--t-l);
 }
 .prosa table {
   border-collapse: collapse;

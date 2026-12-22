@@ -1,5 +1,9 @@
 ejemplo: false
 nombre: "Electrón"
+logo: ../../assets/patrocinadores/electron/logo.webp
 nivel: aliado
 activo: true
-en: {}
+tipo_apoyo: especie
+apoyo: Componentes y cableado
+en:
+  apoyo: Components and wiring

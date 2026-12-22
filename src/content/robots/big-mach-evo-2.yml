@@ -1,0 +1,22 @@
+ejemplo: false
+nombre: Big Mach Evo 2.0
+categorias:
+  - finderbot
+estado: activo
+anio_construccion: 2026
+destacado: false
+resumen: Segundo lugar de FinderBot en el Torneo Nacional 2026.
+descripcion: |
+  Big Mach Evo 2.0 es la evolución más reciente de la familia Big Mach, que ya había subido al podio de Robowar CICESE 2024 y de InterCETYS 2025.
+foto_principal: ../../assets/robots/big-mach-evo-2/big-mach-utt-2026.webp
+foto_principal_alt: Big Mach Evo 2.0, un robot azul con la electrónica a la vista, sobre su cheque de segundo lugar del Torneo Nacional 2026
+galeria: []
+specs:
+  dimensiones: Hasta 15 × 15 × 15 cm
+especificaciones_extra: []
+seo: {}
+en:
+  resumen: Second place in FinderBot at the 2026 National Tournament.
+  descripcion: |
+    Big Mach Evo 2.0 is the latest in the Big Mach family, which had already reached the podium at Robowar CICESE 2024 and InterCETYS 2025.
+  foto_principal_alt: Big Mach Evo 2.0, a blue robot with exposed electronics, on its second place cheque from the 2026 National Tournament

@@ -874,6 +874,15 @@ collections:
         fields:
           - *ejemplo
           - { name: intro, label: "¿Por qué patrocinar a la SRC? (frase principal)", widget: text, pattern: ['^[\s\S]{1,600}$', 'Máximo 600 caracteres'] }
+          - name: foto
+            label: Foto principal
+            hint: Aparece en Patrocinadores y en el inicio. Funciona mejor una foto donde se vean los logos en un robot.
+            widget: image
+            required: false
+            choose_url: false
+            pattern: ['(^$|\.(jpe?g|png|webp)$)', 'Usa una foto JPG, PNG o WebP']
+            media_processing: *procesar_foto
+          - { name: foto_alt, label: "Describe la foto principal", widget: string, required: false }
           - name: cifras_extra
             label: Cifras que capturas a mano (ej. "40+ integrantes")
             label_singular: cifra
@@ -941,6 +950,7 @@ collections:
             hint: Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.
             fields:
               - { name: intro, label: "Frase principal en inglés", widget: text, required: false }
+              - { name: foto_alt, label: "Descripción de la foto en inglés", widget: string, required: false }
               - { name: asunto_correo, label: "Asunto del correo en inglés", widget: string, required: false }
               - { name: contacto_texto, label: "Frase final en inglés", widget: string, required: false }
               - { name: mensaje_sin_patrocinadores, label: "Mensaje sin patrocinadores en inglés", widget: string, required: false }

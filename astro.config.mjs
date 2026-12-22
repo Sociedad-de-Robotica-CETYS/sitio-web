@@ -23,5 +23,7 @@ export default defineConfig({
     // Sin `fallback`: el de Astro trabaja por archivo de ruta, no por entrada.
     // El respaldo a español se hace en src/lib/traduccion.ts.
   },
+  // La CSP (public/_headers) solo permite scripts en archivo: ninguno debe quedar incrustado en el HTML.
+  vite: { build: { assetsInlineLimit: 0 } },
   image: { layout: 'constrained', responsiveStyles: true },
 });

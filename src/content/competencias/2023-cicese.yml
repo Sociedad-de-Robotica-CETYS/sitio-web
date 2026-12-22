@@ -1,8 +1,21 @@
 ejemplo: false
-nombre: CICESE
+nombre: Robowar CICESE
 anio: 2023
-organizador: Centro de Investigación Científica y de Educación Superior de Ensenada
+sede: Ensenada, Baja California
+organizador: Sociedad de alumnos del CICESE
 ambito: regional
 rol: participamos
-resultados: []
+resumen: Los tres equipos que llevó la SRC ocuparon los tres lugares del podio en Minisumo.
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo 500 g
+    lugar: primero
+  - categoria: minisumo
+    categoria_torneo: Minisumo 500 g
+    lugar: segundo
+  - categoria: minisumo
+    categoria_torneo: Minisumo 500 g
+    lugar: tercero
 destacado: false
+en:
+  resumen: The three teams SRC entered took all three places on the Minisumo podium.

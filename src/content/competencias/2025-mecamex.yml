@@ -1,0 +1,30 @@
+ejemplo: false
+nombre: MECAMEX
+anio: 2025
+fecha_inicio: 2025-10-24
+sede: Universidad Anáhuac, Querétaro
+organizador: Asociación Mexicana de Mecatrónica
+ambito: nacional
+rol: participamos
+resumen: Más de 60 equipos compitieron en Minisumo. El segundo lugar de Jesús Gómez y Fernando Muñoz le dio a la SRC el pase a Robochallenge 2026, en Rumania.
+foto_principal: ../../assets/competencias/2025-mecamex/robots.webp
+foto_principal_alt: Robots de la SRC alineados en el borde del escenario de la Universidad Anáhuac con banderas de sus patrocinadores
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: segundo
+    nota: Pase a Robochallenge 2026
+    nota_en: Qualified for Robochallenge 2026
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: finalista
+    nota: Cuarto lugar
+    nota_en: Fourth place
+galeria:
+  - imagen: ../../assets/competencias/2025-mecamex/equipo.webp
+    alt: Integrantes de la SRC sentados frente al escenario de MECAMEX 2025
+    alt_en: SRC members sitting in front of the MECAMEX 2025 stage
+destacado: false
+en:
+  resumen: More than 60 teams competed in Minisumo. Jesús Gómez and Fernando Muñoz's second place earned SRC a spot at Robochallenge 2026 in Romania.
+  foto_principal_alt: SRC robots lined up on the edge of the Universidad Anáhuac stage, carrying their sponsors' flags

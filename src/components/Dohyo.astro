@@ -1,0 +1,245 @@
+---
+// Combate de minisumo del inicio: una pelea corta al cargar y otra cada vez que alguien la pide.
+// Sin JavaScript queda como ilustración. Con "reducir movimiento" no arranca sola y salta al resultado.
+import { t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+---
+
+<figure class="dohyo" data-dohyo>
+  <svg viewBox="-520 -520 1040 1040" role="img" aria-label={t(lang, 'dohyo.descripcion')}>
+    <circle r="480" class="borde"></circle>
+    <circle r="448" class="superficie"></circle>
+    <g class="lineas"><rect x="-74" y="-62" width="12" height="124"></rect><rect x="62" y="-62" width="12" height="124"></rect></g>
+    <path class="huella" data-huella d=""></path>
+    <g data-rival transform="translate(210 -120) rotate(150) scale(1.4)">
+      <rect class="llanta" x="-52" y="-66" width="50" height="24" rx="5"></rect>
+      <rect class="llanta" x="-52" y="42" width="50" height="24" rx="5"></rect>
+      <path class="rival__cuerpo" d="M-58-46H34V46H-58Z"></path>
+      <path class="cuna" d="M34-56 66-62V62L34 56Z"></path>
+      <rect class="rival__placa" x="-40" y="-26" width="52" height="52" rx="4"></rect>
+    </g>
+    <g data-src transform="translate(-220 110) rotate(-25) scale(1.4)">
+      <path class="haz" data-haz d="M60 0 430-120A447 447 0 0 1 430 120Z"></path>
+      <rect class="llanta llanta--clara" x="-60" y="-70" width="56" height="26" rx="6"></rect>
+      <rect class="llanta llanta--clara" x="-60" y="44" width="56" height="26" rx="6"></rect>
+      <path class="src__cuerpo" d="M-54-46H36V46H-54Z"></path>
+      <path class="cuna" d="M36-60 72-64V64L36 60Z"></path>
+      <rect class="src__placa" x="-8" y="-38" width="38" height="76" rx="3"></rect>
+      <path class="src__pistas" d="M2-26V-8M12-26V2M22-26V-14M2 10V28M12 14V28M22-2V28"></path>
+      <rect class="src__servo" x="-44" y="-18" width="26" height="36" rx="3"></rect>
+      <g data-bandera-a><rect class="src__bandera" x="-34" y="-5" width="76" height="10" rx="3"></rect></g>
+      <g data-bandera-b><rect class="src__bandera" x="-34" y="-5" width="76" height="10" rx="3"></rect></g>
+    </g>
+  </svg>
+  <figcaption>
+    <p>{t(lang, 'dohyo.regla')}</p>
+    <div class="dohyo__controles" hidden data-controles>
+      <button type="button" class="boton boton--contorno-claro" data-otra>{t(lang, 'dohyo.otra')}</button>
+      <span>{t(lang, 'dohyo.pista')}</span>
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  type Punto = { x: number; y: number };
+  const TAU = Math.PI * 2;
+  const norma = (a: number) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+  const dist = (a: Punto, b: Punto = { x: 0, y: 0 }) => Math.hypot(a.x - b.x, a.y - b.y);
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function iniciar(raiz: HTMLElement) {
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const svg = $<SVGSVGElement>('svg');
+    const nodo = { src: $('[data-src]'), rival: $('[data-rival]'), haz: $('[data-haz]'), huella: $('[data-huella]'), a: $('[data-bandera-a]'), b: $('[data-bandera-b]') };
+    const src = { x: -220, y: 110, a: -0.44, v: 0 };
+    const rival = { x: 210, y: -120, a: 2.6, v: 0 };
+    let fase: 'busca' | 'ataca' | 'empuja' | 'fuera' | 'fin' = 'fin';
+    let rumbo = 0;
+    let reloj = 0;
+    let banderas = 0.5;
+    let huellas: string[] = [];
+    let ultimaHuella: Punto = { x: src.x, y: src.y };
+    let previo = 0;
+    let cuadro = 0;
+
+    const pintar = () => {
+      nodo.src.setAttribute('transform', `translate(${src.x.toFixed(1)} ${src.y.toFixed(1)}) rotate(${((src.a * 180) / Math.PI).toFixed(1)}) scale(1.4)`);
+      const caida = fase === 'fuera' || fase === 'fin' ? Math.max(0, (dist(rival) - 466) / 90) : 0;
+      nodo.rival.setAttribute('transform', `translate(${rival.x.toFixed(1)} ${rival.y.toFixed(1)}) rotate(${((rival.a * 180) / Math.PI).toFixed(1)}) scale(${(1.4 - 0.16 * Math.min(1, caida)).toFixed(3)})`);
+      nodo.rival.setAttribute('opacity', (1 - 0.55 * Math.min(1, caida)).toFixed(2));
+      nodo.haz.setAttribute('opacity', fase === 'busca' ? '1' : '0');
+      const giro = banderas * 62;
+      nodo.a.setAttribute('transform', `translate(-22 -10) rotate(${-giro})`);
+      nodo.b.setAttribute('transform', `translate(-22 10) rotate(${giro})`);
+      nodo.huella.setAttribute('d', huellas.join(''));
+    };
+
+    const marcar = () => {
+      if (dist(src, ultimaHuella) < 14) return;
+      const lado = { x: Math.cos(src.a + Math.PI / 2) * 80, y: Math.sin(src.a + Math.PI / 2) * 80 };
+      for (const s of [1, -1]) {
+        huellas.push(`M${(ultimaHuella.x + s * lado.x).toFixed(0)} ${(ultimaHuella.y + s * lado.y).toFixed(0)}L${(src.x + s * lado.x).toFixed(0)} ${(src.y + s * lado.y).toFixed(0)}`);
+      }
+      if (huellas.length > 260) huellas = huellas.slice(-260);
+      ultimaHuella = { x: src.x, y: src.y };
+    };
+
+    const paso = (dt: number) => {
+      reloj += dt;
+      const hacia = Math.atan2(rival.y - src.y, rival.x - src.x);
+      if (fase === 'busca') {
+        const falta = norma(hacia - src.a);
+        src.a += Math.sign(falta) * Math.min(Math.abs(falta), 4.4 * dt);
+        rival.a += norma(hacia + Math.PI - rival.a) * 1.5 * dt;
+        banderas += (0.5 - banderas) * 8 * dt;
+        if (reloj > 0.45 && Math.abs(falta) < 0.04) [fase, reloj] = ['ataca', 0];
+      } else if (fase === 'ataca') {
+        src.a += norma(hacia - src.a) * 9 * dt;
+        src.v = Math.min(src.v + 2400 * dt, 900);
+        rival.v = Math.min(rival.v + 420 * dt, 160);
+        rival.x += Math.cos(rival.a) * rival.v * dt;
+        rival.y += Math.sin(rival.a) * rival.v * dt;
+        rival.a += norma(hacia + Math.PI - rival.a) * 5 * dt;
+        banderas += (1 - banderas) * 10 * dt;
+        if (dist(src, rival) < 188) {
+          [fase, reloj] = ['empuja', 0];
+          rumbo = src.a;
+          src.v = 180;
+        }
+      } else if (fase === 'empuja') {
+        src.v = Math.min(src.v + 900 * dt, 520);
+        src.a = rumbo;
+        rival.x += Math.cos(rumbo) * src.v * dt;
+        rival.y += Math.sin(rumbo) * src.v * dt;
+        rival.a += Math.sin(reloj * 22) * 0.5 * dt + 0.35 * dt;
+        if (dist(rival) > 470) {
+          [fase, reloj] = ['fuera', 0];
+          rival.v = src.v;
+        }
+      } else if (fase === 'fuera') {
+        rival.v *= Math.exp(-4.5 * dt);
+        rival.x += Math.cos(rumbo) * rival.v * dt;
+        rival.y += Math.sin(rumbo) * rival.v * dt;
+        rival.a += rival.v * 0.004 * dt;
+        src.v += ((reloj < 0.18 ? 0 : reloj < 0.75 ? -260 : 0) - src.v) * 14 * dt;
+        banderas += (0.15 - banderas) * 6 * dt;
+        if (reloj > 1.05) fase = 'fin';
+      }
+      src.x += Math.cos(src.a) * src.v * dt;
+      src.y += Math.sin(src.a) * src.v * dt;
+      marcar();
+    };
+
+    const animar = (ahora: number) => {
+      const dt = Math.min(0.032, (ahora - previo) / 1000 || 0.016);
+      previo = ahora;
+      paso(dt);
+      pintar();
+      if (fase !== 'fin') cuadro = requestAnimationFrame(animar);
+    };
+
+    const pelear = (donde?: Punto) => {
+      cancelAnimationFrame(cuadro);
+      let p = donde;
+      if (!p) {
+        do {
+          const [a, r] = [Math.random() * TAU, 90 + Math.random() * 240];
+          p = { x: Math.cos(a) * r, y: Math.sin(a) * r };
+        } while (dist(p, src) < 300);
+      }
+      const d = dist(p);
+      if (d > 350) p = { x: (p.x * 350) / d, y: (p.y * 350) / d };
+      if (dist(p, src) < 270) {
+        // Muy cerca: el robot de la SRC retrocede al lado opuesto del ring.
+        const a = Math.atan2(-p.y, -p.x);
+        [src.x, src.y] = [Math.cos(a) * 250, Math.sin(a) * 250];
+        ultimaHuella = { x: src.x, y: src.y };
+      }
+      Object.assign(rival, p, { v: 0, a: Math.random() * TAU });
+      src.v = 0;
+      [fase, reloj] = ['busca', 0];
+      if (quieto.matches) {
+        for (let i = 0; i < 900 && (fase as string) !== 'fin'; i++) paso(0.016);
+        pintar();
+        return;
+      }
+      previo = performance.now();
+      cuadro = requestAnimationFrame(animar);
+    };
+
+    $<HTMLElement>('[data-controles]').hidden = false;
+    $('[data-otra]').addEventListener('click', () => pelear());
+    svg.addEventListener('click', (e) => {
+      const caja = svg.getBoundingClientRect();
+      const p = { x: ((e.clientX - caja.left) / caja.width) * 1040 - 520, y: ((e.clientY - caja.top) / caja.height) * 1040 - 520 };
+      if (dist(p) < 480) pelear(p);
+    });
+    pintar();
+    if (!quieto.matches) {
+      const ojo = new IntersectionObserver(
+        ([entrada]) => {
+          if (!entrada?.isIntersecting) return;
+          ojo.disconnect();
+          window.setTimeout(() => pelear({ x: 190, y: -130 }), 500);
+        },
+        { threshold: 0.45 },
+      );
+      ojo.observe(svg);
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-dohyo]').forEach(iniciar);
+</script>
+
+<style>
+  .dohyo {
+    margin: 0;
+    display: grid;
+    gap: var(--e-4);
+    justify-items: center;
+  }
+  svg {
+    width: 100%;
+    max-width: min(40rem, 76vh);
+    aspect-ratio: 1;
+    cursor: crosshair;
+    overflow: visible;
+    touch-action: manipulation;
+  }
+  .borde { fill: #fff; }
+  .superficie { fill: var(--goma); }
+  .lineas { fill: #8a5a34; }
+  .huella { fill: none; stroke: #fff; stroke-opacity: 0.16; stroke-width: 26; }
+  .haz { fill: var(--acento); fill-opacity: 0.2; }
+  .llanta { fill: #59636d; }
+  .llanta--clara { fill: #dfe5ec; }
+  .cuna { fill: #b9c3cd; }
+  .rival__cuerpo { fill: #c9343c; }
+  .rival__placa { fill: #7d1b22; }
+  .src__cuerpo { fill: #1767b3; }
+  .src__placa { fill: #f3f6fa; }
+  .src__pistas { fill: none; stroke: var(--marino); stroke-width: 5; stroke-linecap: round; }
+  .src__servo { fill: #d63fd6; }
+  .src__bandera { fill: var(--acento); }
+  figcaption {
+    display: grid;
+    gap: var(--e-3);
+    justify-items: center;
+    text-align: center;
+    font-size: var(--t-s);
+    color: rgb(255 255 255 / 0.85);
+    max-width: 32rem;
+  }
+  figcaption p { margin: 0; text-wrap: balance; }
+  .dohyo__controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-2) var(--e-4);
+  }
+  .dohyo__controles[hidden] { display: none; }
+</style>

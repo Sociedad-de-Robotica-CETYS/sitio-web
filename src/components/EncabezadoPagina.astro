@@ -23,20 +23,47 @@ const { titulo, tituloLang, intro, introLang, antetitulo } = Astro.props;
 
 <style>
   .encabezado-pagina {
-    background:
-      radial-gradient(50rem 20rem at 100% 0%, rgb(11 74 134 / 0.85), transparent 60%),
-      var(--marino-900);
-    padding-block: var(--e-7);
+    position: relative;
+    overflow: hidden;
+    background: var(--marino);
+    padding-block: clamp(3rem, 2rem + 6vw, 7rem);
+  }
+  /* El dohyo asoma por la derecha, igual que el círculo de la manta del equipo. */
+  .encabezado-pagina::after {
+    content: '';
+    position: absolute;
+    right: -9rem;
+    top: 50%;
+    width: clamp(16rem, 34vw, 32rem);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: clamp(0.8rem, 1.4vw, 1.3rem) solid var(--blanco);
+    background: var(--goma);
+  }
+  @media (max-width: 47.99rem) {
+    .encabezado-pagina::after {
+      right: -8rem;
+      top: 0;
+      transform: translateY(-80%);
+    }
+    .encabezado-pagina {
+      padding-top: 4.5rem;
+    }
+  }
+  .contenedor {
+    position: relative;
+    z-index: 1;
   }
   h1 {
-    text-transform: uppercase;
-    margin-bottom: var(--e-3);
+    margin-bottom: var(--e-4);
+    max-width: 16ch;
   }
   p {
     font-size: var(--t-l);
     line-height: 1.45;
-    color: rgb(255 255 255 / 0.9);
-    max-width: 44rem;
+    color: rgb(255 255 255 / 0.92);
+    max-width: 38rem;
     margin: 0;
   }
 </style>

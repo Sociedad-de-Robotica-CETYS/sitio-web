@@ -1,0 +1,19 @@
+ejemplo: false
+nombre: Robowar CICESE
+anio: 2024
+sede: Ensenada, Baja California
+organizador: Sociedad de alumnos del CICESE
+ambito: regional
+rol: participamos
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo 500 g
+    lugar: primero
+    nota: Hydra, de Enrique Rodríguez
+    nota_en: Hydra, by Enrique Rodríguez
+  - categoria: minisumo
+    categoria_torneo: Minisumo 500 g
+    lugar: tercero
+    nota: Big Mach 3, de Esteban Peña y Jonathan González
+    nota_en: Big Mach 3, by Esteban Peña and Jonathan González
+destacado: false

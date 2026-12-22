@@ -1,0 +1,43 @@
+ejemplo: false
+nombre: Torneo Nacional de Robótica y Aeronáutica
+anio: 2026
+fecha_inicio: 2026-04-17
+fecha_fin: 2026-04-18
+sede: Tijuana, Baja California
+organizador: Universidad Tecnológica de Tijuana
+ambito: nacional
+rol: participamos
+resumen: Cinco podios en la 13.ª edición, con los tres lugares de FinderBot para la SRC.
+foto_principal: ../../assets/competencias/2026-tnrya-utt/equipo.webp
+foto_principal_alt: Seis integrantes de la SRC levantan sus cheques de premio en el Torneo Nacional de Robótica y Aeronáutica 2026
+resultados:
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    robot: peque-lolazo-mk3
+    lugar: primero
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    robot: big-mach-evo-2
+    lugar: segundo
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    lugar: tercero
+    nota: Sachiel MK2
+    nota_en: Sachiel MK2
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    robot: mini-lolazo
+    lugar: segundo
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    robot: minifox
+    lugar: tercero
+galeria:
+  - imagen: ../../assets/competencias/2026-tnrya-utt/cheques.webp
+    alt: Peque Lolazo MK3, Mini Lolazo y MiniFox junto a sus medallas y cheques de premio
+    alt_en: Peque Lolazo MK3, Mini Lolazo and MiniFox next to their medals and prize cheques
+destacado: true
+en:
+  nombre: National Robotics and Aeronautics Tournament
+  resumen: Five podiums at the 13th edition, with SRC taking all three FinderBot places.
+  foto_principal_alt: Six SRC members hold up their prize cheques at the 2026 National Robotics and Aeronautics Tournament

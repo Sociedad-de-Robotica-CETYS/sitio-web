@@ -1,13 +1,18 @@
 ejemplo: false
 nombre: RoboGames
 anio: 2024
-sede: California, EUA
+fecha_inicio: 2024-04-18
+fecha_fin: 2024-04-21
+sede: San José, California, EUA
 ambito: internacional
 rol: participamos
 resumen: 13 estudiantes de la SRC ganaron 5 medallas en el torneo internacional de robótica RoboGames.
+foto_principal: ../../assets/competencias/2024-robogames/equipo.webp
+foto_principal_alt: Equipo de la SRC en RoboGames 2024 con sus medallas y la manta de la Sociedad de Robótica CETYS
 resultados:
   - categoria: combate-autonomo-3lb
     categoria_torneo: Combate autónomo 3 lb
+    robot: auto-cage
     lugar: primero
   - categoria: minisumo
     categoria_torneo: Minisumo
@@ -25,3 +30,4 @@ resultados:
 destacado: true
 en:
   resumen: 13 SRC students won 5 medals at the RoboGames international robotics tournament.
+  foto_principal_alt: The SRC team at RoboGames 2024 with their medals and the CETYS Robotics Society banner

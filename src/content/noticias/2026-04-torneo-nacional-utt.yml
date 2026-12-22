@@ -1,0 +1,25 @@
+ejemplo: false
+titulo: Cinco podios en el Torneo Nacional de la UTT
+fecha: 2026-04-18
+resumen: Peque Lolazo MK3 ganó FinderBot, y la SRC ocupó cinco lugares del podio en la 13.ª edición.
+portada: ../../assets/competencias/2026-tnrya-utt/equipo.webp
+portada_alt: Integrantes de la SRC levantan sus cheques de premio en la UTT
+cuerpo: |
+  La Universidad Tecnológica de Tijuana recibió el 17 y 18 de abril la 13.ª edición del Torneo Nacional de Robótica y Aeronáutica. La SRC terminó con cinco podios.
+
+  - **FinderBot:** primer lugar para Peque Lolazo MK3, segundo para Big Mach Evo 2.0 y tercero para Sachiel MK2
+  - **Minisumo:** segundo lugar para Mini Lolazo y tercero para MiniFox
+galeria:
+  - imagen: ../../assets/competencias/2026-tnrya-utt/cheques.webp
+    alt: Tres de los robots ganadores junto a sus medallas y cheques
+    alt_en: Three of the winning robots next to their medals and cheques
+seo: {}
+en:
+  titulo: Five podiums at the UTT National Tournament
+  resumen: Peque Lolazo MK3 won FinderBot, and SRC took five podium places at the 13th edition.
+  portada_alt: SRC members hold up their prize cheques at UTT
+  cuerpo: |
+    The Universidad Tecnológica de Tijuana hosted the 13th National Robotics and Aeronautics Tournament on April 17 and 18. SRC finished with five podiums.
+
+    - **FinderBot:** first place for Peque Lolazo MK3, second for Big Mach Evo 2.0 and third for Sachiel MK2
+    - **Minisumo:** second place for Mini Lolazo and third for MiniFox

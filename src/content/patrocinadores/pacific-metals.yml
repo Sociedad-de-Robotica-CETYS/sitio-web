@@ -1,5 +1,10 @@
 ejemplo: false
 nombre: "Pacific Metals"
+logo: ../../assets/patrocinadores/pacific-metals/logo.webp
 nivel: aliado
 activo: true
-en: {}
+desde: 2016
+tipo_apoyo: especie
+apoyo: Metales y plásticos para maquinar
+en:
+  apoyo: Metals and plastics for machining

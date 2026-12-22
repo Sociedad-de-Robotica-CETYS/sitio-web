@@ -38,7 +38,7 @@ const idiomaContenido = lang === 'en' && !enIngles ? 'es' : undefined;
 >
   <article class="seccion">
     <div class="contenedor noticia">
-      <a class="volver" href={url(lang, 'noticias')}>← {t(lang, 'boton.volverNoticias')}</a>
+      <a class="volver" href={url(lang, 'noticias')}>{t(lang, 'boton.volverNoticias')}</a>
       <header lang={idiomaContenido}>
         <p class="noticia__fecha" lang={lang}>
           <MarcaEjemplo lang={lang} si={d.ejemplo} />

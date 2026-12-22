@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Cifras from '../components/Cifras.astro';
-import LogoDestacado from '../components/LogroDestacado.astro';
+import Dohyo from '../components/Dohyo.astro';
+import FilaTorneo from '../components/FilaTorneo.astro';
 import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
 import Markdown from '../components/Markdown.astro';
 import TarjetaNoticia from '../components/TarjetaNoticia.astro';
@@ -10,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import { url } from '../i18n/rutas';
 import { t, type Idioma } from '../i18n/ui';
 import { noticiasOrdenadas, patrocinadoresPorNivel, robotsOrdenados, unica } from '../lib/contenido';
-import { destacados } from '../lib/logros';
+import { temporada } from '../lib/logros';
 import { traduccion } from '../lib/traducidas';
 import { langSi, trL, tr } from '../lib/traduccion';
 
@@ -29,7 +30,9 @@ const ctaPatrocina = d.cta_patrocina_texto ? trL(lang, d.cta_patrocina_texto, d.
 const robots = await robotsOrdenados();
 const robotsInicio = (robots.some((r) => r.data.destacado) ? robots.filter((r) => r.data.destacado) : robots.filter((r) => r.data.estado !== 'retirado')).slice(0, 3);
 const noticias = (await noticiasOrdenadas()).slice(0, 3);
-const logros = await destacados(3);
+const { anio, torneos } = await temporada();
+const patro = (await unica('paginaPatrocinadores')).data;
+const fotoUnete = (await unica('unete')).data;
 const { activos } = await patrocinadoresPorNivel();
 const general = (await unica('general')).data;
 const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo);
@@ -47,7 +50,6 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
   <section class="heroe seccion--oscura">
     <div class="contenedor heroe__rejilla">
       <div class="heroe__texto">
-        <span class="antetitulo">{nombreSitio}</span>
         <h1 lang={langSi(lang, titulo.lang)}>{titulo.texto}</h1>
         <p class="heroe__bajada" lang={langSi(lang, texto.lang)}>{texto.texto}</p>
         <div class="grupo-botones">
@@ -55,24 +57,54 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
           <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
         </div>
       </div>
-      {d.hero_imagen && (
-        <div class="heroe__imagen">
-          <Image
-            src={d.hero_imagen}
-            alt={tr(lang, d.hero_imagen_alt, d.en.hero_imagen_alt) ?? ''}
-            widths={[480, 800, 1200]}
-            sizes="(min-width: 64rem) 34rem, 100vw"
-            priority
-          />
-        </div>
-      )}
+      <Dohyo lang={lang} />
     </div>
   </section>
 
+  {d.hero_imagen && (
+    <section class="apertura" aria-label={nombreSitio}>
+      <Image
+        src={d.hero_imagen}
+        alt={tr(lang, d.hero_imagen_alt, d.en.hero_imagen_alt) ?? ''}
+        widths={[640, 1024, 1600, 2000]}
+        sizes="100vw"
+        layout="full-width"
+      />
+    </section>
+  )}
+
   {d.mostrar_cifras && (
-    <section class="seccion seccion--suave" aria-label={t(lang, 'inicio.logros')}>
+    <section class="franja-cifras seccion--oscura" aria-label={t(lang, 'inicio.logros')}>
       <div class="contenedor">
-        <Cifras lang={lang} />
+        <Cifras lang={lang} oscuro />
+      </div>
+    </section>
+  )}
+
+  {torneos.length > 0 && (
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.temporada')} {anio}</h2>
+          <a class="enlace-flecha" href={url(lang, 'competencias')}>{t(lang, 'boton.verCompetencias')}</a>
+        </div>
+        <div class="torneos">
+          {torneos.map((x) => <FilaTorneo lang={lang} competencia={x.competencia} resultados={x.resultados} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {robotsInicio.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <h2>{t(lang, 'inicio.robots')}</h2>
+          <a class="enlace-flecha" href={url(lang, 'robots')}>{t(lang, 'boton.verRobots')}</a>
+        </div>
+        <div class:list={['alineacion', `alineacion--${robotsInicio.length}`]}>
+          {robotsInicio.map((r) => <TarjetaRobot lang={lang} robot={r} />)}
+        </div>
       </div>
     </section>
   )}
@@ -100,47 +132,39 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
     </div>
   </section>
 
-  {logros.length > 0 && (
-    <section class="seccion seccion--suave">
-      <div class="contenedor">
-        <div class="encabezado-seccion">
-          <h2>{t(lang, 'inicio.logros')}</h2>
-          <a class="enlace-flecha" href={url(lang, 'competencias')}>{t(lang, 'boton.verCompetencias')}</a>
-        </div>
-        <div class="rejilla">
-          {logros.map((l) => <LogoDestacado lang={lang} logro={l} />)}
-        </div>
+  <section class="panel panel--patrocina seccion--oscura">
+    {patro.foto && (
+      <div class="panel__foto">
+        <Image src={patro.foto} alt={tr(lang, patro.foto_alt, patro.en.foto_alt) ?? ''} widths={[640, 1024, 1600]} sizes="(min-width: 64rem) 55vw, 100vw" />
       </div>
-    </section>
-  )}
+    )}
+    <div class="panel__texto">
+      <h2>{t(lang, 'boton.patrocina')}</h2>
+      {ctaPatrocina && <p lang={langSi(lang, ctaPatrocina.lang)}>{ctaPatrocina.texto}</p>}
+      <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.verPatrocinio')}</a>
+    </div>
+  </section>
 
-  {robotsInicio.length > 0 && (
+  {activos.length > 0 && (
     <section class="seccion">
       <div class="contenedor">
-        <div class="encabezado-seccion">
-          <h2>{t(lang, 'inicio.robots')}</h2>
-          <a class="enlace-flecha" href={url(lang, 'robots')}>{t(lang, 'boton.verRobots')}</a>
-        </div>
-        <div class="rejilla">
-          {robotsInicio.map((r) => <TarjetaRobot lang={lang} robot={r} />)}
-        </div>
+        <h2>{t(lang, 'inicio.patrocinadores')}</h2>
+        <LogosPatrocinadores lang={lang} patrocinadores={activos} />
       </div>
     </section>
   )}
 
-  <section class="seccion seccion--oscura">
-    <div class="contenedor llamados">
-      <div class="llamado">
-        <h2>{t(lang, 'boton.unete')}</h2>
-        {ctaUnete && <p lang={langSi(lang, ctaUnete.lang)}>{ctaUnete.texto}</p>}
-        <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'nav.unete')}</a>
-      </div>
-      <div class="llamado">
-        <h2>{t(lang, 'boton.patrocina')}</h2>
-        {ctaPatrocina && <p lang={langSi(lang, ctaPatrocina.lang)}>{ctaPatrocina.texto}</p>}
-        <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.verPatrocinio')}</a>
-      </div>
+  <section class="panel panel--unete">
+    <div class="panel__texto">
+      <h2>{t(lang, 'boton.unete')}</h2>
+      {ctaUnete && <p lang={langSi(lang, ctaUnete.lang)}>{ctaUnete.texto}</p>}
+      <a class="boton boton--primario" href={url(lang, 'unete')}>{t(lang, 'unete.pasos')}</a>
     </div>
+    {fotoUnete.finderbot_imagen && (
+      <div class="panel__foto">
+        <Image src={fotoUnete.finderbot_imagen} alt={tr(lang, fotoUnete.finderbot_imagen_alt, fotoUnete.en.finderbot_imagen_alt) ?? ''} widths={[640, 1024, 1600]} sizes="(min-width: 64rem) 45vw, 100vw" />
+      </div>
+    )}
   </section>
 
   {noticias.length > 0 && (
@@ -156,68 +180,103 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
       </div>
     </section>
   )}
-
-  {activos.length > 0 && (
-    <section class="seccion seccion--suave">
-      <div class="contenedor">
-        <div class="encabezado-seccion">
-          <h2>{t(lang, 'inicio.patrocinadores')}</h2>
-          <a class="enlace-flecha" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.verPatrocinio')}</a>
-        </div>
-        <LogosPatrocinadores lang={lang} patrocinadores={activos} />
-      </div>
-    </section>
-  )}
 </Base>
 
 <style>
   .heroe {
-    background:
-      radial-gradient(60rem 30rem at 85% 0%, rgb(11 74 134 / 0.9), transparent 60%),
-      var(--marino-900);
-    padding-block: var(--e-7) var(--e-8);
+    background: var(--marino);
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    overflow: hidden;
   }
   .heroe__rejilla {
     display: grid;
-    gap: var(--e-6);
+    gap: var(--e-7);
     align-items: center;
   }
   .heroe h1 {
-    font-size: var(--t-xxl);
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    margin-bottom: var(--e-4);
+    margin-bottom: var(--e-5);
   }
   .heroe__bajada {
     font-size: var(--t-l);
     line-height: 1.45;
     color: rgb(255 255 255 / 0.92);
-    max-width: 36rem;
+    max-width: 34rem;
     margin-bottom: var(--e-6);
-  }
-  .heroe__imagen {
-    border-radius: var(--radio-l);
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
-    aspect-ratio: 4 / 3;
-  }
-  .heroe__imagen :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   @media (min-width: 64rem) {
     .heroe__rejilla {
-      grid-template-columns: 1.1fr 1fr;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     }
   }
-  .que-hacemos {
+
+  /* La foto del equipo se abre desde un círculo, como el dohyo, conforme entra en pantalla. */
+  .apertura {
+    background: var(--marino);
+    line-height: 0;
+  }
+  .apertura :global(img) {
+    width: 100%;
+    height: min(56.5vw, 92vh);
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .apertura :global(img) {
+        animation: abrir linear both;
+        /* En variable: el minificador la mete en `animation` y el navegador descarta la regla. */
+        --avance: view();
+        animation-timeline: var(--avance);
+        animation-range: entry 5% cover 48%;
+      }
+    }
+  }
+  @keyframes abrir {
+    from {
+      clip-path: circle(16% at 50% 52%);
+    }
+    to {
+      clip-path: circle(82% at 50% 52%);
+    }
+  }
+  .franja-cifras {
+    padding-block: var(--e-7);
+  }
+
+  .torneos {
+    display: grid;
+    gap: var(--e-8);
+    margin-top: var(--e-7);
+  }
+
+  /* Alineación de robots: el primero al doble de tamaño. */
+  .alineacion {
     display: grid;
     gap: var(--e-6);
   }
+  @media (min-width: 56rem) {
+    .alineacion--3 {
+      grid-template-columns: 2fr 1fr;
+      column-gap: var(--e-7);
+    }
+    .alineacion--3 > :global(:first-child) {
+      grid-row: span 2;
+    }
+    .alineacion--3 > :global(:first-child h3) {
+      font-size: var(--t-xl);
+    }
+    .alineacion--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .que-hacemos {
+    display: grid;
+    gap: var(--e-7);
+  }
   @media (min-width: 64rem) {
     .que-hacemos {
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1fr 1fr;
       align-items: start;
     }
   }
@@ -226,35 +285,55 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
     margin: 0;
     padding: 0;
     display: grid;
-    gap: var(--e-4);
-  }
-  .pilares li {
-    padding: var(--e-4) var(--e-5);
-    border-left: 4px solid var(--acento);
-    background: var(--fondo-suave);
-    border-radius: 0 var(--radio) var(--radio) 0;
+    gap: var(--e-6);
   }
   .pilares h3 {
-    margin-bottom: var(--e-1);
-    font-size: 1.15rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    margin-bottom: var(--e-2);
+    font-size: var(--t-l);
   }
   .pilares p {
     margin: 0;
-    color: var(--gris);
+    max-width: 34rem;
   }
-  .llamados {
+
+  .panel {
     display: grid;
-    gap: var(--e-6);
   }
-  @media (min-width: 48rem) {
-    .llamados {
-      grid-template-columns: 1fr 1fr;
+  .panel__texto {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--e-4);
+    padding: var(--e-8) max(1rem, 6vw);
+  }
+  .panel__texto h2 {
+    margin: 0;
+    font-size: var(--t-xxl);
+  }
+  .panel__texto p {
+    margin: 0 0 var(--e-3);
+    font-size: var(--t-l);
+    line-height: 1.4;
+    max-width: 28rem;
+  }
+  .panel__foto {
+    min-height: 20rem;
+  }
+  .panel__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    max-height: 44rem;
+    object-fit: cover;
+  }
+  .panel--unete {
+    background: var(--acento);
+  }
+  @media (min-width: 64rem) {
+    .panel--patrocina {
+      grid-template-columns: 55fr 45fr;
     }
-  }
-  .llamado p {
-    color: rgb(255 255 255 / 0.9);
-    max-width: 30rem;
+    .panel--unete {
+      grid-template-columns: 55fr 45fr;
+    }
   }
 </style>

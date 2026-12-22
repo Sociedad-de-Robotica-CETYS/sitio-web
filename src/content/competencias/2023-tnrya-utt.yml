@@ -1,0 +1,16 @@
+ejemplo: false
+nombre: Torneo Nacional de Robótica UTT
+anio: 2023
+sede: Tijuana, Baja California
+organizador: Universidad Tecnológica de Tijuana
+ambito: nacional
+rol: participamos
+resumen: Cuatro equipos de la SRC compitieron en BumperBot en marzo de 2023.
+resultados:
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: participacion
+destacado: false
+en:
+  nombre: UTT National Robotics Tournament
+  resumen: Four SRC teams competed in BumperBot in March 2023.

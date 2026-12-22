@@ -1,0 +1,31 @@
+ejemplo: false
+titulo: "La SRC llegó a Robochallenge: entre los 32 mejores de 300 robots"
+fecha: 2026-11-01
+resumen: Mini Lolazo y Hormigotrona 3 compitieron en Bucarest contra más de 200 equipos de 35 países.
+portada: ../../assets/robots/mini-lolazo/mini-lolazo-mk2-render.webp
+portada_alt: Render de Mini Lolazo MK2
+cuerpo: |
+  La Sociedad de Robótica CETYS compitió en Robochallenge 2026, en Bucarest, Rumania. El torneo reunió a más de 200 equipos de 35 países.
+
+  David Avendaño y Dominic del Castillo llevaron a **Mini Lolazo**. Miranda Pérez y Máximo Magallanes compitieron con **Hormigotrona 3**. Los dos robots participaron en Minisumo autónomo, donde había 300 inscritos, y la SRC avanzó hasta los dieciseisavos de final.
+
+  ## Cómo llegamos
+
+  El pase se ganó un año antes en Querétaro. Jesús Gómez y Fernando Muñoz quedaron en segundo lugar de Minisumo en MECAMEX 2025, frente a más de 60 equipos, y con ese resultado la SRC obtuvo su lugar en Rumania. Fue la primera competencia europea en la historia del grupo.
+galeria:
+  - imagen: ../../assets/competencias/2025-mecamex/robots.webp
+    alt: Robots de la SRC en el escenario de MECAMEX 2025, donde se ganó el pase
+    alt_en: SRC robots on the MECAMEX 2025 stage, where the spot was earned
+seo: {}
+en:
+  titulo: "SRC made it to Robochallenge: among the top 32 of 300 robots"
+  resumen: Mini Lolazo and Hormigotrona 3 competed in Bucharest against more than 200 teams from 35 countries.
+  portada_alt: Render of Mini Lolazo MK2
+  cuerpo: |
+    The CETYS Robotics Society competed at Robochallenge 2026 in Bucharest, Romania. The tournament brought together more than 200 teams from 35 countries.
+
+    David Avendaño and Dominic del Castillo entered **Mini Lolazo**. Miranda Pérez and Máximo Magallanes competed with **Hormigotrona 3**. Both robots took part in autonomous Minisumo, which had 300 entries, and SRC reached the round of 32.
+
+    ## How we got there
+
+    The spot was earned a year earlier in Querétaro. Jesús Gómez and Fernando Muñoz took second place in Minisumo at MECAMEX 2025, against more than 60 teams, and that result gave SRC its place in Romania. It was the group's first European competition.

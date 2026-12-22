@@ -31,13 +31,13 @@ const alt = tr(lang, c.foto_principal_alt, c.en.foto_principal_alt) ?? '';
   <div class="tarjeta__cuerpo">
     <p class="logro__arriba">
       <InsigniaLugar lang={lang} lugar={logro.resultado.lugar} compartido={logro.resultado.lugar_compartido} />
-      <span>{c.anio} · {t(lang, `ambito.${c.ambito}`)}</span>
+      <span>{c.anio}, {t(lang, `ambito.${c.ambito}`).toLowerCase()}</span>
       <MarcaEjemplo lang={lang} si={c.ejemplo} />
     </p>
     <h3 lang={langSi(lang, nombre.lang)}>
       <a class="tarjeta__enlace" href={`${url(lang, 'competencias')}#${logro.competencia.id}`}>{nombre.texto}</a>
     </h3>
-    {categoria && <p>{categoria}{logro.robot && ` · ${logro.robot.data.nombre}`}</p>}
+    {categoria && <p>{categoria}{logro.robot && `, ${logro.robot.data.nombre}`}</p>}
   </div>
 </article>
 
@@ -47,16 +47,13 @@ const alt = tr(lang, c.foto_principal_alt, c.en.foto_principal_alt) ?? '';
     flex-wrap: wrap;
     align-items: center;
     gap: var(--e-2);
-    font-size: var(--t-xs) !important;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: var(--t-s);
   }
   .logro__sin-imagen {
     height: 100%;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, var(--marino), var(--marino-900));
+    background: var(--marino);
   }
   .logro__sin-imagen :global(img) {
     width: 5rem;

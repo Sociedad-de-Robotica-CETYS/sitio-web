@@ -1,0 +1,31 @@
+ejemplo: false
+titulo: Tres de tres en Bajabot 2026
+fecha: 2026-05-24
+resumen: La SRC ganó FinderBot por tercer año seguido y ocupó los tres lugares del podio.
+portada: ../../assets/competencias/2026-bajabot/equipo.webp
+portada_alt: Equipo de la SRC festeja con el trofeo de Bajabot 2026
+cuerpo: |
+  Veintiocho equipos universitarios compitieron en FinderBot en el museo El Trompo, en Tijuana. Seis eran de la SRC, y tres de ellos se llevaron el podio completo.
+
+  - **Primer lugar:** Armando Ayala y David Barajas
+  - **Segundo lugar:** David Avendaño, Miranda Pérez y Oscar Valenzuela
+  - **Tercer lugar:** Dominic del Castillo y Bladimir Rivera
+
+  Es el tercer título seguido de la sociedad en esta categoría, después de los de 2024 y 2025.
+galeria:
+  - imagen: ../../assets/competencias/2026-bajabot/trofeo.webp
+    alt: Integrantes de la SRC con el trofeo y los reconocimientos frente a El Trompo
+    alt_en: SRC members with the trophy and certificates outside El Trompo
+seo: {}
+en:
+  titulo: Three for three at Bajabot 2026
+  resumen: SRC won FinderBot for the third year in a row and took every place on the podium.
+  portada_alt: The SRC team celebrates with the Bajabot 2026 trophy
+  cuerpo: |
+    Twenty-eight university teams competed in FinderBot at the El Trompo museum in Tijuana. Six were from SRC, and three of them took the entire podium.
+
+    - **First place:** Armando Ayala and David Barajas
+    - **Second place:** David Avendaño, Miranda Pérez and Oscar Valenzuela
+    - **Third place:** Dominic del Castillo and Bladimir Rivera
+
+    It is the society's third title in a row in this category, after 2024 and 2025.

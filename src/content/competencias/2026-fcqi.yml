@@ -1,0 +1,31 @@
+ejemplo: false
+nombre: Campeonato Robótico FCQI
+anio: 2026
+fecha_inicio: 2026-03-06
+sede: Baja California
+organizador: Baja Robotics League y FCQI, UABC
+ambito: regional
+rol: participamos
+resumen: La SRC ocupó los tres lugares del podio en BumperBot Evolution.
+foto_principal: ../../assets/competencias/2026-fcqi/equipo.webp
+foto_principal_alt: Siete integrantes de la SRC con medallas, trofeos y robots en el Campeonato Robótico FCQI 2026
+resultados:
+  - categoria: bumperbot
+    categoria_torneo: BumperBot Evolution
+    robot: lolazo-mk3
+    lugar: primero
+  - categoria: bumperbot
+    categoria_torneo: BumperBot Evolution
+    lugar: segundo
+  - categoria: bumperbot
+    categoria_torneo: BumperBot Evolution
+    lugar: tercero
+galeria:
+  - imagen: ../../assets/robots/lolazo-mk3/lolazo-mk3-fcqi-2026.webp
+    alt: Lolazo MK3 sobre el dohyo junto a su reconocimiento de primer lugar y dos medallas
+    alt_en: Lolazo MK3 on the ring next to its first place certificate and two medals
+destacado: false
+en:
+  nombre: FCQI Robotics Championship
+  resumen: SRC took all three places on the BumperBot Evolution podium.
+  foto_principal_alt: Seven SRC members with medals, trophies and robots at the FCQI 2026 Robotics Championship

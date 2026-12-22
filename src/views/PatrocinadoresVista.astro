@@ -1,5 +1,6 @@
 ---
 // "El minuto del patrocinador": propuesta de valor, cifras, logros, cómo apoyar y logos.
+import { Image } from 'astro:assets';
 import Cifras from '../components/Cifras.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import LogroDestacado from '../components/LogroDestacado.astro';
@@ -41,25 +42,14 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
     </div>
   </EncabezadoPagina>
 
-  <section class="seccion seccion--suave">
-    <div class="contenedor">
-      <Cifras lang={lang} />
+  {d.foto && (
+    <div class="viaje">
+      <Image src={d.foto} alt={tr(lang, d.foto_alt, d.en.foto_alt) ?? ''} widths={[640, 1024, 1600, 2000]} sizes="100vw" layout="full-width" />
     </div>
-  </section>
-
-  {logros.length > 0 && (
-    <section class="seccion">
-      <div class="contenedor">
-        <h2>{t(lang, 'inicio.logros')}</h2>
-        <div class="rejilla">
-          {logros.map((l) => <LogroDestacado lang={lang} logro={l} />)}
-        </div>
-      </div>
-    </section>
   )}
 
   {d.razones.length > 0 && (
-    <section class="seccion seccion--suave">
+    <section class="seccion">
       <div class="contenedor">
         <h2>{t(lang, 'patro.razones')}</h2>
         <ul class="razones">
@@ -74,6 +64,23 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
             );
           })}
         </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="franja-cifras seccion--oscura">
+    <div class="contenedor">
+      <Cifras lang={lang} oscuro />
+    </div>
+  </section>
+
+  {logros.length > 0 && (
+    <section class="seccion seccion--suave">
+      <div class="contenedor">
+        <h2>{t(lang, 'inicio.logros')}</h2>
+        <div class="rejilla">
+          {logros.map((l) => <LogroDestacado lang={lang} logro={l} />)}
+        </div>
       </div>
     </section>
   )}
@@ -107,7 +114,7 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
     </section>
   )}
 
-  <section class="seccion seccion--suave">
+  <section class="seccion">
     <div class="contenedor">
       <h2>{t(lang, 'patro.actuales')}</h2>
       {activos.length === 0 ? (
@@ -162,26 +169,34 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
   .acciones {
     margin-top: var(--e-5);
   }
+  .viaje {
+    background: var(--marino);
+    line-height: 0;
+  }
+  .viaje :global(img) {
+    width: 100%;
+    height: min(62vw, 82vh);
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .franja-cifras {
+    background: var(--marino);
+    padding-block: var(--e-7);
+  }
   .razones {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: var(--e-6) 0 0;
     display: grid;
-    gap: var(--e-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  }
-  .razones li {
-    padding: var(--e-5);
-    border-top: 4px solid var(--acento);
-    background: var(--blanco);
-    border-radius: 0 0 var(--radio-l) var(--radio-l);
+    gap: var(--e-6) var(--e-7);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   }
   .razones h3 {
-    font-size: 1.15rem;
+    font-size: var(--t-l);
+    margin-bottom: var(--e-3);
   }
   .razones p {
     margin: 0;
-    color: var(--gris);
   }
   .nivel ul {
     margin: var(--e-2) 0 0;
@@ -196,10 +211,7 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
   }
   .grupos h3,
   .anteriores h3 {
-    font-size: var(--t-m);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--gris);
+    font-size: var(--t-l);
   }
   .anteriores {
     margin-top: var(--e-7);

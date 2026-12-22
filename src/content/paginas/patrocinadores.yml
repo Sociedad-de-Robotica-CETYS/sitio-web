@@ -1,32 +1,36 @@
-# EJEMPLO hasta que la mesa defina los niveles y suba el kit de patrocinio real.
-ejemplo: true
-intro: "[EJEMPLO] Apoya a estudiantes de Tijuana que diseñan, fabrican y compiten con robots en torneos nacionales e internacionales. Tu marca viaja con nosotros a cada torneo."
+# Fuentes de los datos: docs/VERIFICACION-DATOS-SEMBRADOS.md
+# Falta el kit de patrocinio en PDF: al subirlo en kit_pdf aparece el botón para descargarlo.
+ejemplo: false
+intro: Empresas de la región ponen el metal, el maquinado, los componentes y parte de los viajes. Con ese apoyo hemos competido en California, Tokio y Querétaro.
+foto: ../../assets/robots/minifox/minifox-tokio.webp
+foto_alt: MiniFox con dos banderas llenas de logos de patrocinadores en el All Japan Robot-Sumo Tournament 2024, en Tokio
 cifras_extra:
-  - valor: "40+"
-    etiqueta: "[EJEMPLO] integrantes activos"
-    etiqueta_en: "[EXAMPLE] active members"
+  - valor: "4"
+    etiqueta: países donde hemos competido
+    etiqueta_en: countries where we have competed
 razones:
-  - titulo: Talento que puedes reclutar
-    titulo_en: Talent you can recruit
-    texto: "[EJEMPLO] Conoce a estudiantes de ingeniería con experiencia práctica en diseño, manufactura y programación."
-    texto_en: "[EXAMPLE] Meet engineering students with hands-on experience in design, manufacturing and programming."
-  - titulo: Visibilidad
-    titulo_en: Visibility
-    texto: "[EJEMPLO] Tu logo en los robots, el sitio web y las redes del equipo."
-    texto_en: "[EXAMPLE] Your logo on the robots, the website and the team's social media."
-  - titulo: Impacto en la comunidad
-    titulo_en: Community impact
-    texto: "[EJEMPLO] Impulsas la educación en ciencia y tecnología en Baja California."
-    texto_en: "[EXAMPLE] You support science and technology education in Baja California."
-kit_pdf: /docs/ejemplo-kit-patrocinio.pdf
+  - titulo: Tu logo entra al ring
+    titulo_en: Your logo enters the ring
+    texto: Va en el chasis o en las banderas del robot, y viaja a cada torneo. MiniFox llevó los de nuestros patrocinadores al All Japan Robot-Sumo Tournament, en Tokio.
+    texto_en: It goes on the robot's chassis or flags and travels to every tournament. MiniFox carried our sponsors' logos to the All Japan Robot-Sumo Tournament in Tokyo.
+  - titulo: Conoces a quienes ya fabrican
+    titulo_en: You meet people who already build
+    texto: Estudiantes que diseñan en CAD, maquinan en CNC, arman electrónica y programan para competir contra equipos de todo el mundo.
+    texto_en: Students who design in CAD, machine on CNC, assemble electronics and program to compete against teams from around the world.
+  - titulo: Apoyas con lo que tienes
+    titulo_en: You support with what you have
+    texto: Material, horas de taller, componentes, transporte o dinero. Cada aporte termina en un robot o en un viaje a competir.
+    texto_en: Material, shop hours, components, transport or funding. Every contribution ends up in a robot or a trip to compete.
+kit_pdf: ""
 kit_pdf_en: ""
 correo_patrocinios: ""
 asunto_correo: Patrocinio a la Sociedad de Robótica CETYS
-contacto_texto: "[EJEMPLO] Escríbenos y te enviamos el kit con los números de la temporada."
+contacto_texto: Escríbenos y te contamos qué estamos construyendo, a dónde vamos a competir y en qué ayudaría tu apoyo.
 mensaje_sin_patrocinadores: Sé de las primeras empresas en apoyar a la siguiente generación de ingenieros de Tijuana.
 seo: {}
 en:
-  intro: "[EXAMPLE] Support Tijuana students who design, build and compete with robots at national and international tournaments. Your brand travels with us to every tournament."
+  intro: Local companies provide the metal, the machining, the components and part of the travel. With that support we have competed in California, Tokyo and Querétaro.
+  foto_alt: MiniFox with two flags covered in sponsor logos at the All Japan Robot-Sumo Tournament 2024 in Tokyo
   asunto_correo: Sponsorship for the CETYS Robotics Society
-  contacto_texto: "[EXAMPLE] Email us and we will send you the kit with this season's numbers."
+  contacto_texto: Email us and we will tell you what we are building, where we will compete next and how your support would help.
   mensaje_sin_patrocinadores: Be one of the first companies to support the next generation of engineers in Tijuana.

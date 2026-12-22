@@ -46,16 +46,16 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
     <header class="ficha seccion--oscura">
       <div class="contenedor ficha__rejilla">
         <div>
-          <a class="volver" href={url(lang, 'robots')}>← {t(lang, 'boton.volverRobots')}</a>
+          <a class="volver" href={url(lang, 'robots')}>{t(lang, 'boton.volverRobots')}</a>
           <ul class="lista-insignias">
-            <li><MarcaEjemplo lang={lang} si={d.ejemplo} /></li>
+            {d.ejemplo && <li><MarcaEjemplo lang={lang} si /></li>}
             {categorias.map((c) => <li><span class="insignia">{tr(lang, c.data.nombre, c.data.en.nombre)}</span></li>)}
             <li><span class="insignia">{t(lang, `estado.${d.estado}`)}</span></li>
           </ul>
           <h1>{d.nombre}</h1>
           <p class="ficha__resumen" lang={L(resumen)}>{resumen.texto}</p>
         </div>
-        <div class="ficha__foto">
+        <div class="ficha__foto" style={`view-transition-name: robot-${robot.id}`}>
           <Image src={d.foto_principal} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 34rem, 100vw" priority />
         </div>
       </div>
@@ -79,7 +79,7 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
                         <a href={`${url(lang, 'competencias')}#${l.competencia.id}`} lang={L(nombre)}>{nombre.texto}</a>
                         <span>
                           {l.competencia.data.anio}
-                          {(l.resultado.categoria_torneo || l.categoria) && ` · ${l.resultado.categoria_torneo ?? tr(lang, l.categoria!.data.nombre, l.categoria!.data.en.nombre)}`}
+                          {(l.resultado.categoria_torneo || l.categoria) && `, ${l.resultado.categoria_torneo ?? tr(lang, l.categoria!.data.nombre, l.categoria!.data.en.nombre)}`}
                         </span>
                         {nota && <span lang={L(nota)}>{nota.texto}</span>}
                       </div>
@@ -126,8 +126,8 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
 
 <style>
   .ficha {
-    background: var(--marino-900);
-    padding-block: var(--e-6) var(--e-7);
+    background: var(--marino);
+    padding-block: var(--e-6) var(--e-8);
   }
   .ficha__rejilla {
     display: grid;
@@ -136,7 +136,8 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   }
   @media (min-width: 64rem) {
     .ficha__rejilla {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 5fr 7fr;
+      gap: var(--e-7);
     }
   }
   .volver {
@@ -148,7 +149,6 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   }
   .ficha h1 {
     margin-top: var(--e-3);
-    text-transform: uppercase;
   }
   .ficha__resumen {
     font-size: var(--t-l);
@@ -176,9 +176,7 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   }
   .ficha__datos {
     align-self: start;
-    padding: var(--e-5);
-    border-radius: var(--radio-l);
-    background: var(--fondo-suave);
+    padding: 0;
   }
   .ficha__datos h2,
   .logros h2 {
@@ -198,8 +196,10 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
     display: flex;
     gap: var(--e-3);
     align-items: start;
-    padding: var(--e-3) 0;
-    border-bottom: 1px solid var(--gris-claro);
+    padding: var(--e-2) 0;
+  }
+  .logros li > :global(.insignia) {
+    min-width: 8.5rem;
   }
   .logros li > div {
     display: flex;

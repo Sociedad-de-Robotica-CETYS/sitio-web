@@ -99,3 +99,13 @@ export async function destacados(cuantos = 3): Promise<Logro[]> {
 export function contarPodios(logros: Logro[]) {
   return logros.filter((l) => esPodio(l.resultado.lugar)).length;
 }
+
+/** Temporada más reciente con resultados: sus torneos, del más reciente al más antiguo. */
+export async function temporada() {
+  const competencias = (await competenciasOrdenadas()).filter((c) => c.data.resultados.length > 0);
+  const anio = Math.max(...competencias.map((c) => c.data.anio));
+  const torneos = await Promise.all(
+    competencias.filter((c) => c.data.anio === anio).map(async (competencia) => ({ competencia, resultados: await resultadosDe(competencia) })),
+  );
+  return { anio, torneos };
+}

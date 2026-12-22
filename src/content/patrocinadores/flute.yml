@@ -1,5 +1,9 @@
 ejemplo: false
 nombre: "Flute"
+logo: ../../assets/patrocinadores/flute/logo.webp
 nivel: aliado
 activo: true
-en: {}
+tipo_apoyo: servicios
+apoyo: Acceso a su taller de maquinado
+en:
+  apoyo: Access to their machine shop

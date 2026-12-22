@@ -57,6 +57,9 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 
 - Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
 - El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
+- **Diseño:** la base es la manta de la SRC (azul marino con el círculo del dohyo). Tipografía Archivo servida desde el
+  propio sitio (`@fontsource-variable/archivo`, licencia OFL). El combate del inicio es `src/components/Dohyo.astro`, el
+  único JavaScript del sitio. Toda animación respeta "reducir movimiento".
 - **Respaldo a español** (`src/lib/traduccion.ts`): toda página en español tiene su versión `/en/`; si falta la
   traducción, muestra el español con `lang="es"` y un aviso, y su `canonical` apunta a la versión en español.
   Las noticias se traducen completas o no se traducen (título y cuerpo).

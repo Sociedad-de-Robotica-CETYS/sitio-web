@@ -20,7 +20,7 @@ const { lang, patrocinadores, grande = false, conDetalle = false } = Astro.props
 <ul class:list={['logos', { 'logos--grande': grande }]}>
   {patrocinadores.map((p) => {
     const contenido = p.data.logo ? (
-      <Image src={p.data.logo} alt={p.data.nombre} height={grande ? 96 : 64} class="logos__img" />
+      <Image src={p.data.logo} alt={p.data.nombre} height={grande ? 192 : 144} class="logos__img" />
     ) : (
       <span class="logos__nombre">{p.data.nombre}</span>
     );
@@ -45,11 +45,11 @@ const { lang, patrocinadores, grande = false, conDetalle = false } = Astro.props
     margin: 0;
     padding: 0;
     display: grid;
-    gap: var(--e-3);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--e-5) var(--e-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(45%, 11rem), 1fr));
   }
   .logos--grande {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(42%, 13rem), 1fr));
   }
   .logos li {
     display: flex;
@@ -66,7 +66,6 @@ const { lang, patrocinadores, grande = false, conDetalle = false } = Astro.props
     min-height: 6rem;
     padding: var(--e-3);
     background: var(--blanco);
-    border: 1px solid var(--gris-claro);
     border-radius: var(--radio);
     text-decoration: none;
   }
@@ -75,8 +74,10 @@ const { lang, patrocinadores, grande = false, conDetalle = false } = Astro.props
     min-height: 8rem;
   }
   .logos :global(.logos__img) {
-    max-height: 4rem;
+    max-height: 4.5rem;
+    max-width: 100%;
     width: auto;
+    height: auto;
     object-fit: contain;
   }
   .logos--grande :global(.logos__img) {

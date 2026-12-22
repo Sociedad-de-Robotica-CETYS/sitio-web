@@ -33,6 +33,63 @@ cargaron como contenido **real**, no como EJEMPLO. Por eso **sí se publicarían
 
 ---
 
+## 0. Datos agregados el 22 de diciembre de 2026 (Drive de la SRC y prensa)
+
+Esta sección **manda sobre las de abajo** cuando hablen de lo mismo. Inicio y Patrocinadores ya no son EJEMPLO, y se
+borraron las entradas de EJEMPLO (siguen en el historial de git, incluidos los niveles Principal, Oro y Plata).
+
+**Fuentes nuevas:** *Foto*: certificados, cheques y gafetes fotografiados en el Drive · *Rendición 2023* y *Rendición
+2024*: rendiciones de cuentas de la SRC · *Highlights*: "Institutional Highlights & Recent Achievements" (mayo de 2026) ·
+*Prensa*: notas de CETYS, La Jornada BC, Uniradio e Infobaja, leídas por medio de un buscador (no se abrió la página).
+
+### 0.1 Dudas que alguien de la mesa debe resolver
+
+| ✔ | Dato | Qué se publicó | Por qué hay duda |
+|---|---|---|---|
+| [ ] | FCQI 2026, Minisumo | No se incluyó | *Highlights* dice 1.º y 3.º en Minisumo; la foto y la prensa solo comprueban BumperBot 1.º, 2.º y 3.º |
+| [ ] | Bajabot 2024, categoría | FinderBot (antes decía Bumperbot) | *Rendición 2024* dice FinderBot; la nota de CETYS de 2024 dice Bumperbot; la de 2026 habla de tres títulos seguidos en FinderBot |
+| [ ] | Bajabot 2026, fecha | 24 de mayo | La prensa dice "domingo" y las fotos se subieron el lunes 25: **inferido** |
+| [ ] | InterCETYS 2024, resultados | BumperBot 1.º (Patos) y Sumobot 1.º (Heriberto Supremacy) | Solo prensa; el año se tomó de *Rendición 2024* |
+| [ ] | InterCETYS 2025, Minisumo 3.º | No se incluyó ("Corto circuito") | No es seguro que el equipo fuera de la SRC. MiniFox (1.º) y Big Mach 4 (3.º en BumperBot) sí |
+| [ ] | Torneo UABC 2025 | "Participamos", 28 de febrero | Solo hay fotos; faltan los resultados |
+| [ ] | Auto-Cage | Ligado al 1.er lugar de combate autónomo de RoboGames 2024; estado "Retirado" | El robot dice "AUTO-CAGE" en la foto con la medalla: liga y estado **inferidos** |
+| [ ] | Miranda | Consejo: "Miranda Hernández" · noticias y resultados: "Miranda Pérez" | La prensa y su correo de CETYS usan Pérez. ¿Qué nombre prefiere? |
+| [ ] | Montserrat Palmer | Se cambió "Monserrat" por "Montserrat" | Así aparece en su correo de CETYS y en la lista de InterCETYS 2026; el post de Instagram dice "Monserrat" |
+| [ ] | Innova CNC | Patrocinador activo, nivel Aliados | Es el logo que no se leía; el nombre se tomó del propio logo |
+| [ ] | Avit Soluciones y SOMAQ | En "Nos han apoyado" | Avit: bandera de MiniFox y prensa 2024. SOMAQ: *Rendición 2023*. ¿Siguen apoyando? |
+| [ ] | Robochallenge 2026 | Dieciseisavos, 32 mejores de 300 | Solo prensa; la carpeta de fotos del Drive está vacía |
+| [ ] | Robots: año de construcción | MiniFox 2024, los demás 2026, Auto-Cage 2024 | Año de su primera competencia documentada: **inferido** |
+| [ ] | Permiso de las personas en las fotos | Fotos de grupo en torneos | Confirmar que todos están de acuerdo; no se usaron retratos individuales |
+
+### 0.2 Datos comprobados
+
+| Dato | Fuente |
+|---|---|
+| Torneo Nacional UTT 2026: FinderBot 1.º Peque Lolazo MK3, 2.º Big Mach Evo 2.0, 3.º Sachiel MK2; Minisumo 2.º Mini Lolazo, 3.º MiniFox | Foto (cheques), prensa ("cinco medallas"). *Highlights* dice BumperBot 3.º: los cheques lo corrigen |
+| InterCETYS 2026 (Mexicali, 20 de marzo): Minisumo 1.º MiniLolazo MK3; BumperBot 2.º Lolazo MK3 y 3.º Flying Ace | Foto (certificados) |
+| FCQI 2026 (6 de marzo): BumperBot Evolution 1.º, 2.º y 3.º | Foto (certificado y trofeos), prensa |
+| Bajabot 2026: FinderBot 1.º, 2.º y 3.º, con integrantes | Foto (reconocimientos), prensa |
+| Bajabot 2025 (18 de mayo): FinderBot 1.º, 87 equipos | Foto, prensa |
+| MECAMEX 2025 (Querétaro, 24 de octubre): Minisumo 2.º y 4.º, pase a Rumania | Foto (fecha y lugar), prensa |
+| InterCETYS 2025: Minisumo 1.º MiniFox, BumperBot 3.º Big Mach 4 | Hoja "Registros y Puntajes" del Drive |
+| All Japan Robot-Sumo Tournament (Tokio, 7 de diciembre de 2024): MiniFox, número 34 | Foto (gafete y fecha), prensa |
+| Robowar CICESE 2023: Minisumo 1.º, 2.º y 3.º · UABC 2023 sí fue torneo | *Rendición 2024* |
+| Robowar CICESE 2024: Hydra 1.º, Big Mach 3 3.º | Prensa |
+| RoboGames 2023: hockey hasta cuartos de final y Rusty Cage en combate de 60 lb · Torneo UTT 2023 · Torneo SRC 2022 | *Rendición 2023* |
+| RoboGames 2024: San José, California, 18 al 21 de abril · FCQI 2024: 12 de abril | *Rendición 2024* |
+| Patrocinadores: qué aporta cada quien | *Rendición 2023 y 2024*, "Lista de Patrocinadores". No se publicaron montos, contactos ni teléfonos |
+| Áreas de Únete | Texto de reclutamiento 2026-2 |
+
+### 0.3 Lo que falta conseguir
+
+- [ ] Fotos de Robochallenge 2026, MECAMEX 2026 y CICESE 2026, y los resultados de los dos últimos.
+- [ ] Kit de patrocinio en PDF y niveles, si la mesa los quiere usar.
+- [ ] Retratos del consejo y del mentor.
+- [ ] Logos originales de los patrocinadores (los actuales se recortaron de la hoja de 2025) y sus sitios web.
+- [ ] Especificaciones de los robots (motores, sensores, batería).
+
+---
+
 ## 1. Competencias y resultados (`src/content/competencias/`)
 
 En el panel: **Competencias y resultados**. Ningún resultado histórico tiene robot ligado, porque la

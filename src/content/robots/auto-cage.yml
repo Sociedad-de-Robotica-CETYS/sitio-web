@@ -1,0 +1,22 @@
+ejemplo: false
+nombre: Auto-Cage
+categorias:
+  - combate-autonomo-3lb
+estado: retirado
+anio_construccion: 2024
+destacado: false
+resumen: Robot de combate autónomo de 3 lb, primer lugar en RoboGames 2024.
+descripcion: |
+  Auto-Cage peleó sin control remoto dentro de la jaula de combate de RoboGames, en San José, California, y ganó su categoría.
+foto_principal: ../../assets/robots/auto-cage/auto-cage-robogames-2024.webp
+foto_principal_alt: Auto-Cage, un robot negro con un zorro blanco dibujado y cuñas metálicas con los logos de la SRC y CETYS
+galeria: []
+specs:
+  peso: Hasta 3 lb
+especificaciones_extra: []
+seo: {}
+en:
+  resumen: Autonomous 3 lb combat robot, first place at RoboGames 2024.
+  descripcion: |
+    Auto-Cage fought without a remote control inside the RoboGames combat cage in San José, California, and won its class.
+  foto_principal_alt: Auto-Cage, a black robot with a white fox drawn on top and metal wedges with the SRC and CETYS logos

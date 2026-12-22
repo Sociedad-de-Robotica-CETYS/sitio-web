@@ -1,0 +1,35 @@
+ejemplo: false
+nombre: Bajabot
+anio: 2026
+fecha_inicio: 2026-05-24
+sede: Tijuana, Baja California
+organizador: Museo El Trompo
+ambito: regional
+rol: participamos
+resumen: Tercer título seguido en FinderBot. Entre 28 equipos universitarios, los tres primeros lugares fueron de la SRC.
+foto_principal: ../../assets/competencias/2026-bajabot/equipo.webp
+foto_principal_alt: Equipo de la SRC festeja en el escenario de El Trompo con el trofeo y los reconocimientos de Bajabot 2026
+resultados:
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    lugar: primero
+    nota: Armando Ayala y David Barajas
+    nota_en: Armando Ayala and David Barajas
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    lugar: segundo
+    nota: David Avendaño, Miranda Pérez y Oscar Valenzuela
+    nota_en: David Avendaño, Miranda Pérez and Oscar Valenzuela
+  - categoria: finderbot
+    categoria_torneo: FinderBot
+    lugar: tercero
+    nota: Dominic del Castillo y Bladimir Rivera
+    nota_en: Dominic del Castillo and Bladimir Rivera
+galeria:
+  - imagen: ../../assets/competencias/2026-bajabot/trofeo.webp
+    alt: Integrantes de la SRC con medallas, reconocimientos y el trofeo de Bajabot 2026
+    alt_en: SRC members with medals, certificates and the Bajabot 2026 trophy
+destacado: true
+en:
+  resumen: Third FinderBot title in a row. Among 28 university teams, SRC took the top three places.
+  foto_principal_alt: The SRC team celebrates on the El Trompo stage with the Bajabot 2026 trophy and certificates

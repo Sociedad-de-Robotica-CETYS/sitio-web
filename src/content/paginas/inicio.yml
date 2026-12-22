@@ -1,9 +1,9 @@
-# EJEMPLO hasta que la mesa revise los textos del inicio y desmarque "Contenido de EJEMPLO".
-ejemplo: true
-hero_titulo: Robótica competitiva desde Tijuana
-hero_texto: "[EJEMPLO] Somos la Sociedad de Robótica CETYS: estudiantes que diseñan, construyen y programan robots para competir en torneos nacionales e internacionales."
-hero_imagen: ../../assets/ejemplos/ejemplo-foto.webp
-hero_imagen_alt: "[EJEMPLO] Integrantes de la SRC con sus robots en un torneo"
+# Fuentes de los datos: docs/VERIFICACION-DATOS-SEMBRADOS.md
+ejemplo: false
+hero_titulo: Construimos robots para sacar a los demás del ring
+hero_texto: Somos la Sociedad de Robótica CETYS, estudiantes de Tijuana que diseñan, fabrican y programan sus propios robots. Hemos competido en México, Estados Unidos, Japón y Rumania.
+hero_imagen: ../../assets/inicio/equipo-robogames-2024.webp
+hero_imagen_alt: Equipo de la SRC en RoboGames 2024 con sus medallas y la manta de la Sociedad de Robótica CETYS
 que_hacemos: |
   La Sociedad de Robótica CETYS es un grupo estudiantil de CETYS Universidad Campus Tijuana que busca aprender y superarse en el área de la robótica competitiva.
 
@@ -11,27 +11,27 @@ que_hacemos: |
 pilares:
   - titulo: Competimos
     titulo_en: We compete
-    texto: "[EJEMPLO] Representamos a CETYS en torneos como RoboGames, Bajabot y el Torneo Nacional de la UTT."
-    texto_en: "[EXAMPLE] We represent CETYS at tournaments such as RoboGames, Bajabot and the UTT National Tournament."
-  - titulo: Aprendemos
-    titulo_en: We learn
-    texto: "[EJEMPLO] Trabajamos en grupos, comités y proyectos; quien no tiene experiencia puede empezar con el curso de FinderBot."
-    texto_en: "[EXAMPLE] We work in groups, committees and projects; newcomers without experience can start with the FinderBot course."
-  - titulo: Inspiramos
-    titulo_en: We inspire
-    texto: "[EJEMPLO] Llevamos la robótica a más jóvenes con demostraciones y talleres."
-    texto_en: "[EXAMPLE] We bring robotics to more young people through demos and workshops."
-cta_unete_texto: "[EJEMPLO] ¿Estudias en CETYS? Únete desde cualquier carrera, sin costo y sin experiencia previa."
-cta_patrocina_texto: "[EJEMPLO] Impulsa a estudiantes que representan a México en torneos internacionales."
+    texto: Minisumo, FinderBot, BumperBot, seguidor de línea y combate. En 2026 subimos al podio en cuatro torneos y llegamos a Robochallenge, en Bucarest.
+    texto_en: Minisumo, FinderBot, BumperBot, line following and combat. In 2026 we reached the podium at four tournaments and made it to Robochallenge in Bucharest.
+  - titulo: Fabricamos
+    titulo_en: We build
+    texto: Diseñamos en CAD, maquinamos en CNC, imprimimos en 3D y armamos la electrónica de cada robot.
+    texto_en: We design in CAD, machine on CNC, 3D print and assemble the electronics of every robot.
+  - titulo: Enseñamos
+    titulo_en: We teach
+    texto: Cada año damos un curso desde cero de electrónica, diseño mecánico y programación, abierto a cualquier carrera. Termina con un torneo interno.
+    texto_en: Every year we run a course from scratch on electronics, mechanical design and programming, open to any major. It ends with an internal tournament.
+cta_unete_texto: Entra desde cualquier carrera y sin experiencia. Pertenecer no cuesta; solo pagas tu uniforme.
+cta_patrocina_texto: MiniFox llevó los logos de nuestros patrocinadores hasta Tokio. El tuyo puede ir en el siguiente robot.
 mostrar_cifras: true
 seo: {}
 en:
-  hero_titulo: Competitive robotics from Tijuana
-  hero_texto: "[EXAMPLE] We are the CETYS Robotics Society: students who design, build and program robots to compete in national and international tournaments."
-  hero_imagen_alt: "[EXAMPLE] SRC members with their robots at a tournament"
+  hero_titulo: We build robots that push everyone else out of the ring
+  hero_texto: We are the CETYS Robotics Society, students from Tijuana who design, build and program their own robots. We have competed in Mexico, the United States, Japan and Romania.
+  hero_imagen_alt: The SRC team at RoboGames 2024 with their medals and the CETYS Robotics Society banner
   que_hacemos: |
     The CETYS Robotics Society is a student organization at CETYS Universidad, Tijuana campus, whose members strive to learn and excel in competitive robotics.
 
     We represent the university at regional, national and international robotics events, and we aim to foster friendly competition within the student community.
-  cta_unete_texto: "[EXAMPLE] Studying at CETYS? Join from any major, free of charge and with no prior experience."
-  cta_patrocina_texto: "[EXAMPLE] Support students who represent Mexico at international tournaments."
+  cta_unete_texto: Join from any major, no experience needed. Membership is free; you only pay for your uniform.
+  cta_patrocina_texto: MiniFox carried our sponsors' logos all the way to Tokyo. Yours can go on the next robot.

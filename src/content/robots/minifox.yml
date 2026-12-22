@@ -1,0 +1,29 @@
+ejemplo: false
+nombre: MiniFox
+categorias:
+  - minisumo
+estado: activo
+anio_construccion: 2024
+destacado: true
+resumen: El minisumo que llevó a la SRC al All Japan Robot-Sumo Tournament 2024, en Tokio.
+descripcion: |
+  MiniFox compitió con el número 34 de la clase autónoma de 500 g en el Ryogoku Kokugikan, la arena del sumo profesional japonés. Llevaba en sus banderas los logos de los patrocinadores que hicieron posible el viaje.
+
+  De regreso en México ganó InterCETYS 2025 y subió al podio del Torneo Nacional 2026.
+foto_principal: ../../assets/robots/minifox/minifox-tokio.webp
+foto_principal_alt: MiniFox en la mano de un integrante, con dos banderas llenas de logos de patrocinadores frente al mural del torneo en Tokio
+galeria:
+  - imagen: ../../assets/robots/minifox/minifox-registro.webp
+    alt: Hoja de combates y gafetes de MiniFox en el All Japan Robot-Sumo Tournament 2024
+    alt_en: MiniFox match sheet and tags at the All Japan Robot-Sumo Tournament 2024
+specs:
+  peso: Hasta 500 g
+especificaciones_extra: []
+seo: {}
+en:
+  resumen: The minisumo that took SRC to the All Japan Robot-Sumo Tournament 2024 in Tokyo.
+  descripcion: |
+    MiniFox competed as number 34 in the 500 g autonomous class at Ryogoku Kokugikan, the home of professional sumo in Japan. Its flags carried the logos of the sponsors who made the trip possible.
+
+    Back in Mexico it won InterCETYS 2025 and reached the podium at the 2026 National Tournament.
+  foto_principal_alt: MiniFox held by a team member, with two flags covered in sponsor logos in front of the tournament wall in Tokyo

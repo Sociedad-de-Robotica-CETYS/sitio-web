@@ -1,0 +1,22 @@
+ejemplo: false
+nombre: InterCETYS de Robótica
+anio: 2025
+sede: CETYS Universidad
+organizador: CETYS Universidad
+ambito: interno
+rol: participamos
+resumen: Segunda edición, con equipos de Tijuana, Mexicali y Ensenada.
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    robot: minifox
+    lugar: primero
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: tercero
+    nota: Big Mach 4
+    nota_en: Big Mach 4
+destacado: false
+en:
+  nombre: InterCETYS Robotics
+  resumen: Second edition, with teams from Tijuana, Mexicali and Ensenada.

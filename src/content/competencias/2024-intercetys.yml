@@ -1,8 +1,23 @@
 ejemplo: false
-nombre: InterCETYS
+nombre: InterCETYS de Robótica
 anio: 2024
+sede: CETYS Universidad, Campus Ensenada
 organizador: CETYS Universidad
 ambito: interno
 rol: participamos
-resultados: []
+resumen: Equipos de los tres campus de CETYS compitieron en Ensenada.
+resultados:
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: primero
+    nota: Equipo Patos
+    nota_en: Team Patos
+  - categoria: minisumo
+    categoria_torneo: Sumobot
+    lugar: primero
+    nota: Heriberto Supremacy
+    nota_en: Heriberto Supremacy
 destacado: false
+en:
+  nombre: InterCETYS Robotics
+  resumen: Teams from all three CETYS campuses competed in Ensenada.

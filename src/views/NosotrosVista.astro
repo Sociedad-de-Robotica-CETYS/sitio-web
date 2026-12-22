@@ -61,12 +61,12 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   </section>
 
   <section class="seccion seccion--suave">
-    <div class="contenedor rejilla mision-vision">
-      <div class="tarjeta"><div class="tarjeta__cuerpo">
+    <div class="contenedor mision-vision">
+      <div><div class="mision">
         <h2>{t(lang, 'nosotros.mision')}</h2>
         <p lang={L(mision)}>{mision.texto}</p>
       </div></div>
-      <div class="tarjeta"><div class="tarjeta__cuerpo">
+      <div><div class="mision">
         <h2>{t(lang, 'nosotros.vision')}</h2>
         <p lang={L(vision)}>{vision.texto}</p>
       </div></div>
@@ -174,7 +174,8 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   }
   @media (min-width: 64rem) {
     .historia {
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--e-7);
     }
   }
   .historia :global(.historia__foto),
@@ -183,14 +184,18 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
     width: 100%;
     margin-bottom: var(--e-5);
   }
+  .mision-vision {
+    display: grid;
+    gap: var(--e-7);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
   .mision-vision h2 {
-    font-size: var(--t-l);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: var(--t-xl);
   }
   .mision-vision p {
-    font-size: var(--t-m);
-    color: var(--texto);
+    font-size: var(--t-l);
+    line-height: 1.45;
+    margin: 0;
   }
   .consejos-anteriores {
     margin-top: var(--e-6);
@@ -213,8 +218,7 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
   .prensa li {
     display: flex;
     flex-direction: column;
-    padding-bottom: var(--e-4);
-    border-bottom: 1px solid var(--gris-claro);
+    padding-bottom: var(--e-2);
   }
   .prensa a {
     font-weight: 700;

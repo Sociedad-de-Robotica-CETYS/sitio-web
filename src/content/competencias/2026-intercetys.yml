@@ -1,0 +1,28 @@
+ejemplo: false
+nombre: InterCETYS de Robótica
+anio: 2026
+fecha_inicio: 2026-03-20
+sede: CETYS Universidad, Campus Mexicali
+organizador: Fox Robotics
+ambito: interno
+rol: participamos
+foto_principal: ../../assets/competencias/2026-intercetys/robots-dohyo.webp
+foto_principal_alt: Robots, medallas y reconocimientos de la SRC sobre un dohyo en InterCETYS 2026
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    robot: mini-lolazo
+    lugar: primero
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    robot: lolazo-mk3
+    lugar: segundo
+  - categoria: bumperbot
+    categoria_torneo: BumperBot
+    lugar: tercero
+    nota: Flying Ace
+    nota_en: Flying Ace
+destacado: false
+en:
+  nombre: InterCETYS Robotics
+  foto_principal_alt: SRC robots, medals and certificates on a ring at InterCETYS 2026

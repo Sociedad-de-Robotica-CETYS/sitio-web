@@ -6,7 +6,7 @@ organizador: Museo El Trompo
 ambito: regional
 rol: participamos
 resultados:
-  - categoria: bumperbot
-    categoria_torneo: Bumperbot
+  - categoria: finderbot
+    categoria_torneo: FinderBot
     lugar: primero
 destacado: false

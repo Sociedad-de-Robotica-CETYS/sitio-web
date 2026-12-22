@@ -1,5 +1,9 @@
 ejemplo: false
 nombre: "DICEI"
+logo: ../../assets/patrocinadores/dicei/logo.webp
 nivel: aliado
 activo: true
-en: {}
+tipo_apoyo: economico
+apoyo: Viajes a RoboGames 2023 y 2024
+en:
+  apoyo: Trips to RoboGames 2023 and 2024

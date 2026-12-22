@@ -1,0 +1,23 @@
+ejemplo: false
+nombre: Robochallenge
+anio: 2026
+fecha_inicio: 2026-10-30
+fecha_fin: 2026-11-01
+sede: Bucarest, Rumania
+organizador: Universidad Politehnica de Bucarest
+ambito: internacional
+rol: participamos
+resumen: Más de 200 equipos de 35 países. La SRC avanzó hasta los 16avos de final de Minisumo autónomo, entre los 32 mejores de 300 robots inscritos.
+resultados:
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    robot: mini-lolazo
+    lugar: participacion
+  - categoria: minisumo
+    categoria_torneo: Minisumo
+    lugar: participacion
+    nota: Hormigotrona 3
+    nota_en: Hormigotrona 3
+destacado: false
+en:
+  resumen: More than 200 teams from 35 countries. SRC reached the round of 32 in autonomous Minisumo, out of 300 robots entered.
