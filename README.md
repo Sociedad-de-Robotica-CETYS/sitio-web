@@ -104,7 +104,7 @@ Por qué: [docs/COMPARACION-HOSTING.md](docs/COMPARACION-HOSTING.md). Configurac
 
 **El dominio y el DNS no se han tocado.** La transferencia de srcetystj.com a Cloudflare (a nombre de la sociedad)
 se coordina con quien administra la cuenta de Ecolohosting, con fecha objetivo antes del 15 de diciembre de 2026.
-Mientras tanto el sitio vive en `https://sitio-src.<subdominio>.workers.dev` como sitio de prueba.
+Mientras tanto el sitio vive en `https://sitio-src.soc-robotica-tij.workers.dev` como sitio de prueba.
 
 ## Verificado en el panel local (octubre de 2026)
 
@@ -127,7 +127,7 @@ Sin contraseñas. Revisar en cada relevo de la mesa.
 | Organización de GitHub `Sociedad-de-Robotica-CETYS` — owners (mínimo 2, con 2FA) | Mentor docente: ____ · Presidencia: ____ · Vicepresidencia: ____ | |
 | Repositorio | `Sociedad-de-Robotica-CETYS/sitio-web` (público) | |
 | OAuth App del login del panel | Registrada **en la organización** (no en una cuenta personal) · Worker `decap-auth` (fork de `sveltia-cms-auth`) | |
-| Cuenta de Cloudflare | Correo de la sociedad (soc.robotica.tij@cetys.edu.mx) · Super Administrators: ____ · subdominio workers.dev: ____ | |
+| Cuenta de Cloudflare | Correo de la sociedad (soc.robotica.tij@cetys.edu.mx) · Super Administrators: ____ · subdominio workers.dev: `soc-robotica-tij` | |
 | Tokens de API de Cloudflare | `sitio-src-produccion` (entorno `produccion`) y `sitio-src-previas` (entorno `previas`) en GitHub | |
 | Credenciales de GitHub y Cloudflare y códigos de recuperación del 2FA | **Doc privado del Drive de la SRC** (se entrega en cada relevo): ____ | |
 | Dominio srcetystj.com | Hoy en Ecolohosting (cuenta del expresidente) → transferir a Cloudflare a nombre de la sociedad antes del 15/12/2026 · vence: ____ · paga: ____ | |
