@@ -98,6 +98,7 @@ Por qué: [docs/COMPARACION-HOSTING.md](docs/COMPARACION-HOSTING.md). Configurac
 | `wrangler.jsonc` | Worker `sitio-src` que sirve `dist/` (sin código: peticiones gratis e ilimitadas) |
 | `.github/workflows/publicar.yml` | En cada cambio de `main`: build estricto + `wrangler deploy`; si falla, abre un issue asignado a los responsables |
 | `.github/workflows/vista-previa.yml` | En cada borrador del panel (`cms/…`): build de prueba + Cloudflare Pages + estado `deploy/vista-previa` para Decap |
+| `login/` + `.github/workflows/publicar-login.yml` | Worker `decap-auth`: inicio de sesión con GitHub para `/admin` |
 | `public/_redirects` | 301 de las páginas del WordPress anterior |
 | `public/_headers` | Política de seguridad (CSP) del sitio y del panel, caché de `/_astro/` |
 | `scripts/copiar-404-en.mjs` | Deja `dist/en/404.html` para el 404 en inglés |
@@ -126,7 +127,7 @@ Sin contraseñas. Revisar en cada relevo de la mesa.
 |---|---|---|
 | Organización de GitHub `Sociedad-de-Robotica-CETYS` — owners (mínimo 2, con 2FA) | Mentor docente: ____ · Presidencia: ____ · Vicepresidencia: ____ | |
 | Repositorio | `Sociedad-de-Robotica-CETYS/sitio-web` (público) | |
-| OAuth App del login del panel | Registrada **en la organización** (no en una cuenta personal) · Worker `decap-auth` (fork de `sveltia-cms-auth`) | |
+| OAuth App del login del panel | Registrada **en la organización** (no en una cuenta personal) · Worker `decap-auth` (carpeta `login/`) | |
 | Cuenta de Cloudflare | Correo de la sociedad (soc.robotica.tij@cetys.edu.mx) · Super Administrators: ____ · subdominio workers.dev: `soc-robotica-tij` | |
 | Tokens de API de Cloudflare | `sitio-src-produccion` (entorno `produccion`) y `sitio-src-previas` (entorno `previas`) en GitHub | |
 | Credenciales de GitHub y Cloudflare y códigos de recuperación del 2FA | **Doc privado del Drive de la SRC** (se entrega en cada relevo): ____ | |

@@ -22,7 +22,7 @@ Las credenciales de las cuentas compartidas y los códigos de recuperación del 
 | Sitio | Worker `sitio-src` (solo archivos de `dist/`), configurado en `wrangler.jsonc` | Sirve el sitio. Sin código: peticiones gratis e ilimitadas |
 | Publicación | `.github/workflows/publicar.yml` | En cada cambio de `main`: build estricto y `wrangler deploy`. Si falla, abre el issue "La publicación del sitio falló" |
 | Vistas previas | `.github/workflows/vista-previa.yml` + proyecto de Pages `src-previas` | Cada borrador del panel se publica en una URL de prueba y Decap muestra "Ver vista previa" |
-| Login del panel | Worker `decap-auth` (fork de `sveltia-cms-auth`) + OAuth App de GitHub | Inicia sesión con GitHub en `/admin` |
+| Login del panel | Worker `decap-auth` (carpeta `login/`, copia fija de `sveltia-cms-auth`) + OAuth App de GitHub | Inicia sesión con GitHub en `/admin` |
 | Redirecciones y encabezados | `public/_redirects` y `public/_headers` | 301 del WordPress; política de seguridad (CSP) del sitio y del panel |
 
 ---
@@ -87,33 +87,27 @@ En **Sociedad-de-Robotica-CETYS/sitio-web → Settings**:
 ## 4. Inicio de sesión del panel (owner, una vez)
 
 Decap necesita un pequeño servicio que haga el inicio de sesión con GitHub. Usamos **`sveltia-cms-auth`**
-(compatible con Decap), en un Worker de la cuenta de la sociedad.
+(compatible con Decap), en el Worker `decap-auth` de la cuenta de la sociedad. En lugar de un fork, este repositorio
+guarda una **copia fija y revisada** en `login/`; la publica `.github/workflows/publicar-login.yml` con el mismo token
+que el sitio.
 
 1. **OAuth App en la organización** (no en una cuenta personal; si la persona se va, nadie podría entrar):
    GitHub → **Sociedad-de-Robotica-CETYS → Settings → Developer settings → OAuth Apps → New OAuth App**.
    - *Application name*: `Panel del sitio SRC`
    - *Homepage URL*: `https://srcetystj.com`
-   - *Authorization callback URL*: `https://decap-auth.<subdominio>.workers.dev/callback`
+   - *Authorization callback URL*: `https://decap-auth.soc-robotica-tij.workers.dev/callback`
      (al lanzar se agrega `https://auth.srcetystj.com/callback`; una OAuth App admite hasta 10).
-   - Generar un *client secret* y guardarlo en el doc privado del Drive de la SRC.
-2. **Fork de `sveltia-cms-auth`** a la organización (`Sociedad-de-Robotica-CETYS/decap-auth`).
-   - ⚠️ Debe incluir el commit **`95745c8`** (18 de agosto de 2026, "Enforce ALLOWED_DOMAINS and secure token release")
-     o uno posterior. Las versiones anteriores entregan el token a cualquier página.
-   - No tiene versiones ni avisos de seguridad: revisar sus commits cada semestre y sincronizar el fork.
-3. **Publicar el Worker** desde el fork (Git Bash, en la carpeta del fork):
-   ```bash
-   npx wrangler deploy --name decap-auth
-   npx wrangler secret put GITHUB_CLIENT_ID --name decap-auth
-   npx wrangler secret put GITHUB_CLIENT_SECRET --name decap-auth
-   npx wrangler secret put ALLOWED_DOMAINS --name decap-auth
-   ```
-   `ALLOWED_DOMAINS` es **obligatorio** (sin él, el token se entrega a cualquier origen):
-   `sitio-src.<subdominio>.workers.dev, srcetystj.com, www.srcetystj.com`
-4. **En este repositorio**, `public/admin/config.yml`: cambiar `base_url: https://pendiente.invalid` por
-   `https://decap-auth.<subdominio>.workers.dev`.
-5. **En `public/_headers`**, regla `/admin/*`: cambiar `https://*.workers.dev` del `connect-src` por la URL exacta
-   del Worker de login.
-6. Publicar y probar: `https://sitio-src.<subdominio>.workers.dev/admin/` → **Iniciar sesión con GitHub**.
+2. **Client ID** (no es secreto): ponerlo en `GITHUB_CLIENT_ID` de `login/wrangler.jsonc` y pasar el cambio a `main`.
+   El workflow *Publicar inicio de sesión del panel* crea o actualiza el Worker.
+3. **Client secret** (sí es secreto): en la OAuth App, *Generate a new client secret*. Pegarlo directo en Cloudflare:
+   *Workers & Pages → decap-auth → Settings → Variables and Secrets → Add* → tipo **Secret**, nombre
+   `GITHUB_CLIENT_SECRET`. No va en GitHub ni en ningún archivo. Se conserva al volver a publicar; si se pierde, se
+   genera otro.
+4. **`ALLOWED_DOMAINS`** (en `login/wrangler.jsonc`) es **obligatorio**: sin él, el acceso se entrega a cualquier
+   página. Solo dominios exactos, sin `*`; el workflow lo revisa.
+5. `base_url` en `public/admin/config.yml` y el `connect-src` de `/admin/*` en `public/_headers` deben tener la URL del
+   Worker (ya la tienen).
+6. Probar: `https://sitio-src.soc-robotica-tij.workers.dev/admin/` → **Iniciar sesión con GitHub**.
 
 ## 5. Probar en tu computadora (opcional)
 
@@ -159,7 +153,7 @@ El panel necesita `'unsafe-eval'` en su CSP (sin él, Decap no carga su configur
    (10 gratis por zona).
 5. **Login:** conectar el Worker `decap-auth` a `auth.srcetystj.com` (dominio personalizado), agregar
    `https://auth.srcetystj.com/callback` a la OAuth App, cambiar `base_url` en `config.yml` y el `connect-src` en
-   `_headers` a `https://auth.srcetystj.com`, y dejar `ALLOWED_DOMAINS` en `srcetystj.com, www.srcetystj.com`.
+   `_headers` a `https://auth.srcetystj.com`, y dejar `ALLOWED_DOMAINS` (`login/wrangler.jsonc`) en `srcetystj.com, www.srcetystj.com`.
 6. Volver a activar DNSSEC (en Cloudflare).
 7. Verificar: inicio, `/en/`, una ficha de robot, `/sample-page/` (301), una URL inexistente (404), `/admin/` y login.
 8. Dar de alta el sitio en Google Search Console (verificación por DNS) y enviar `https://srcetystj.com/sitemap.xml`.
@@ -174,7 +168,7 @@ El panel necesita `'unsafe-eval'` en su CSP (sin él, Decap no carga su configur
 - **Publicación fallida:** el issue "La publicación del sitio falló" se asigna a `RESPONSABLES_AVISOS` y se cierra
   solo cuando la siguiente publicación sale bien.
 - **Volver a publicar sin cambios:** *Actions → Publicar sitio → Run workflow*.
-- **Cada semestre:** revisar los commits de `sveltia-cms-auth` y sincronizar el fork; revisar que los tokens de
+- **Cada semestre:** revisar los commits de `sveltia-cms-auth` y actualizar `login/` si hace falta (`login/README.md`); revisar que los tokens de
   Cloudflare y la OAuth App sigan en cuentas de la sociedad.
 - **Cada relevo:** actualizar Super Administrators de Cloudflare, owners de GitHub, `RESPONSABLES_AVISOS`, la
   bitácora del README y el doc privado del Drive de la SRC.
