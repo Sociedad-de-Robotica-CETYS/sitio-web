@@ -312,6 +312,14 @@ ol {
   transform: translateX(0) skewX(-20deg);
   transition-duration: 0.16s;
 }
+/* Botón que se queda encendido. */
+.boton[aria-pressed='true'] {
+  background: var(--relleno) !important;
+  color: var(--texto-lleno) !important;
+}
+.boton[hidden] {
+  display: none;
+}
 .boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;

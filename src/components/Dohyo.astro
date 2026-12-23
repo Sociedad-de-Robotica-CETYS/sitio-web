@@ -1,6 +1,6 @@
 ---
-// Combate de minisumo del inicio: una pelea corta al cargar y otra cada vez que alguien la pide.
-// Sin JavaScript queda como ilustración. Con "reducir movimiento" no arranca sola y salta al resultado.
+// Combate de minisumo del inicio: las peleas se siguen una a otra mientras se ve en pantalla y se pueden pausar.
+// Sin JavaScript queda como ilustración. Con "reducir movimiento" no arranca sola y cada pelea salta al resultado.
 import { t, type Idioma } from '../i18n/ui';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<figure class="dohyo" data-dohyo>
+<figure class="dohyo" data-dohyo data-t-pausar={t(lang, 'finder.pausar')} data-t-seguir={t(lang, 'finder.seguir')}>
   <svg viewBox="-520 -520 1040 1040" role="img" aria-label={t(lang, 'dohyo.descripcion')}>
     <circle r="480" class="borde"></circle>
     <circle r="448" class="superficie"></circle>
@@ -38,6 +38,7 @@ const { lang } = Astro.props;
   <figcaption>
     <p>{t(lang, 'dohyo.regla')}</p>
     <div class="dohyo__controles" hidden data-controles>
+      <button type="button" class="boton boton--contorno-claro" data-pausa>{t(lang, 'finder.pausar')}</button>
       <button type="button" class="boton boton--contorno-claro" data-otra>{t(lang, 'dohyo.otra')}</button>
       <span>{t(lang, 'dohyo.pista')}</span>
     </div>
@@ -57,7 +58,7 @@ const { lang } = Astro.props;
     const nodo = { src: $('[data-src]'), rival: $('[data-rival]'), haz: $('[data-haz]'), huella: $('[data-huella]'), a: $('[data-bandera-a]'), b: $('[data-bandera-b]') };
     const src = { x: -220, y: 110, a: -0.44, v: 0 };
     const rival = { x: 210, y: -120, a: 2.6, v: 0 };
-    let fase: 'busca' | 'ataca' | 'empuja' | 'fuera' | 'fin' = 'fin';
+    let fase: 'busca' | 'ataca' | 'empuja' | 'fuera' | 'vuelve' | 'entra' | 'fin' = 'fin';
     let rumbo = 0;
     let reloj = 0;
     let banderas = 0.5;
@@ -65,12 +66,18 @@ const { lang } = Astro.props;
     let ultimaHuella: Punto = { x: src.x, y: src.y };
     let previo = 0;
     let cuadro = 0;
+    let seguido = false; // las peleas se encadenan
+    let visible = false;
+    let entrada = 1; // 0 a 1 mientras colocan al rival en el ring
+    let centro: Punto = { x: 0, y: 0 };
 
     const pintar = () => {
       nodo.src.setAttribute('transform', `translate(${src.x.toFixed(1)} ${src.y.toFixed(1)}) rotate(${((src.a * 180) / Math.PI).toFixed(1)}) scale(1.4)`);
-      const caida = fase === 'fuera' || fase === 'fin' ? Math.max(0, (dist(rival) - 466) / 90) : 0;
-      nodo.rival.setAttribute('transform', `translate(${rival.x.toFixed(1)} ${rival.y.toFixed(1)}) rotate(${((rival.a * 180) / Math.PI).toFixed(1)}) scale(${(1.4 - 0.16 * Math.min(1, caida)).toFixed(3)})`);
-      nodo.rival.setAttribute('opacity', (1 - 0.55 * Math.min(1, caida)).toFixed(2));
+      const caida = fase === 'fuera' || fase === 'fin' || fase === 'vuelve' ? Math.max(0, (dist(rival) - 466) / 90) : 0;
+      const alzado = 1 - entrada;
+      nodo.rival.setAttribute('transform', `translate(${rival.x.toFixed(1)} ${rival.y.toFixed(1)}) rotate(${((rival.a * 180) / Math.PI).toFixed(1)}) scale(${(1.4 - 0.16 * Math.min(1, caida) + 0.5 * alzado).toFixed(3)})`);
+      const retirado = fase === 'vuelve' ? Math.min(1, reloj * 2.5) : 0;
+      nodo.rival.setAttribute('opacity', ((1 - 0.55 * Math.min(1, caida)) * (1 - retirado) * (1 - alzado * alzado)).toFixed(2));
       nodo.haz.setAttribute('opacity', fase === 'busca' ? '1' : '0');
       const giro = banderas * 62;
       nodo.a.setAttribute('transform', `translate(-22 -10) rotate(${-giro})`);
@@ -84,7 +91,7 @@ const { lang } = Astro.props;
       for (const s of [1, -1]) {
         huellas.push(`M${(ultimaHuella.x + s * lado.x).toFixed(0)} ${(ultimaHuella.y + s * lado.y).toFixed(0)}L${(src.x + s * lado.x).toFixed(0)} ${(src.y + s * lado.y).toFixed(0)}`);
       }
-      if (huellas.length > 260) huellas = huellas.slice(-260);
+      if (huellas.length > 84) huellas = huellas.slice(-84); // solo las más recientes
       ultimaHuella = { x: src.x, y: src.y };
     };
 
@@ -127,7 +134,22 @@ const { lang } = Astro.props;
         rival.a += rival.v * 0.004 * dt;
         src.v += ((reloj < 0.18 ? 0 : reloj < 0.75 ? -260 : 0) - src.v) * 14 * dt;
         banderas += (0.15 - banderas) * 6 * dt;
-        if (reloj > 1.05) fase = 'fin';
+        if (reloj > 1.05) [fase, reloj] = [seguido ? 'vuelve' : 'fin', 0];
+      } else if (fase === 'vuelve') {
+        // Regresa hacia el centro mientras retiran al rival; luego le ponen otro enfrente.
+        const falta = norma(Math.atan2(centro.y - src.y, centro.x - src.x) - src.a);
+        src.a += Math.sign(falta) * Math.min(Math.abs(falta), 5 * dt);
+        const lejos = dist(src, centro);
+        src.v += ((Math.abs(falta) < 0.4 && lejos > 30 ? 420 : 0) - src.v) * 9 * dt;
+        if ((lejos <= 30 || reloj > 2.2) && src.v < 40) {
+          centro = cercaDelCentro();
+          Object.assign(rival, lugar(), { v: 0, a: Math.random() * TAU });
+          src.v = 0;
+          [fase, reloj, entrada] = ['entra', 0, 0];
+        }
+      } else if (fase === 'entra') {
+        entrada = Math.min(1, reloj / 0.32);
+        if (reloj > 0.7) [fase, reloj] = ['busca', 0];
       }
       src.x += Math.cos(src.a) * src.v * dt;
       src.y += Math.sin(src.a) * src.v * dt;
@@ -139,18 +161,30 @@ const { lang } = Astro.props;
       previo = ahora;
       paso(dt);
       pintar();
-      if (fase !== 'fin') cuadro = requestAnimationFrame(animar);
+      cuadro = fase !== 'fin' && visible ? requestAnimationFrame(animar) : 0;
+    };
+    const seguir = () => {
+      if (cuadro || !visible || fase === 'fin') return;
+      previo = performance.now();
+      cuadro = requestAnimationFrame(animar);
+    };
+    const cercaDelCentro = (): Punto => {
+      const [a, d] = [Math.random() * TAU, Math.random() * 150];
+      return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+    };
+    /** Un lugar del ring a buena distancia del robot de la SRC. */
+    const lugar = (): Punto => {
+      for (;;) {
+        const [a, d] = [Math.random() * TAU, 90 + Math.random() * 240];
+        const p = { x: Math.cos(a) * d, y: Math.sin(a) * d };
+        if (dist(p, src) > 300) return p;
+      }
     };
 
     const pelear = (donde?: Punto) => {
       cancelAnimationFrame(cuadro);
-      let p = donde;
-      if (!p) {
-        do {
-          const [a, r] = [Math.random() * TAU, 90 + Math.random() * 240];
-          p = { x: Math.cos(a) * r, y: Math.sin(a) * r };
-        } while (dist(p, src) < 300);
-      }
+      cuadro = 0;
+      let p = donde ?? lugar();
       const d = dist(p);
       if (d > 350) p = { x: (p.x * 350) / d, y: (p.y * 350) / d };
       if (dist(p, src) < 270) {
@@ -161,35 +195,55 @@ const { lang } = Astro.props;
       }
       Object.assign(rival, p, { v: 0, a: Math.random() * TAU });
       src.v = 0;
-      [fase, reloj] = ['busca', 0];
+      [fase, reloj, entrada] = ['busca', 0, 1];
+      centro = cercaDelCentro();
       if (quieto.matches) {
+        seguido = false;
         for (let i = 0; i < 900 && (fase as string) !== 'fin'; i++) paso(0.016);
         pintar();
         return;
       }
-      previo = performance.now();
-      cuadro = requestAnimationFrame(animar);
+      seguir();
+    };
+    const encadenar = (si: boolean) => {
+      seguido = si;
+      pausa.textContent = si ? raiz.dataset.tPausar! : raiz.dataset.tSeguir!;
     };
 
+    const pausa = $<HTMLButtonElement>('[data-pausa]');
+    // Con "reducir movimiento" no hay nada que pausar: cada pelea salta al resultado.
+    pausa.hidden = quieto.matches;
+    pausa.addEventListener('click', () => {
+      encadenar(!seguido);
+      if (seguido) return fase === 'fin' ? pelear() : seguir();
+      cancelAnimationFrame(cuadro);
+      cuadro = 0;
+    });
     $<HTMLElement>('[data-controles]').hidden = false;
-    $('[data-otra]').addEventListener('click', () => pelear());
+    $('[data-otra]').addEventListener('click', () => {
+      encadenar(true);
+      pelear();
+    });
     svg.addEventListener('click', (e) => {
       const caja = svg.getBoundingClientRect();
       const p = { x: ((e.clientX - caja.left) / caja.width) * 1040 - 520, y: ((e.clientY - caja.top) / caja.height) * 1040 - 520 };
-      if (dist(p) < 480) pelear(p);
+      if (dist(p) >= 480) return;
+      encadenar(true);
+      pelear(p);
     });
     pintar();
-    if (!quieto.matches) {
-      const ojo = new IntersectionObserver(
-        ([entrada]) => {
-          if (!entrada?.isIntersecting) return;
-          ojo.disconnect();
+    let empezo = quieto.matches;
+    new IntersectionObserver(
+      ([e]) => {
+        visible = !!e?.isIntersecting;
+        if (!empezo && e!.intersectionRatio > 0.4) {
+          empezo = true;
+          encadenar(true);
           window.setTimeout(() => pelear({ x: 190, y: -130 }), 500);
-        },
-        { threshold: 0.45 },
-      );
-      ojo.observe(svg);
-    }
+        } else if (visible && seguido) seguir();
+      },
+      { threshold: [0, 0.45] },
+    ).observe(svg);
   }
   document.querySelectorAll<HTMLElement>('[data-dohyo]').forEach(iniciar);
 </script>

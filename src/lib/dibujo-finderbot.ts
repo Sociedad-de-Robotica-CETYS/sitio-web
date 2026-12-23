@@ -1,7 +1,7 @@
 // Dibuja la simulación de FinderBot en 3D sobre un canvas, sin librerías: proyección en perspectiva
 // y orden de atrás hacia adelante. Los colores salen de la identidad de la SRC (tokens.css).
-import { CONTORNO, LINEA, PISO, PISTA, VASO, type Corrida, type Vaso } from './finderbot';
-import { ROBOT, type Cara } from './robot-finderbot';
+import { CONTORNO, LINEA, PASO_LIBRE, PISO, PISTA, VASO, type Corrida, type Vaso } from './finderbot';
+import { ROBOT } from './robot-finderbot';
 
 type V3 = readonly [number, number, number];
 type V2 = readonly [number, number];
@@ -44,6 +44,10 @@ export class Escena {
   private f = 1;
   private cx = 0;
   private cy = 0;
+  /** Encuadre de toda la pista. */
+  private f0 = 1;
+  private cx0 = 0;
+  private cy0 = 0;
   private ancho = 1;
   private alto = 1;
   private lienzo: HTMLCanvasElement;
@@ -61,7 +65,7 @@ export class Escena {
     this.lienzo.width = Math.round(caja.width * dpr);
     this.lienzo.height = Math.round(caja.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    [this.f, this.cx, this.cy] = [1, 0, 0];
+    [this.f0, this.cx0, this.cy0] = [1, 0, 0];
     // Hasta aquí llegan los vasos al rodar (medido en miles de caídas), en los dos extremos del vaivén.
     const [largo, corto] = [745, 520];
     const ps = [-VAIVEN, VAIVEN].flatMap((v) => {
@@ -72,16 +76,24 @@ export class Escena {
     });
     const [x0, x1] = [Math.min(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[0]))];
     const [y0, y1] = [Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[1]))];
-    this.f = Math.min(this.ancho / (x1 - x0), this.alto / (y1 - y0));
-    this.cx = this.ancho / 2 - (this.f * (x0 + x1)) / 2;
-    this.cy = this.alto / 2 - (this.f * (y0 + y1)) / 2;
+    this.f0 = Math.min(this.ancho / (x1 - x0), this.alto / (y1 - y0));
+    this.cx0 = this.ancho / 2 - (this.f0 * (x0 + x1)) / 2;
+    this.cy0 = this.alto / 2 - (this.f0 * (y0 + y1)) / 2;
+    this.camara(0);
   }
 
-  /** Cámara a la altura de alguien de pie junto a la pista; `vaiven` la mece un poco. */
-  camara(vaiven: number) {
-    const [az, el, r] = [-1.02 + vaiven, 0.72, 2700];
-    this.ojo = [Math.cos(az) * Math.cos(el) * r, Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r];
-    this.fre = unir(resta([0, 0, -40], this.ojo));
+  /**
+   * Cámara a la altura de alguien de pie junto a la pista; `vaiven` la mece un poco.
+   * `cerca` va de 0 (toda la pista) a 1 (siguiendo al robot, más abajo y con más acercamiento).
+   */
+  camara(vaiven: number, cerca = 0, x = 0, y = 0) {
+    const mezcla = (a: number, b: number) => a + (b - a) * cerca;
+    const [az, el, r] = [-1.02 + vaiven, mezcla(0.72, 0.5), mezcla(2700, 1550)];
+    const mira: V3 = [x * cerca, y * cerca, mezcla(-40, 20)];
+    this.ojo = [mira[0] + Math.cos(az) * Math.cos(el) * r, mira[1] + Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r];
+    // El centro del cuadro pasa del encuadre de la pista al del robot.
+    [this.f, this.cx, this.cy] = [this.f0 * mezcla(1, 1.75), mezcla(this.cx0, this.ancho / 2), mezcla(this.cy0, this.alto * 0.56)];
+    this.fre = unir(resta(mira, this.ojo));
     this.der = unir(cruz(this.fre, [0, 0, 1]));
     this.arr = cruz(this.der, this.fre);
   }
@@ -166,17 +178,20 @@ export class Escena {
       const luz = 0.5 + 0.5 * Math.max(0, n[0] * LUZ[0] + n[1] * LUZ[1] + 0.35);
       this.poli([a, b, [b[0], b[1], PISO], [a[0], a[1], PISO]], `rgb(${Math.round(232 * luz + 14)} ${Math.round(226 * luz + 26)} ${Math.round(214 * luz + 44)})`);
       this.letrero(a, b);
+      this.muesca(a, b);
     }
     this.poli([[-p, -p, 0], [p, -p, 0], [p, p, 0], [-p, p, 0]], '#15181b');
     const q = p - LINEA;
     this.poli([[-q, -q, 0], [q, -q, 0], [q, q, 0], [-q, q, 0]], '#f6f8fb');
+    // Las dos líneas perpendiculares del reglamento
+    for (const s of [-1, 1]) this.poli([[-LINEA / 2, s * PASO_LIBRE, 0], [LINEA / 2, s * PASO_LIBRE, 0], [LINEA / 2, s * q, 0], [-LINEA / 2, s * q, 0]], '#15181b');
   }
 
   /** «SRC» en el costado de la plataforma, donde la UTT pone su letrero. */
   private letrero(a: V3, b: V3) {
     const c = this.ctx;
     const en = (u: number, z: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z];
-    const [o, x, y] = [this.pro(en(0.5, -85)), this.pro(en(0.6, -85)), this.pro(en(0.5, -185))];
+    const [o, x, y] = [this.pro(en(0.5, -98)), this.pro(en(0.6, -98)), this.pro(en(0.5, -198))];
     c.save();
     c.transform((x[0] - o[0]) / 100, (x[1] - o[1]) / 100, (y[0] - o[0]) / 100, (y[1] - o[1]) / 100, o[0], o[1]);
     c.font = "800 86px Archivo, system-ui, sans-serif";
@@ -185,6 +200,16 @@ export class Escena {
     c.fillStyle = '#003363';
     c.fillText('SRC', 0, 4);
     c.restore();
+  }
+
+  /** La muesca para el cable al centro de cada costado, como en la pista de la UTT. */
+  private muesca(a: V3, b: V3) {
+    const ps = Array.from({ length: 13 }, (_, i): V3 => {
+      const [u, z] = [0.5 - 0.026 * Math.cos((i * Math.PI) / 12), -12 - 26 * Math.sin((i * Math.PI) / 12)];
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z];
+    });
+    const orilla = (u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0];
+    this.poli([orilla(0.474), ...ps, orilla(0.526)], '#0b1a2b');
   }
 
   private haz(corrida: Corrida) {
@@ -295,23 +320,36 @@ export class Escena {
     const { x, y } = corrida.robot;
     const c = this.ctx;
     const led = corrida.fase === 'ataca' ? 'rgb(90 235 140)' : 'rgb(255 197 46)';
-    const caras = ROBOT.map((cara: Cara) => {
-      const v = cara.v.map(([px, py, pz]) => [x + px * ca - py * sa, y + px * sa + py * ca, pz] as const);
-      const n = unir(cruz(resta(v[1]!, v[0]!), resta(v[2]!, v[0]!)));
-      const m: V3 = [0, 1, 2].map((i) => v.reduce((t, p) => t + p[i]!, 0) / v.length) as unknown as V3;
-      return { cara, v, n, m, d: punto(resta(m, this.ojo), this.fre) };
-    })
-      .filter((k) => punto(k.n, resta(this.ojo, k.m)) > 0)
-      .sort((a, b) => (a.cara.capa ?? 0) - (b.cara.capa ?? 0) || (a.cara.capa === 1 ? 0 : b.d - a.d));
+    const gira = (p: V3): V3 => [p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca, p[2]];
+    // La cámara y la luz vistas desde el robot: así las normales del modelo no se recalculan.
+    const o = resta(this.ojo, [x, y, 0]);
+    const ojo: V3 = [o[0] * ca + o[1] * sa, -o[0] * sa + o[1] * ca, o[2]];
     c.lineJoin = 'round';
-    for (const { cara, v, n } of caras) {
-      const luz = 0.5 + 0.75 * Math.max(0, punto(n, LUZ));
-      const color = cara.led ? led : `rgb(${cara.color.map((k) => Math.min(255, Math.round(k * luz))).join(' ')})`;
-      this.poli(v, color);
-      // Un trazo del mismo color tapa las rendijas entre caras.
-      c.strokeStyle = color;
-      c.lineWidth = 0.7;
-      c.stroke();
+    for (const grupo of ROBOT) {
+      const caras = grupo
+        .map((cara) => ({ cara, d: Math.hypot(...resta(ojo, cara.m)) }))
+        .filter(({ cara }) => punto(cara.n, resta(ojo, cara.m)) > 0)
+        .sort((a, b) => b.d - a.d);
+      for (const { cara } of caras) {
+        const luz = 0.5 + 0.75 * Math.max(0, punto(gira(cara.n), LUZ));
+        const color = cara.led ? led : `rgb(${cara.color.map((k) => Math.min(255, Math.round(k * luz))).join(' ')})`;
+        c.beginPath();
+        for (const lazo of cara.v) {
+          lazo.forEach((p, i) => {
+            const g = gira(p);
+            const q = this.pro([g[0] + x, g[1] + y, g[2]]);
+            if (i) c.lineTo(q[0], q[1]);
+            else c.moveTo(q[0], q[1]);
+          });
+          c.closePath();
+        }
+        c.fillStyle = color;
+        c.fill('evenodd');
+        // Un trazo del mismo color tapa las rendijas entre caras.
+        c.strokeStyle = color;
+        c.lineWidth = 0.6;
+        c.stroke();
+      }
     }
   }
 }

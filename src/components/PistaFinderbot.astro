@@ -22,6 +22,8 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
   data-t-iniciar={t(lang, 'finder.iniciar')}
   data-t-limpia={t(lang, 'finder.limpia')}
   data-t-acabo={t(lang, 'finder.acabo')}
+  data-t-grabada={t(lang, 'finder.grabada')}
+  data-t-grabada-fin={t(lang, 'finder.grabadaFin')}
 >
   <canvas role="img" aria-label={t(lang, 'finder.descripcion')}></canvas>
   <div class="tablero">
@@ -39,6 +41,7 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
       <button type="button" class="boton boton--contorno-claro" data-pausa>{t(lang, 'finder.pausar')}</button>
       <button type="button" class="boton boton--contorno-claro" data-poner disabled>{t(lang, 'finder.poner')}</button>
       <button type="button" class="boton boton--contorno-claro" data-otra>{t(lang, 'finder.otra')}</button>
+      <button type="button" class="boton boton--contorno-claro" data-cerca aria-pressed="false">{t(lang, 'finder.cerca')}</button>
     </div>
   </div>
   <p class="estado" role="status" data-estado></p>
@@ -50,9 +53,12 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
 
 <script>
   import { Escena, VAIVEN } from '../lib/dibujo-finderbot';
+  import { CORRIDA_UTT } from '../lib/corrida-utt';
   import { Corrida } from '../lib/finderbot';
 
   const PASO = 1 / 120;
+  /** Cuánto gira la cámara para ver la corrida grabada desde donde se tomó el video. */
+  const DEL_VIDEO = 0.68;
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -63,6 +69,7 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
     raiz.hidden = false;
     const [vasos, tiempo, estado] = [$('[data-vasos]'), $('[data-tiempo]'), $('[data-estado]')];
     const [pausa, poner, otra] = [$<HTMLButtonElement>('[data-pausa]'), $<HTMLButtonElement>('[data-poner]'), $<HTMLButtonElement>('[data-otra]')];
+    const botonCerca = $<HTMLButtonElement>('[data-cerca]');
     const escena = new Escena(lienzo);
     let corrida = new Corrida();
     let corre = false; // lo que pidió la persona
@@ -72,11 +79,14 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
     let previo = 0;
     let resto = 0;
     let vaiven = 0;
+    let lado = 0; // 0 vista normal, 1 desde donde se grabó el video
+    let cerca = 0; // 0 toda la pista, 1 siguiendo al robot
+    const camara = { x: corrida.robot.x, y: corrida.robot.y };
     let reposo = 0; // segundos que faltan para detener el dibujo cuando ya terminó
 
     const escribir = (n: HTMLElement, s: string) => n.textContent !== s && (n.textContent = s);
     const pintar = () => {
-      escena.camara(quieto.matches ? 0 : Math.sin(vaiven * 0.3) * VAIVEN);
+      escena.camara(lado * DEL_VIDEO + (quieto.matches ? 0 : Math.sin(vaiven * 0.3) * VAIVEN), cerca * cerca * (3 - 2 * cerca), camara.x, camara.y);
       escena.dibujar(corrida, empezo);
       escribir(vasos, String(corrida.fuera));
       escribir(tiempo, reloj(corrida.tiempo));
@@ -84,7 +94,28 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
       const fin = corrida.fase === 'fin';
       pausa.disabled = fin;
       escribir(pausa, corre || fin ? raiz.dataset.tPausar! : empezo ? raiz.dataset.tSeguir! : raiz.dataset.tIniciar!);
-      escribir(estado, fin ? (corrida.limpia ? raiz.dataset.tLimpia! : raiz.dataset.tAcabo!).replace('{t}', String(Math.round(corrida.tiempo))).replace('{n}', String(corrida.fuera)) : '');
+      const d = raiz.dataset;
+      const aviso = !fin ? (corrida.grabada ? d.tGrabada! : '') : !corrida.limpia ? d.tAcabo! : corrida.grabada ? d.tGrabadaFin! : d.tLimpia!;
+      escribir(estado, aviso.replace('{t}', String(Math.round(corrida.tiempo))).replace('{n}', String(corrida.fuera)));
+    };
+    /** Acerca o aleja la cámara y sigue al robot con un poco de retraso. Devuelve si todavía se mueve. */
+    const moverCamara = (dt: number) => {
+      const meta = botonCerca.getAttribute('aria-pressed') === 'true' ? 1 : 0;
+      cerca = quieto.matches ? meta : Math.max(0, Math.min(1, cerca + Math.sign(meta - cerca) * dt * 1.7));
+      if (Math.abs(meta - cerca) < 0.02) cerca = meta;
+      const metaLado = corrida.grabada ? 1 : 0;
+      lado = quieto.matches ? metaLado : lado + (metaLado - lado) * (1 - Math.exp(-3 * dt));
+      const k = quieto.matches ? 1 : 1 - Math.exp(-3.2 * dt);
+      camara.x += (corrida.robot.x - camara.x) * k;
+      camara.y += (corrida.robot.y - camara.y) * k;
+      return cerca !== meta;
+    };
+    /** Con la corrida en pausa, la cámara también debe terminar su movimiento. */
+    const soloCamara = (ahora: number) => {
+      const sigue = moverCamara(Math.min(0.05, (ahora - previo) / 1000 || 0));
+      previo = ahora;
+      pintar();
+      cuadro = sigue ? requestAnimationFrame(soloCamara) : 0;
     };
     const animar = (ahora: number) => {
       const dt = Math.min(0.05, (ahora - previo) / 1000 || 0);
@@ -92,6 +123,7 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
       vaiven += dt;
       for (resto += dt; resto >= PASO; resto -= PASO) corrida.paso(PASO);
       reposo = corrida.fase === 'fin' ? reposo - dt : 3;
+      moverCamara(dt);
       pintar();
       cuadro = corre && visible && reposo > 0 ? requestAnimationFrame(animar) : 0;
     };
@@ -121,9 +153,31 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
       correr(true);
     };
     poner.addEventListener('click', () => regresar());
+    botonCerca.addEventListener('click', () => {
+      botonCerca.setAttribute('aria-pressed', String(botonCerca.getAttribute('aria-pressed') !== 'true'));
+      if (cuadro) return;
+      previo = performance.now();
+      cuadro = requestAnimationFrame(soloCamara);
+    });
     lienzo.addEventListener('click', (e) => {
       const caja = lienzo.getBoundingClientRect();
-      regresar(...escena.aPista(e.clientX - caja.left, e.clientY - caja.top));
+      const [x, y] = escena.aPista(e.clientX - caja.left, e.clientY - caja.top);
+      // Easter egg: al tocar el robot se repite su corrida real en la UTT.
+      if (Math.hypot(x - corrida.robot.x, y - corrida.robot.y) < 105) return repetir();
+      regresar(x, y);
+    });
+    const repetir = () => {
+      corrida = new Corrida(Math.random, CORRIDA_UTT);
+      reposo = 3;
+      correr(true);
+    };
+    let tecleado = '';
+    document.addEventListener('keydown', (e) => {
+      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+      tecleado = (tecleado + e.key.toLowerCase()).slice(-3);
+      if (tecleado !== 'mk3') return;
+      lienzo.scrollIntoView({ block: 'center', behavior: quieto.matches ? 'auto' : 'smooth' });
+      repetir();
     });
 
     new ResizeObserver(() => {

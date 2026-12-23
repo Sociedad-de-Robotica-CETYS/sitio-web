@@ -1,17 +1,38 @@
 // Motor de la simulación de FinderBot: solo física y comportamiento, sin dibujo ni navegador.
 // Unidades: milímetros, segundos y radianes. Origen en el centro de la pista; z = 0 es la superficie.
-// Reglas (UTT 2026 y SRC): pista blanca de 1 × 1 m, 14 vasos, 2 minutos, robot autónomo de 15 × 15 cm.
+// Pista del reglamento de la SRC: blanca de 1 × 1 m con línea negra de 3/4" en la orilla y dos líneas perpendiculares
+// al centro que el robot tampoco puede atravesar; 14 vasos en posiciones fijas, 2 minutos, robot de 15 × 15 cm.
 
 export const PISTA = 500; // media pista
-export const LINEA = 24; // línea negra de la orilla
-export const PISO = -170; // el piso, debajo de la plataforma
+export const LINEA = 19; // línea negra de 3/4"
+/** Las líneas perpendiculares van sobre x = 0, de cada orilla hasta aquí. */
+export const PASO_LIBRE = 225;
+export const PISO = -166; // el piso: la plataforma de la UTT mide 16.6 cm de alto
 export const VASOS = 14;
 export const LIMITE = 120;
-export const VASO = { boca: 41, base: 28, alto: 104 };
+export const VASO = { boca: 41, base: 28, alto: 114 };
+
+/** Posición de los vasos en el diagrama del reglamento, en fracciones de media pista. */
+const POSICIONES: readonly (readonly [number, number])[] = [
+  [-0.596, 0.764],
+  [0.504, 0.764],
+  [-0.275, 0.625],
+  [0.137, 0.625],
+  [-0.864, 0.429],
+  [0.82, 0.429],
+  [0, 0.237],
+  [0, -0.158],
+  [-0.864, -0.276],
+  [0.82, -0.276],
+  [-0.275, -0.566],
+  [0.137, -0.566],
+  [-0.596, -0.665],
+  [0.504, -0.665],
+];
 
 const TAU = Math.PI * 2;
 const G = 7200;
-const RAPIDO = 680;
+const RAPIDO = 780;
 
 export interface Vaso {
   x: number;
@@ -27,26 +48,35 @@ export interface Vaso {
   estado: 'pista' | 'cae' | 'piso';
   rebotes: number;
 }
+/** Una corrida grabada: el robot sigue la ruta y la física solo mueve los vasos. */
+export interface Guion {
+  /** Segundos entre puntos. */
+  paso: number;
+  /** x, y (mm) y rumbo (grados) de cada punto, seguidos. */
+  ruta: readonly number[];
+  vasos: readonly (readonly [number, number])[];
+}
 export type Fase = 'busca' | 'ataca' | 'frena' | 'retrocede' | 'rodea' | 'fin';
 
-/** Contorno del robot visto desde arriba (x al frente): las aletas de la cuchilla se adelantan y forman un embudo. */
+/** Contorno del robot visto desde arriba (x al frente), del CAD más la cuchilla: las aletas forman un embudo. */
 export const CONTORNO: readonly (readonly [number, number])[] = [
   [-70, -70],
-  [38, -70],
-  [74, -74],
-  [60, -50],
-  [60, 50],
-  [74, 74],
-  [38, 70],
+  [70, -70],
+  [75, -70],
+  [63, -51],
+  [63, 51],
+  [75, 70],
+  [70, 70],
   [-70, 70],
 ];
+// Sensores de línea: los de adelante van en los dos huecos de la base; los de atrás, junto a las llantas.
 const SENSORES: readonly (readonly [number, number])[] = [
-  [48, -42],
-  [48, 42],
+  [51, -35],
+  [51, 35],
 ];
 const TRASEROS: typeof SENSORES = [
-  [-40, -42],
-  [-40, 42],
+  [-58, -42],
+  [-58, 42],
 ];
 
 const norma = (a: number) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -69,21 +99,33 @@ export class Corrida {
   private objetivo: Vaso | null = null;
   private reversa = 0;
   private festejo = 0;
-  /** Punto desde donde volver a intentar un vaso que quedó en la orilla. */
-  private rodeo: { x: number; y: number; hasta: number } | null = null;
+  /** Puntos por los que pasa para acomodarse antes de volver a intentar. */
+  private ruta: (readonly [number, number])[] = [];
+  private plazo = 0;
+  /** Intentos seguidos con el mismo vaso: cada uno vuelve menos predecible el siguiente acomodo. */
+  private terco = { vaso: null as Vaso | null, veces: 0 };
+  /** Cuánto ha girado sin encontrar un vaso al que pueda llegar. */
+  private vuelta = 0;
   private sentido = 1;
   private azar: () => number;
 
-  constructor(azar: () => number = Math.random) {
+  private guion: Guion | null = null;
+
+  constructor(azar: () => number = Math.random, guion?: Guion) {
     this.azar = azar;
-    this.robot.a = azar() * TAU;
-    this.sentido = azar() < 0.5 ? -1 : 1;
-    for (let hueco = 150; this.vasos.length < VASOS; hueco -= 6) {
-      for (let i = 0; i < 160 && this.vasos.length < VASOS; i++) {
-        const [x, y] = [(azar() * 2 - 1) * 410, (azar() * 2 - 1) * 410];
-        if (Math.hypot(x, y) > 170 && this.vasos.every((v) => Math.hypot(v.x - x, v.y - y) > hueco)) this.vasos.push(this.nuevo(x, y));
-      }
+    if (guion) {
+      this.guion = guion;
+      this.seguirGuion(0);
+      this.vasos = guion.vasos.map(([x, y]) => this.nuevo(x, y));
+      return;
     }
+    // Sale de una de las dos mitades, viendo hacia el centro.
+    const lado = azar() < 0.5 ? -1 : 1;
+    this.robot.x = lado * 250;
+    this.robot.a = (lado < 0 ? 0 : Math.PI) + (azar() - 0.5) * 2.4;
+    this.sentido = azar() < 0.5 ? -1 : 1;
+    // Colocados a mano: unos milímetros de diferencia en cada corrida.
+    this.vasos = POSICIONES.map(([x, y]) => this.nuevo(x * PISTA + (azar() - 0.5) * 12, y * PISTA + (azar() - 0.5) * 12));
   }
 
   private nuevo(x: number, y: number, z = VASO.alto / 2): Vaso {
@@ -121,13 +163,55 @@ export class Corrida {
     return true;
   }
 
+  /** ¿Está repitiendo una corrida grabada? */
+  get grabada() {
+    return this.guion !== null;
+  }
+
+  /** Pone al robot donde iba en ese momento de la grabación. Devuelve falso cuando se acaba. */
+  private seguirGuion(dt: number): boolean {
+    const { paso, ruta } = this.guion!;
+    const n = ruta.length / 3 - 1;
+    const u = this.tiempo / paso;
+    if (u >= n) return false;
+    const i = Math.floor(u);
+    const f = u - i;
+    // Curva suave (Catmull-Rom) entre los puntos grabados
+    const en = (k: number) => {
+      const p = (j: number) => ruta[Math.max(0, Math.min(n, j)) * 3 + k]!;
+      const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+      return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    };
+    const r = this.robot;
+    const [x, y, a] = [en(0), en(1), (en(2) * Math.PI) / 180];
+    if (dt > 0) {
+      r.v = ((x - r.x) * Math.cos(a) + (y - r.y) * Math.sin(a)) / dt;
+      r.w = norma(a - r.a) / dt;
+    }
+    [r.x, r.y, r.a] = [x, y, norma(a)];
+    this.fase = r.v > 120 ? 'ataca' : r.v < -120 ? 'retrocede' : 'busca';
+    this.alcance = this.fase === 'busca' ? 0 : Math.min(this.ver(0.12).d, 900);
+    return true;
+  }
+
   private aMundo(px: number, py: number) {
     const { x, y, a } = this.robot;
     const [c, s] = [Math.cos(a), Math.sin(a)];
     return [x + px * c - py * s, y + px * s + py * c] as const;
   }
 
-  /** Vaso más cercano dentro del haz del sensor. */
+  /** ¿Ir derecho de un punto a otro atraviesa una de las líneas del centro? `margen` ensancha el cuerpo del robot. */
+  private cruza(ax: number, ay: number, bx: number, by: number, margen = 0) {
+    if (ax * bx > 0 || ax === bx) return false;
+    return Math.abs(ay + ((by - ay) * ax) / (ax - bx)) > PASO_LIBRE - margen;
+  }
+
+  /** El vaso está parado sobre una de las líneas del centro: hay que quitarlo empujando de lado. */
+  private enLinea(o: Vaso) {
+    return Math.abs(o.x) < 46 && Math.abs(o.y) > PASO_LIBRE - 35;
+  }
+
+  /** Vaso más cercano dentro del haz del sensor al que se puede llegar sin atravesar una línea. */
   private ver(apertura: number) {
     const { x, y, a } = this.robot;
     let mejor: Vaso | null = null;
@@ -135,7 +219,9 @@ export class Corrida {
     for (const v of this.vasos) {
       if (v.estado !== 'pista' || v.z > VASO.alto) continue;
       const dv = Math.hypot(v.x - x, v.y - y);
-      if (dv < d && Math.abs(norma(Math.atan2(v.y - y, v.x - x) - a)) < apertura) [mejor, d] = [v, dv];
+      if (dv >= d || Math.abs(norma(Math.atan2(v.y - y, v.x - x) - a)) > apertura) continue;
+      const llega = this.enLinea(v) ? Math.abs(v.x - x) > 1.4 * Math.abs(v.y - y) : !this.cruza(x, y, v.x, v.y, 70);
+      if (llega) [mejor, d] = [v, dv];
     }
     return { vaso: mejor, d };
   }
@@ -144,8 +230,45 @@ export class Corrida {
   private linea(sensores = SENSORES) {
     return sensores.some(([px, py]) => {
       const [x, y] = this.aMundo(px, py);
-      return Math.max(Math.abs(x), Math.abs(y)) > PISTA - LINEA / 2;
+      if (Math.max(Math.abs(x), Math.abs(y)) > PISTA - LINEA / 2) return true;
+      return Math.abs(y) > PASO_LIBRE && (Math.abs(x) < LINEA / 2 || this.cruza(this.robot.x, this.robot.y, x, y));
     });
+  }
+
+  /** Lleva al robot a un punto sin atravesar las líneas: si hace falta, por el hueco del centro. */
+  private ir(x: number, y: number) {
+    const [x0, y0] = [this.robot.x, this.robot.y];
+    const lado = (v: number) => (v < 0 ? -170 : 170);
+    this.ruta = this.cruza(x0, y0, x, y, 95) ? [[lado(x0), 0], [lado(x), 0], [x, y]] : [[x, y]];
+    // Si está montado en una línea, primero se sale por donde entró.
+    if (this.ruta.length < 3 && Math.abs(x0) < 85 && Math.abs(y0) > PASO_LIBRE - 80) this.ruta.unshift([Math.sign(x0 || 1) * 110, 0]);
+    this.plazo = this.tiempo + 1.3 * this.ruta.length + 0.6;
+    this.vuelta = 0;
+  }
+
+  /** Se acomoda detrás del vaso para sacarlo por la orilla más cercana, sin líneas de por medio. */
+  private rodear(o: Vaso) {
+    let mejor = { costo: Infinity, x: 0, y: 0 };
+    const enLinea = this.enLinea(o);
+    this.terco = { vaso: o, veces: this.terco.vaso === o ? this.terco.veces + 1 : 0 };
+    const duda = 60 + 260 * Math.max(0, this.terco.veces - 2);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.71, 0.71], [0.71, -0.71], [-0.71, 0.71], [-0.71, -0.71]] as const) {
+      const diagonal = dx !== 0 && dy !== 0;
+      // En diagonal solo conviene para los de esquina.
+      if (diagonal && Math.min(o.x * dx, o.y * dy) < 270) continue;
+      const lejos = diagonal ? 230 : 210;
+      const tope = enLinea ? 425 : 390;
+      const [x, y] = [limitar(o.x - dx * lejos, -390, 390), limitar(o.y - dy * lejos, -tope, tope)];
+      const salida = PISTA - Math.max(o.x * Math.sign(dx), o.y * Math.sign(dy), diagonal ? 0 : -PISTA);
+      let costo = salida + 0.35 * Math.hypot(x - this.robot.x, y - this.robot.y);
+      const [fx, fy] = [o.x + dx * salida, o.y + dy * salida];
+      if (enLinea) costo = (dy ? 900 : 0) + 0.35 * Math.hypot(x - this.robot.x, y - this.robot.y);
+      else if (this.cruza(x, y, fx, fy, 75)) costo += 900;
+      if (Math.hypot(x - o.x, y - o.y) < 130) costo += 900;
+      costo += this.azar() * duda;
+      if (costo < mejor.costo) mejor = { costo, x, y };
+    }
+    this.ir(mejor.x, mejor.y);
   }
 
   paso(dt: number) {
@@ -158,6 +281,12 @@ export class Corrida {
         this.festejo = this.limpia ? 1.1 : 0;
       }
     }
+    if (this.guion && this.fase !== 'fin') {
+      // Si se acaba la grabación y alguien regresó un vaso, sigue por su cuenta.
+      if (this.seguirGuion(dt)) return this.fisica(dt);
+      this.guion = null;
+      this.fase = 'busca';
+    }
     let [v, w] = [0, 0];
     if (this.fase === 'fin' && this.festejo > 0) {
       // Pista limpia: da una vuelta en su lugar.
@@ -165,12 +294,24 @@ export class Corrida {
       w = 6 * this.sentido;
     }
     if (this.fase === 'busca') {
-      w = 4.1 * this.sentido;
+      w = 5.6 * this.sentido;
+      this.vuelta += Math.abs(r.w) * dt;
       const { vaso, d } = this.ver(0.07);
       this.alcance = Math.min(d, 900);
       if (vaso && Math.abs(r.v) < 60) {
         this.objetivo = vaso;
+        this.vuelta = 0;
         this.fase = 'ataca';
+      } else if (this.vuelta > TAU * 1.05) {
+        // Dio la vuelta completa y no hay ninguno al que llegue derecho: se acomoda para el más cercano.
+        const quedan = this.vasos.filter((o) => o.estado === 'pista');
+        const cerca = quedan.sort((p, q) => Math.hypot(p.x - r.x, p.y - r.y) - Math.hypot(q.x - r.x, q.y - r.y))[0];
+        this.vuelta = 0;
+        if (cerca) {
+          this.objetivo = cerca;
+          this.rodear(cerca);
+          this.fase = 'rodea';
+        }
       }
     } else if (this.fase === 'ataca') {
       v = RAPIDO;
@@ -186,39 +327,39 @@ export class Corrida {
         this.reversa = 150 + this.azar() * 170;
         // Gira hacia el lado donde queda más pista.
         this.sentido = Math.sin(Math.atan2(-r.y, -r.x) - r.a) >= 0 ? 1 : -1;
-        // Si el vaso sigue en la orilla, llegó muy de lado: se acomoda para empujarlo de frente.
-        const o = this.objetivo;
-        if (o?.estado === 'pista') {
-          const [mx, my] = [Math.abs(o.x), Math.abs(o.y)];
-          // A los de esquina les entra en diagonal.
-          const [ex, ey] = [mx >= my || mx > 400 ? 1 : 0, my > mx || my > 400 ? 1 : 0];
-          const lejos = ex && ey ? 200 : 260;
-          this.rodeo = { x: limitar(o.x - ex * Math.sign(o.x) * lejos, -370, 370), y: limitar(o.y - ey * Math.sign(o.y) * lejos, -370, 370), hasta: this.tiempo + 1.6 };
-        }
+        if (this.objetivo?.estado === 'pista') this.rodear(this.objetivo);
       }
     } else if (this.fase === 'retrocede') {
-      v = -560;
+      v = -720;
       this.reversa += r.v * dt;
-      if (this.reversa <= 0 || this.linea(TRASEROS)) this.fase = this.rodeo ? 'rodea' : 'busca';
+      if (this.reversa <= 0 || this.linea(TRASEROS)) this.fase = this.ruta.length ? 'rodea' : 'busca';
     } else if (this.fase === 'rodea') {
-      const p = this.rodeo!;
-      const falta = norma(Math.atan2(p.y - r.y, p.x - r.x) - r.a);
-      w = limitar(falta * 12, -5, 5);
-      v = Math.abs(falta) < 0.5 ? 460 : 0;
-      if (Math.hypot(p.x - r.x, p.y - r.y) < 30 || this.tiempo > p.hasta || this.linea()) {
-        const o = this.objetivo!;
-        this.sentido = norma(Math.atan2(o.y - r.y, o.x - r.x) - r.a) >= 0 ? 1 : -1;
-        this.rodeo = null;
-        this.fase = 'busca';
+      const [px, py] = this.ruta[0]!;
+      const falta = norma(Math.atan2(py - r.y, px - r.x) - r.a);
+      w = limitar(falta * 12, -7, 7);
+      v = Math.abs(falta) < 0.5 ? 640 : 0;
+      this.alcance = 0;
+      if (Math.hypot(px - r.x, py - r.y) < 34) this.ruta.shift();
+      // Rumbo al hueco del centro no hay línea que cuidar: se está saliendo de ella.
+      const linea = this.linea() && (Math.max(Math.abs(r.x), Math.abs(r.y)) > 390 || r.y * Math.sin(r.a) > 0) && r.v > 0;
+      if (!this.ruta.length || this.tiempo > this.plazo || linea) {
+        const o = this.objetivo;
+        if (o) this.sentido = norma(Math.atan2(o.y - r.y, o.x - r.x) - r.a) >= 0 ? 1 : -1;
+        this.ruta = [];
+        this.objetivo = null;
+        this.fase = linea ? 'frena' : 'busca';
       }
     }
-    const freno = this.fase === 'frena' || v === 0 ? 9000 : 3600;
+    const freno = this.fase === 'frena' || v === 0 || v * r.v < 0 ? 14000 : 5200;
     r.v += limitar(v - r.v, -freno * dt, freno * dt);
     r.w += limitar(w - r.w, -60 * dt, 60 * dt);
     r.a = norma(r.a + r.w * dt);
     r.x += Math.cos(r.a) * r.v * dt;
     r.y += Math.sin(r.a) * r.v * dt;
+    this.fisica(dt);
+  }
 
+  private fisica(dt: number) {
     const antes = this.vasos.map((o) => [o.x, o.y] as const);
     for (const o of this.vasos) this.mover(o, dt);
     for (let i = 0; i < 5; i++) this.chocar();
@@ -229,7 +370,8 @@ export class Corrida {
       const [vx, vy] = [(o.x - ax) / dt, (o.y - ay) / dt];
       const k = Math.min(1, (RAPIDO * 1.05) / (Math.hypot(vx, vy) || 1));
       [o.vx, o.vy] = [vx * k, vy * k];
-      if (Math.max(Math.abs(o.x), Math.abs(o.y)) > PISTA) this.tirar(o);
+      // Con el centro casi en la orilla ya no se sostiene.
+      if (Math.max(Math.abs(o.x), Math.abs(o.y)) > PISTA - 8) this.tirar(o);
     });
   }
 
