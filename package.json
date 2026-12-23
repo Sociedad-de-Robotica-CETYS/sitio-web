@@ -15,6 +15,7 @@
     "astro": "astro",
     "limpiar-ejemplos": "node scripts/limpiar-ejemplos.mjs",
     "verificar-panel": "node scripts/verificar-panel.mjs",
+    "probar-finderbot": "node --experimental-strip-types --no-warnings scripts/probar-finderbot.mjs",
     "sitio:local": "wrangler dev --port 8787"
   },
   "dependencies": {

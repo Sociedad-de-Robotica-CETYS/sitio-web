@@ -9,14 +9,88 @@
   src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
 }
 
-/* Transición entre páginas (navegadores compatibles, sin JavaScript). */
+/* ---------- Transición entre páginas ----------
+   Como en el sumo: la página nueva llega, topa con la anterior y la saca por el otro lado.
+   El encabezado no se mueve; lo que existe en las dos páginas (la foto de un robot, la marca del menú)
+   viaja de un lugar a otro. El sentido al regresar lo pone public/js/transiciones.js. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
+  :root {
+    --lado: -1; /* hacia dónde sale la página anterior: -1 izquierda, 1 derecha */
+  }
+  :root:active-view-transition-type(regresa) {
+    --lado: 1;
+  }
+  ::view-transition {
+    background: var(--marino-900);
+  }
   ::view-transition-group(*) {
-    animation-duration: 0.32s;
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-duration: 0.55s;
+    animation-timing-function: var(--tope);
+  }
+  ::view-transition-old(root),
+  ::view-transition-old(*):only-child {
+    animation: sale 0.55s both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(*):only-child {
+    animation: llega 0.55s both;
+    mix-blend-mode: normal;
+  }
+  /* La orilla que empuja: cuchilla amarilla sobre hule negro. */
+  ::view-transition-new(root) {
+    box-shadow:
+      0 0 0 0.6rem var(--acento),
+      0 0 0 1.6rem var(--goma);
+  }
+  @keyframes llega {
+    from {
+      transform: translateX(calc(var(--lado) * -114vw));
+      animation-timing-function: ease-in;
+    }
+    16% {
+      transform: translateX(calc(var(--lado) * (-100vw - 1.6rem)));
+      animation-timing-function: var(--tope);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes sale {
+    from,
+    16% {
+      transform: none;
+      animation-timing-function: var(--tope);
+    }
+    to {
+      transform: translateX(calc(var(--lado) * (100vw + 1.6rem)));
+    }
+  }
+  /* Encabezado y marca del menú: quietos o viajando, nunca empujados. */
+  ::view-transition-old(encabezado),
+  ::view-transition-new(encabezado) {
+    animation-duration: 0.2s;
+  }
+  ::view-transition-old(marca-menu):only-child,
+  ::view-transition-new(marca-menu):only-child {
+    animation-name: none;
+  }
+
+  /* Navegadores sin transición entre documentos. */
+  .entra body {
+    overflow-x: clip;
+  }
+  .entra main {
+    animation: entra 0.5s var(--tope) both;
+  }
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateX(3.5rem);
+    }
   }
 }
 
@@ -90,7 +164,10 @@ ol {
   padding-left: 1.25rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after,
+  ::details-content {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
@@ -195,52 +272,95 @@ ol {
   text-decoration: none;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+/* Barrido: una cuchilla cruza el botón y lo llena. Al presionar, el botón se hunde. */
+.boton,
+.barrido {
+  --relleno: var(--marino-700);
+  --filo: var(--acento);
+  --texto-lleno: var(--blanco);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.1s 0.03s, transform 0.22s var(--tope);
+}
+:is(.boton, .barrido)::before {
+  content: '';
+  position: absolute;
+  inset: -2px -1.75rem;
+  z-index: -1;
+  background: var(--relleno);
+  border-right: 0.45rem solid var(--filo);
+  transform: translateX(-101%) skewX(-20deg);
+  transition: transform 0.42s var(--tope);
+}
+@media (hover: hover) {
+  /* !important: el texto siempre debe contrastar con el relleno, aunque el componente fije su color. */
+  :is(.boton, .barrido):not(:disabled):hover {
+    color: var(--texto-lleno) !important;
+  }
+  :is(.boton, .barrido):not(:disabled):hover::before {
+    transform: translateX(0) skewX(-20deg);
+  }
+}
+:is(.boton, .barrido):not(:disabled):active {
+  color: var(--texto-lleno) !important;
+  transform: scale(0.95);
+  transition-duration: 0.06s;
+}
+:is(.boton, .barrido):not(:disabled):active::before {
+  transform: translateX(0) skewX(-20deg);
+  transition-duration: 0.16s;
+}
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .boton--primario {
   background: var(--marino);
   color: var(--blanco);
 }
-.boton--primario:hover {
-  background: var(--marino-700);
-  color: var(--blanco);
-}
 .boton--acento {
+  --relleno: var(--blanco);
+  --filo: var(--marino-900);
+  --texto-lleno: var(--marino-900);
   background: var(--acento);
   color: var(--marino-900);
 }
-.boton--acento:hover {
-  background: var(--acento-oscuro);
-  color: var(--marino-900);
-}
 .boton--contorno {
-  border-color: currentColor;
+  --relleno: var(--marino);
+  border-color: var(--marino);
   color: var(--marino);
   background: transparent;
 }
-.boton--contorno:hover {
-  background: var(--marino-100);
-}
 .seccion--oscura .boton--contorno,
 .boton--contorno-claro {
+  --relleno: var(--blanco);
+  --texto-lleno: var(--marino-900);
   background: transparent;
   color: var(--blanco);
   border-color: var(--blanco);
-}
-.seccion--oscura .boton--contorno:hover,
-.boton--contorno-claro:hover {
-  background: rgb(255 255 255 / 0.12);
-  color: var(--blanco);
 }
 .grupo-botones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-3);
 }
+/* El subrayado se vuelve a trazar de izquierda a derecha. */
 .enlace-flecha {
   font-weight: 700;
-  text-decoration-thickness: 2px;
   white-space: nowrap;
+  text-decoration: none;
+  padding-bottom: 0.2em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+}
+.enlace-flecha:hover {
+  animation: subraya 0.45s var(--tope);
+}
+@keyframes subraya {
+  from {
+    background-size: 0 2px;
+  }
 }
 
 /* ---------- Tarjetas (sin caja: la foto y el título hacen el trabajo) ---------- */
@@ -404,6 +524,20 @@ details.plegable > summary {
 }
 details.plegable[open] > summary {
   border-bottom: 1px solid var(--gris-claro);
+}
+/* Se despliega con altura animada donde el navegador lo permite. */
+@supports (interpolate-size: allow-keywords) {
+  details.plegable {
+    interpolate-size: allow-keywords;
+  }
+  details.plegable::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.32s var(--tope), content-visibility 0.32s allow-discrete;
+  }
+  details.plegable[open]::details-content {
+    height: auto;
+  }
 }
 details.plegable > :not(summary) {
   padding: var(--e-4);

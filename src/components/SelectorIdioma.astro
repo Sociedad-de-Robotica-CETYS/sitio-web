@@ -10,13 +10,15 @@ const { lang, urls } = Astro.props;
 const otro: Idioma = lang === 'es' ? 'en' : 'es';
 ---
 
-<a class="selector-idioma" href={urls[otro]} hreflang={otro} lang={otro} title={t(lang, 'idioma.cambiar')}>
+<a class="selector-idioma barrido" href={urls[otro]} hreflang={otro} lang={otro} title={t(lang, 'idioma.cambiar')}>
   <span aria-hidden="true">{t(lang, 'idioma.otro')}</span>
   <span class="visualmente-oculto">{t(lang, 'idioma.nombreOtro')}</span>
 </a>
 
 <style>
   .selector-idioma {
+    --relleno: var(--blanco);
+    --texto-lleno: var(--marino-900);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -28,9 +30,5 @@ const otro: Idioma = lang === 'es' ? 'en' : 'es';
     font-size: var(--t-s);
     text-decoration: none;
     color: var(--blanco);
-  }
-  .selector-idioma:hover {
-    background: var(--blanco);
-    color: var(--marino) !important;
   }
 </style>

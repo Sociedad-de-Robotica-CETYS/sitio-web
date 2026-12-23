@@ -1,0 +1,221 @@
+---
+// Simulación de FinderBot: Peque Lolazo MK3 busca 14 vasos y los tira por la orilla de la pista de la UTT.
+// El motor está en src/lib/finderbot.ts y el dibujo en src/lib/dibujo-finderbot.ts.
+// Arranca al verse en pantalla, se puede pausar y, con "reducir movimiento", espera a que alguien la inicie.
+import { url } from '../i18n/rutas';
+import { t, type Idioma } from '../i18n/ui';
+import { publicas } from '../lib/contenido';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3');
+---
+
+<figure
+  class="pista"
+  data-pista
+  hidden
+  data-t-pausar={t(lang, 'finder.pausar')}
+  data-t-seguir={t(lang, 'finder.seguir')}
+  data-t-iniciar={t(lang, 'finder.iniciar')}
+  data-t-limpia={t(lang, 'finder.limpia')}
+  data-t-acabo={t(lang, 'finder.acabo')}
+>
+  <canvas role="img" aria-label={t(lang, 'finder.descripcion')}></canvas>
+  <div class="tablero">
+    <dl>
+      <div>
+        <dt>{t(lang, 'finder.vasos')}</dt>
+        <dd><span data-vasos>0</span><small>/14</small></dd>
+      </div>
+      <div>
+        <dt>{t(lang, 'finder.tiempo')}</dt>
+        <dd><span data-tiempo>0:00</span><small>/2:00</small></dd>
+      </div>
+    </dl>
+    <div class="grupo-botones">
+      <button type="button" class="boton boton--contorno-claro" data-pausa>{t(lang, 'finder.pausar')}</button>
+      <button type="button" class="boton boton--contorno-claro" data-poner disabled>{t(lang, 'finder.poner')}</button>
+      <button type="button" class="boton boton--contorno-claro" data-otra>{t(lang, 'finder.otra')}</button>
+    </div>
+  </div>
+  <p class="estado" role="status" data-estado></p>
+  <figcaption>
+    {t(lang, 'finder.pista')}{' '}
+    {robot && <>{t(lang, 'finder.robot')} <a href={url(lang, `robots/${robot.id}`)}>{robot.data.nombre}</a>.</>}
+  </figcaption>
+</figure>
+
+<script>
+  import { Escena, VAIVEN } from '../lib/dibujo-finderbot';
+  import { Corrida } from '../lib/finderbot';
+
+  const PASO = 1 / 120;
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  function iniciar(raiz: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const lienzo = $<HTMLCanvasElement>('canvas');
+    if (!lienzo.getContext('2d')) return;
+    raiz.hidden = false;
+    const [vasos, tiempo, estado] = [$('[data-vasos]'), $('[data-tiempo]'), $('[data-estado]')];
+    const [pausa, poner, otra] = [$<HTMLButtonElement>('[data-pausa]'), $<HTMLButtonElement>('[data-poner]'), $<HTMLButtonElement>('[data-otra]')];
+    const escena = new Escena(lienzo);
+    let corrida = new Corrida();
+    let corre = false; // lo que pidió la persona
+    let empezo = false;
+    let visible = false;
+    let cuadro = 0;
+    let previo = 0;
+    let resto = 0;
+    let vaiven = 0;
+    let reposo = 0; // segundos que faltan para detener el dibujo cuando ya terminó
+
+    const escribir = (n: HTMLElement, s: string) => n.textContent !== s && (n.textContent = s);
+    const pintar = () => {
+      escena.camara(quieto.matches ? 0 : Math.sin(vaiven * 0.3) * VAIVEN);
+      escena.dibujar(corrida, empezo);
+      escribir(vasos, String(corrida.fuera));
+      escribir(tiempo, reloj(corrida.tiempo));
+      poner.disabled = !corrida.vasos.some((v) => v.estado === 'piso');
+      const fin = corrida.fase === 'fin';
+      pausa.disabled = fin;
+      escribir(pausa, corre || fin ? raiz.dataset.tPausar! : empezo ? raiz.dataset.tSeguir! : raiz.dataset.tIniciar!);
+      escribir(estado, fin ? (corrida.limpia ? raiz.dataset.tLimpia! : raiz.dataset.tAcabo!).replace('{t}', String(Math.round(corrida.tiempo))).replace('{n}', String(corrida.fuera)) : '');
+    };
+    const animar = (ahora: number) => {
+      const dt = Math.min(0.05, (ahora - previo) / 1000 || 0);
+      previo = ahora;
+      vaiven += dt;
+      for (resto += dt; resto >= PASO; resto -= PASO) corrida.paso(PASO);
+      reposo = corrida.fase === 'fin' ? reposo - dt : 3;
+      pintar();
+      cuadro = corre && visible && reposo > 0 ? requestAnimationFrame(animar) : 0;
+    };
+    const seguir = () => {
+      if (cuadro || !corre || !visible) return;
+      previo = performance.now();
+      cuadro = requestAnimationFrame(animar);
+    };
+    const correr = (si: boolean) => {
+      corre = si;
+      empezo ||= si;
+      if (si) return seguir();
+      cancelAnimationFrame(cuadro);
+      cuadro = 0;
+      pintar();
+    };
+
+    pausa.addEventListener('click', () => correr(!corre));
+    otra.addEventListener('click', () => {
+      corrida = new Corrida();
+      reposo = 3;
+      correr(true);
+    });
+    const regresar = (x?: number, y?: number) => {
+      if (!corrida.regresar(x, y)) return;
+      reposo = 3;
+      correr(true);
+    };
+    poner.addEventListener('click', () => regresar());
+    lienzo.addEventListener('click', (e) => {
+      const caja = lienzo.getBoundingClientRect();
+      regresar(...escena.aPista(e.clientX - caja.left, e.clientY - caja.top));
+    });
+
+    new ResizeObserver(() => {
+      escena.medir();
+      pintar();
+    }).observe(lienzo);
+    document.fonts.load('800 86px Archivo').then(pintar);
+    new IntersectionObserver(
+      ([entrada]) => {
+        visible = !!entrada?.isIntersecting;
+        if (visible && !empezo && !quieto.matches && entrada!.intersectionRatio > 0.4) correr(true);
+        else if (visible) seguir();
+        else {
+          cancelAnimationFrame(cuadro);
+          cuadro = 0;
+        }
+      },
+      { threshold: [0, 0.45] },
+    ).observe(lienzo);
+  }
+  document.querySelectorAll<HTMLElement>('[data-pista]').forEach(iniciar);
+</script>
+
+<style>
+  .pista {
+    margin: 0;
+    display: grid;
+    gap: var(--e-3);
+  }
+  .pista[hidden] {
+    display: none;
+  }
+  canvas {
+    display: block;
+    /* El dibujo se sale de su columna hasta la orilla de la pantalla: así cabe el piso donde ruedan los vasos. */
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    aspect-ratio: 10 / 8;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+  @media (min-width: 64rem) {
+    canvas {
+      width: calc(100% + 3rem);
+      margin: -2.5rem -1rem -1rem -2rem;
+    }
+  }
+  @media (min-width: 88rem) {
+    canvas {
+      width: calc(100% + 5.5rem);
+      margin-right: -3.5rem;
+    }
+  }
+  .tablero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--e-4) var(--e-6);
+  }
+  dl {
+    display: flex;
+    gap: var(--e-6);
+    margin: 0;
+  }
+  dt {
+    font-size: var(--t-s);
+    color: rgb(255 255 255 / 0.85);
+  }
+  dd {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: var(--ancho-titulos);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  small {
+    font-size: 0.5em;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .estado {
+    margin: 0;
+    min-height: 1.6em;
+    font-weight: 700;
+    color: var(--acento);
+  }
+  figcaption {
+    font-size: var(--t-s);
+    color: rgb(255 255 255 / 0.85);
+    max-width: 38rem;
+  }
+</style>

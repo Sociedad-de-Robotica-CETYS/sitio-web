@@ -110,13 +110,25 @@ const actual = (r: string) => ruta === r || ruta.startsWith(`${r}/`);
     font-weight: 600;
     color: var(--blanco);
   }
-  nav a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+  nav a {
+    position: relative;
   }
-  nav a[aria-current='page'] {
-    color: var(--blanco);
-    box-shadow: inset 0 -3px 0 var(--acento);
+  /* Marca del menú: crece al apuntar y, al cambiar de página, viaja a la sección nueva. */
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--acento);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.3s var(--tope);
+  }
+  nav a:is(:hover, [aria-current='page'])::after {
+    transform: none;
+  }
+  .nav-escritorio a[aria-current='page']::after {
+    view-transition-name: marca-menu;
   }
 
   /* Escritorio */
@@ -166,6 +178,7 @@ const actual = (r: string) => ruta === r || ruta.startsWith(`${r}/`);
     background: currentColor;
     border-radius: 2px;
     position: relative;
+    transition: transform 0.25s var(--tope), top 0.25s var(--tope), background-color 0.15s;
   }
   .menu-movil__icono::before,
   .menu-movil__icono::after {
@@ -210,6 +223,15 @@ const actual = (r: string) => ruta === r || ruta.startsWith(`${r}/`);
     background: var(--marino);
     box-shadow: 0 18px 30px rgb(0 20 40 / 0.35);
     padding: var(--e-2) 0 var(--e-5);
+    animation: baja 0.3s var(--tope);
+  }
+  @keyframes baja {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0 0 -40px);
+    }
   }
   .menu-movil > nav a {
     padding: var(--e-3) var(--e-5);

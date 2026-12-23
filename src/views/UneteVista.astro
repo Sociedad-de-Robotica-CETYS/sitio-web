@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import Markdown from '../components/Markdown.astro';
+import PistaFinderbot from '../components/PistaFinderbot.astro';
 import Base from '../layouts/Base.astro';
 import { fechaLegible, t, type Idioma } from '../i18n/ui';
 import { publicas, unica } from '../lib/contenido';
@@ -130,22 +131,23 @@ const datos = [
   )}
 
   {finderbot && (
-    <section class="seccion">
-      <div class="contenedor dos-columnas">
+    <section class="seccion seccion--oscura franja-finderbot" id="finderbot">
+      <div class="contenedor finderbot">
         <div>
           <h2>{t(lang, 'unete.finderbot')}</h2>
           <Markdown texto={finderbot.texto} lang={L(finderbot)} />
           {reglamento && <p><a class="enlace-flecha" href={reglamento} rel="noopener" target="_blank">{t(lang, 'boton.verReglamento')}</a></p>}
+          {d.finderbot_imagen && (
+            <Image
+              class="finderbot__foto"
+              src={d.finderbot_imagen}
+              alt={tr(lang, d.finderbot_imagen_alt, d.en.finderbot_imagen_alt) ?? ''}
+              widths={[480, 800]}
+              sizes="(min-width: 64rem) 26rem, 100vw"
+            />
+          )}
         </div>
-        {d.finderbot_imagen && (
-          <Image
-            class="finderbot__foto"
-            src={d.finderbot_imagen}
-            alt={tr(lang, d.finderbot_imagen_alt, d.en.finderbot_imagen_alt) ?? ''}
-            widths={[480, 800]}
-            sizes="(min-width: 64rem) 30rem, 100vw"
-          />
-        )}
+        <PistaFinderbot lang={lang} />
       </div>
     </section>
   )}
@@ -271,7 +273,21 @@ const datos = [
     margin: 0;
     color: var(--gris);
   }
+  .franja-finderbot {
+    overflow: clip;
+  }
+  .finderbot {
+    display: grid;
+    gap: var(--e-7) var(--e-6);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .finderbot {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
   :global(.finderbot__foto) {
+    margin-top: var(--e-5);
     border-radius: var(--radio-l);
     width: 100%;
   }

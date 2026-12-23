@@ -23,7 +23,7 @@ const redes = [
   <ul class:list={['redes', { 'redes--claro': claro }]}>
     {redes.map((r) => (
       <li>
-        <a href={r.url} rel="noopener me" target="_blank">{r.nombre}</a>
+        <a class="barrido" href={r.url} rel="noopener me" target="_blank">{r.nombre}</a>
       </li>
     ))}
   </ul>
@@ -39,6 +39,7 @@ const redes = [
     gap: var(--e-2);
   }
   .redes a {
+    --relleno: var(--marino);
     display: inline-flex;
     align-items: center;
     min-height: var(--toque);
@@ -50,13 +51,9 @@ const redes = [
     color: var(--marino);
   }
   .redes--claro a {
+    --relleno: var(--blanco);
+    --texto-lleno: var(--marino-900);
     border-color: rgb(255 255 255 / 0.7);
     color: var(--blanco);
-  }
-  .redes a:hover {
-    background: var(--marino-100);
-  }
-  .redes--claro a:hover {
-    background: rgb(255 255 255 / 0.12);
   }
 </style>

@@ -57,5 +57,6 @@
   --ancho: 80rem;
   --ancho-texto: 42rem;
   --sombra: 0 1px 2px rgb(0 27 54 / 0.08), 0 4px 16px rgb(0 27 54 / 0.08);
+  --tope: cubic-bezier(0.22, 0.8, 0.24, 1); /* curva de las animaciones: arranca fuerte y frena suave */
   --toque: 44px;            /* área táctil mínima */
 }

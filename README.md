@@ -58,8 +58,14 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 - Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
 - El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
 - **Diseño:** la base es la manta de la SRC (azul marino con el círculo del dohyo). Tipografía Archivo servida desde el
-  propio sitio (`@fontsource-variable/archivo`, licencia OFL). El combate del inicio es `src/components/Dohyo.astro`, el
-  único JavaScript del sitio. Toda animación respeta "reducir movimiento".
+  propio sitio (`@fontsource-variable/archivo`, licencia OFL). El combate del inicio es `src/components/Dohyo.astro`.
+  Toda animación respeta "reducir movimiento".
+- **Simulación de FinderBot** (página Únete, `src/components/PistaFinderbot.astro`): el motor está en `src/lib/finderbot.ts`,
+  el dibujo 3D en `src/lib/dibujo-finderbot.ts` y el modelo del robot en `src/lib/robot-finderbot.ts` (medido sobre fotos de
+  Peque Lolazo MK3; se cambia solo ese archivo). Si se toca el motor, correr `npm run probar-finderbot`: simula cientos de
+  corridas y falla si el robot se cae, se atora o no saca los 14 vasos en 2 minutos.
+- **Transición entre páginas:** la página nueva empuja a la anterior (`src/styles/global.css`, sentido en
+  `public/js/transiciones.js`). Funciona en Chrome, Edge y Safari recientes; en Firefox la página nueva solo entra deslizándose.
 - **Respaldo a español** (`src/lib/traduccion.ts`): toda página en español tiene su versión `/en/`; si falta la
   traducción, muestra el español con `lang="es"` y un aviso, y su `canonical` apunta a la versión en español.
   Las noticias se traducen completas o no se traducen (título y cuerpo).
