@@ -57,6 +57,10 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 
 - Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
 - El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
+- **Respaldo a español** (`src/lib/traduccion.ts`): toda página en español tiene su versión `/en/`; si falta la
+  traducción, muestra el español con `lang="es"` y un aviso, y su `canonical` apunta a la versión en español.
+  Las noticias se traducen completas o no se traducen (título y cuerpo).
+- No se usa el i18n de Decap ni el `fallback` de Astro (ver la propuesta, D1 y D3).
 - **Diseño:** azul marino de la SRC, tipografía Archivo servida desde el propio sitio (`@fontsource-variable/archivo`,
   licencia OFL). Toda animación respeta "reducir movimiento" y las que se mueven solas tienen pausa.
 - **Escenas:** cada pestaña tiene la suya en su encabezado. Los componentes están en `src/components/escenas/` (y
@@ -79,27 +83,6 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 - **Transición entre páginas** (`src/styles/global.css` y `public/js/transiciones.js`): entre pestañas se desliza en el
   sentido del menú; al abrir un robot o una noticia, su foto viaja a la ficha (`data-viaja`). Chrome y Edge preparan la
   página al apuntar al enlace (`public/especulacion.json`). En Firefox la página nueva solo aparece con un fundido.
-
-## Idiomas
-
-- Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
-- El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
-- **Diseño:** la base es la manta de la SRC (azul marino con el círculo del dohyo). Tipografía Archivo servida desde el
-  propio sitio (`@fontsource-variable/archivo`, licencia OFL). El combate del inicio es `src/components/Dohyo.astro`.
-  Toda animación respeta "reducir movimiento".
-- **Simulación de FinderBot** (página Únete, `src/components/PistaFinderbot.astro`): la pista y los vasos son los del
-  reglamento de la SRC. El motor está en `src/lib/finderbot.ts`, el dibujo 3D en `src/lib/dibujo-finderbot.ts` y el robot en
-  `src/lib/robot-finderbot.ts`. `robot-casco.json` es la forma exterior simplificada del CAD de Peque Lolazo MK3 (el STEP no
-  está en el repositorio, que es público); lo que el CAD no trae está hecho a mano en ese archivo.
-  Easter egg: al tocar el robot, o escribir `mk3`, repite su corrida de 18 s en la UTT 2026 (`src/lib/corrida-utt.ts`,
-  sacada del video). Si se toca el motor, correr `npm run probar-finderbot`: simula cientos de corridas y falla si el robot
-  se cae, atraviesa una línea, no saca los 14 vasos en 2 minutos o la corrida de la UTT deja de coincidir.
-- **Transición entre páginas:** la página nueva empuja a la anterior (`src/styles/global.css`, sentido en
-  `public/js/transiciones.js`). Funciona en Chrome, Edge y Safari recientes; en Firefox la página nueva solo entra deslizándose.
-- **Respaldo a español** (`src/lib/traduccion.ts`): toda página en español tiene su versión `/en/`; si falta la
-  traducción, muestra el español con `lang="es"` y un aviso, y su `canonical` apunta a la versión en español.
-  Las noticias se traducen completas o no se traducen (título y cuerpo).
-- No se usa el i18n de Decap ni el `fallback` de Astro (ver la propuesta, D1 y D3).
 
 ## Modos de build: prueba y estricto
 
