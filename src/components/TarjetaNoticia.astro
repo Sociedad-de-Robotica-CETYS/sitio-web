@@ -5,6 +5,7 @@ import emblema from '../assets/marca/emblema.png';
 import { url } from '../i18n/rutas';
 import { fechaLegible, type Idioma } from '../i18n/ui';
 import { noticiaTraducida } from '../lib/noticias';
+import Inclinacion from './Inclinacion.astro';
 import MarcaEjemplo from './MarcaEjemplo.astro';
 
 interface Props {
@@ -22,7 +23,7 @@ const idiomaTexto = enIngles || lang === 'es' ? undefined : 'es';
 ---
 
 <article class="tarjeta" lang={idiomaTexto}>
-  <div class="tarjeta__imagen">
+  <div class="tarjeta__imagen" data-viaja={`noticias/${noticia.id}`}>
     {d.portada ? (
       <Image src={d.portada} alt="" widths={[400, 640, 800]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
     ) : (
@@ -38,6 +39,7 @@ const idiomaTexto = enIngles || lang === 'es' ? undefined : 'es';
     <p>{resumen}</p>
   </div>
 </article>
+<Inclinacion />
 
 <style>
   .tarjeta__sin-imagen {

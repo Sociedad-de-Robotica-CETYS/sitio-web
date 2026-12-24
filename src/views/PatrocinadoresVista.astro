@@ -3,6 +3,7 @@
 import { Image } from 'astro:assets';
 import Cifras from '../components/Cifras.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Hockey from '../components/escenas/Hockey.astro';
 import LogroDestacado from '../components/LogroDestacado.astro';
 import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
 import MarcaEjemplo from '../components/MarcaEjemplo.astro';
@@ -40,6 +41,7 @@ const nivelesConBeneficios = niveles.filter((n) => n.data.beneficios.length > 0)
       {kit && <a class="boton boton--acento" href={kit} download>{t(lang, 'boton.descargarKit')}</a>}
       <a class="boton boton--contorno" href={mailto}>{t(lang, 'boton.escribenos')}</a>
     </div>
+    <Hockey slot="escena" lang={lang} />
   </EncabezadoPagina>
 
   {d.foto && (

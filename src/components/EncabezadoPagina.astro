@@ -1,5 +1,5 @@
 ---
-// Encabezado de las páginas interiores: antetítulo, título e introducción.
+// Encabezado de las páginas interiores: antetítulo, título e introducción y, a la derecha, la escena propia de la página.
 import type { Idioma } from '../i18n/ui';
 
 interface Props {
@@ -10,56 +10,51 @@ interface Props {
   antetitulo?: string;
 }
 const { titulo, tituloLang, intro, introLang, antetitulo } = Astro.props;
+const conEscena = Astro.slots.has('escena');
 ---
 
-<header class="encabezado-pagina seccion--oscura">
+<header class:list={['encabezado-pagina seccion--oscura', { 'encabezado-pagina--escena': conEscena }]}>
   <div class="contenedor">
-    {antetitulo && <span class="antetitulo">{antetitulo}</span>}
-    <h1 lang={tituloLang}>{titulo}</h1>
-    {intro && <p lang={introLang}>{intro}</p>}
-    <slot />
+    <div class="encabezado-pagina__texto">
+      {antetitulo && <span class="antetitulo">{antetitulo}</span>}
+      <h1 lang={tituloLang}>{titulo}</h1>
+      {intro && <p lang={introLang}>{intro}</p>}
+      <slot />
+    </div>
+    {conEscena && <div class="encabezado-pagina__escena"><slot name="escena" /></div>}
   </div>
 </header>
 
 <style>
   .encabezado-pagina {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     background: var(--marino);
-    padding-block: clamp(3rem, 2rem + 6vw, 7rem);
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
   }
-  /* El dohyo asoma por la derecha, igual que el círculo de la manta del equipo. */
-  .encabezado-pagina::after {
-    content: '';
-    position: absolute;
-    right: -9rem;
-    top: 50%;
-    width: clamp(16rem, 34vw, 32rem);
-    aspect-ratio: 1;
-    transform: translateY(-50%);
-    border-radius: 50%;
-    border: clamp(0.8rem, 1.4vw, 1.3rem) solid var(--blanco);
-    background: var(--goma);
+  .encabezado-pagina--escena {
+    padding-block: clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem);
   }
-  @media (max-width: 47.99rem) {
-    .encabezado-pagina::after {
-      right: -8rem;
-      top: 0;
-      transform: translateY(-80%);
+  .encabezado-pagina--escena .contenedor {
+    display: grid;
+    gap: var(--e-6);
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .encabezado-pagina--escena .contenedor {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: var(--e-7);
     }
-    .encabezado-pagina {
-      padding-top: 4.5rem;
-    }
-  }
-  .contenedor {
-    position: relative;
-    z-index: 1;
   }
   h1 {
     margin-bottom: var(--e-4);
     max-width: 16ch;
   }
-  p {
+  /* En la columna del texto, los títulos largos («Patrocinadores») deben caber en una línea. */
+  .encabezado-pagina--escena h1 {
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
+  }
+  .encabezado-pagina__texto > p {
     font-size: var(--t-l);
     line-height: 1.45;
     color: rgb(255 255 255 / 0.92);

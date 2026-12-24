@@ -55,7 +55,7 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
           <h1>{d.nombre}</h1>
           <p class="ficha__resumen" lang={L(resumen)}>{resumen.texto}</p>
         </div>
-        <div class="ficha__foto" style={`view-transition-name: robot-${robot.id}`}>
+        <div class="ficha__foto" data-viaja={`robots/${robot.id}`}>
           <Image src={d.foto_principal} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 34rem, 100vw" priority />
         </div>
       </div>

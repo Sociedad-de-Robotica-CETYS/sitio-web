@@ -1,5 +1,6 @@
 ---
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Visor from '../components/escenas/Visor.astro';
 import TarjetaRobot from '../components/TarjetaRobot.astro';
 import Vacio from '../components/Vacio.astro';
 import Base from '../layouts/Base.astro';
@@ -24,7 +25,9 @@ const retirados = robots.filter((r) => r.data.estado === 'retirado');
 ---
 
 <Base lang={lang} ruta="robots" titulo={titulo.texto} descripcion={intro?.texto} seo={d.seo} traducida={traduccion.listado()}>
-  <EncabezadoPagina titulo={titulo.texto} tituloLang={langSi(lang, titulo.lang)} intro={intro?.texto} introLang={intro && langSi(lang, intro.lang)} />
+  <EncabezadoPagina titulo={titulo.texto} tituloLang={langSi(lang, titulo.lang)} intro={intro?.texto} introLang={intro && langSi(lang, intro.lang)}>
+    <Visor slot="escena" lang={lang} />
+  </EncabezadoPagina>
   <section class="seccion">
     <div class="contenedor">
       {robots.length === 0 ? (

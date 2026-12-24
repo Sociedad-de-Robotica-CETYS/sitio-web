@@ -1,0 +1,97 @@
+---
+// Combates de sumo en 3D: minisumo en Inicio (empieza con una pelea real de la UTT) y sumo de 3 kg en Noticias.
+import Escenario from '../Escenario.astro';
+import { t, type Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+  clase: 'mini' | '3kg';
+}
+const { lang, clase } = Astro.props;
+const mini = clase === 'mini';
+---
+
+<Escenario
+  lang={lang}
+  escena={`sumo-${clase}`}
+  descripcion={t(lang, mini ? 'sumo.descripcionMini' : 'sumo.descripcion3kg')}
+  forma={mini ? '1 / 0.86' : '10 / 8'}
+  datos={{ 'data-t-real': t(lang, 'sumo.real') }}
+>
+  <Fragment slot="texto">
+    <p>{t(lang, mini ? 'sumo.textoMini' : 'sumo.texto3kg')}</p>
+    {mini && <p class="real" data-aviso></p>}
+  </Fragment>
+  <p class="marcador" aria-hidden="true"><strong>SRC</strong> <span data-src>0</span> <i></i> <span data-rival>0</span> {t(lang, 'sumo.rival')}</p>
+</Escenario>
+
+<script>
+  import { montar, reducido } from '../../lib/escenas/bucle';
+  import { Combate } from '../../lib/escenas/sumo';
+  import { EscenaSumo } from '../../lib/escenas/sumo-dibujo';
+  import { PELEA_UTT } from '../../lib/escenas/sumo-utt';
+
+  async function iniciar(raiz: HTMLElement) {
+    const mini = raiz.dataset.escena === 'sumo-mini';
+    const estilo = mini
+      ? await import('../../lib/modelos/minisumo').then((m) => ({ src: m.MINI_LOLAZO, rival: m.RIVAL_MINISUMO }))
+      : await import('../../lib/modelos/sumo-3kg').then((m) => ({ src: m.SUMO_3KG, rival: m.RIVAL_3KG, pesado: true }));
+    const escena = new EscenaSumo(raiz.querySelector('canvas')!, estilo);
+    const combate = new Combate(Math.random, mini ? PELEA_UTT : null);
+    const $ = (s: string) => raiz.querySelector<HTMLElement>(s);
+    const escribir = (n: HTMLElement | null, s: string) => n && n.textContent !== s && (n.textContent = s);
+    let reloj = 0;
+    const bucle = montar(raiz, {
+      medir: () => escena.medir(),
+      // Los de 3 kg son más rápidos.
+      paso: (dt) => combate.paso(mini ? dt : dt * 1.2),
+      cuadro(dt) {
+        reloj += dt;
+        if (!reducido()) escena.vaiven = Math.sin(reloj * 0.25) * 0.12;
+        escena.animar(combate, dt);
+      },
+      pintar() {
+        escena.dibujar(combate);
+        escribir($('[data-src]'), String(combate.marcador.src));
+        escribir($('[data-rival]'), String(combate.marcador.rival));
+        escribir($('[data-aviso]'), combate.grabada ? raiz.dataset.tReal! : '');
+      },
+    });
+    bucle.lienzo.addEventListener('click', (e) => {
+      const [x, y] = escena.aPlano(...bucle.lugar(e));
+      if (mini && Math.hypot(x - combate.src.x, y - combate.src.y) < 75) combate.reiniciar(PELEA_UTT);
+      else if (Math.hypot(x, y) < 400) combate.retar(x, y);
+      else return;
+      bucle.correr(true);
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-escena^="sumo-"]').forEach(iniciar);
+</script>
+
+<style>
+  .marcador {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--t-s);
+    font-variant-numeric: tabular-nums;
+    color: var(--blanco);
+  }
+  .marcador span {
+    font-weight: 800;
+    font-size: 1.35rem;
+    font-stretch: var(--ancho-titulos);
+  }
+  .marcador i {
+    width: 2px;
+    height: 1.2rem;
+    background: var(--acento);
+    transform: skewX(-20deg);
+  }
+  .real {
+    color: var(--acento) !important;
+    font-weight: 600;
+    min-height: 1.5em;
+  }
+</style>

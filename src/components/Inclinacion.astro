@@ -1,0 +1,22 @@
+---
+// Inclina la foto de una tarjeta hacia el cursor. Solo con mouse y sin "reducir movimiento".
+---
+
+<script>
+  if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const tarjeta of document.querySelectorAll<HTMLElement>('.tarjeta:has(.tarjeta__enlace)')) {
+      const foto = tarjeta.querySelector<HTMLElement>('.tarjeta__imagen');
+      if (!foto) continue;
+      tarjeta.addEventListener('pointermove', (e) => {
+        const c = foto.getBoundingClientRect();
+        const [x, y] = [(e.clientX - c.left) / c.width - 0.5, Math.min(1, (e.clientY - c.top) / c.height) - 0.5];
+        foto.style.setProperty('--iy', `${(x * 7).toFixed(2)}deg`);
+        foto.style.setProperty('--ix', `${(-y * 5).toFixed(2)}deg`);
+      });
+      tarjeta.addEventListener('pointerleave', () => {
+        foto.style.removeProperty('--ix');
+        foto.style.removeProperty('--iy');
+      });
+    }
+  }
+</script>

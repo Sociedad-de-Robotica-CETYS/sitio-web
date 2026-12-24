@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Huella from '../components/escenas/Huella.astro';
 import Markdown from '../components/Markdown.astro';
 import MarcaEjemplo from '../components/MarcaEjemplo.astro';
 import TarjetaPersona from '../components/TarjetaPersona.astro';
@@ -40,7 +41,9 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
     antetitulo={`${t(lang, 'nosotros.desde')} ${d.anio_fundacion}`}
     intro={intro.texto}
     introLang={L(intro)}
-  />
+  >
+    <Huella slot="escena" lang={lang} />
+  </EncabezadoPagina>
 
   <section class="seccion">
     <div class="contenedor historia">

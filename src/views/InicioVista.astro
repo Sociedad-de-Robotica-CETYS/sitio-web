@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Cifras from '../components/Cifras.astro';
-import Dohyo from '../components/Dohyo.astro';
+import Sumo from '../components/escenas/Sumo.astro';
 import FilaTorneo from '../components/FilaTorneo.astro';
 import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
 import Markdown from '../components/Markdown.astro';
@@ -57,7 +57,7 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
           <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
         </div>
       </div>
-      <Dohyo lang={lang} />
+      <Sumo lang={lang} clase="mini" />
     </div>
   </section>
 
@@ -209,7 +209,7 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
     }
   }
 
-  /* La foto del equipo se abre desde un círculo, como el dohyo, conforme entra en pantalla. */
+  /* La foto del equipo se abre desde un círculo, como el ring, conforme entra en pantalla. */
   .apertura {
     background: var(--marino);
     line-height: 0;

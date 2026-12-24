@@ -1,6 +1,6 @@
 ---
 // Simulación de FinderBot: Peque Lolazo MK3 busca 14 vasos y los tira por la orilla de la pista de la UTT.
-// El motor está en src/lib/finderbot.ts y el dibujo en src/lib/dibujo-finderbot.ts.
+// El motor está en src/lib/escenas/finderbot.ts y el dibujo en src/lib/escenas/finderbot-dibujo.ts.
 // Arranca al verse en pantalla, se puede pausar y, con "reducir movimiento", espera a que alguien la inicie.
 import { url } from '../i18n/rutas';
 import { t, type Idioma } from '../i18n/ui';
@@ -52,9 +52,9 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
 </figure>
 
 <script>
-  import { Escena, VAIVEN } from '../lib/dibujo-finderbot';
-  import { CORRIDA_UTT } from '../lib/corrida-utt';
-  import { Corrida } from '../lib/finderbot';
+  import { Escena, VAIVEN } from '../lib/escenas/finderbot-dibujo';
+  import { CORRIDA_UTT } from '../lib/escenas/finderbot-utt';
+  import { Corrida } from '../lib/escenas/finderbot';
 
   const PASO = 1 / 120;
   /** Cuánto gira la cámara para ver la corrida grabada desde donde se tomó el video. */
@@ -161,7 +161,7 @@ const robot = (await publicas('robots')).find((r) => r.id === 'peque-lolazo-mk3'
     });
     lienzo.addEventListener('click', (e) => {
       const caja = lienzo.getBoundingClientRect();
-      const [x, y] = escena.aPista(e.clientX - caja.left, e.clientY - caja.top);
+      const [x, y] = escena.aPlano(e.clientX - caja.left, e.clientY - caja.top);
       // Easter egg: al tocar el robot se repite su corrida real en la UTT.
       if (Math.hypot(x - corrida.robot.x, y - corrida.robot.y) < 105) return repetir();
       regresar(x, y);

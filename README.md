@@ -57,6 +57,33 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 
 - Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
 - El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
+- **Diseño:** azul marino de la SRC, tipografía Archivo servida desde el propio sitio (`@fontsource-variable/archivo`,
+  licencia OFL). Toda animación respeta "reducir movimiento" y las que se mueven solas tienen pausa.
+- **Escenas:** cada pestaña tiene la suya en su encabezado. Los componentes están en `src/components/escenas/` (y
+  `PistaFinderbot.astro`), los motores en `src/lib/escenas/` y los robots en `src/lib/modelos/`. Todas comparten el motor
+  3D (`3d.ts`, canvas 2D, sin librerías) y el arranque, la pausa y el tamaño (`bucle.ts`).
+
+  | Pestaña | Escena | De dónde sale |
+  |---|---|---|
+  | Inicio | Minisumo | Primera pelea: video de la UTT 2026 (`sumo-utt.ts`). Las demás, al azar. Tocar a Mini Lolazo la repite |
+  | Nosotros | Huella | Trazos del emblema oficial (`src/lib/huella.ts`) |
+  | Robots | Sala 3D | Modelos de Peque Lolazo MK3 (CAD) y Mini Lolazo (renders y videos) |
+  | Competencias | Seguidor de línea | Pista de MECAMEX 2025, rectificada de un video (`pista-mecamex.ts`) |
+  | Noticias | Sumo de 3 kg | Mismo motor del minisumo |
+  | Únete | FinderBot | Pista del reglamento de la SRC. Tocar el robot (o escribir `mk3`) repite la corrida de 18 s de la UTT 2026 |
+  | Patrocinadores | Hockeybot | Los logos de las bandas salen de Patrocinadores (los activos) |
+  | Contacto | Mini Lolazo | Voltea hacia el cursor o el enlace enfocado |
+
+  `peque-lolazo-casco.json` es la forma exterior simplificada del CAD; el STEP no está en el repositorio, que es público.
+  Si se toca un motor, correr su prueba: `npm run probar-finderbot`, `npm run probar-sumo` o `npm run probar-hockey`.
+- **Transición entre páginas** (`src/styles/global.css` y `public/js/transiciones.js`): entre pestañas se desliza en el
+  sentido del menú; al abrir un robot o una noticia, su foto viaja a la ficha (`data-viaja`). Chrome y Edge preparan la
+  página al apuntar al enlace (`public/especulacion.json`). En Firefox la página nueva solo aparece con un fundido.
+
+## Idiomas
+
+- Rutas con el i18n de Astro: `/robots/titan/` y `/en/robots/titan/` (mismos segmentos en ambos idiomas).
+- El contenido tiene el español obligatorio y el inglés opcional en el bloque `en` (o campos `_en` en listas).
 - **Diseño:** la base es la manta de la SRC (azul marino con el círculo del dohyo). Tipografía Archivo servida desde el
   propio sitio (`@fontsource-variable/archivo`, licencia OFL). El combate del inicio es `src/components/Dohyo.astro`.
   Toda animación respeta "reducir movimiento".

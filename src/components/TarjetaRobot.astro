@@ -5,6 +5,7 @@ import { url } from '../i18n/rutas';
 import { t, type Idioma } from '../i18n/ui';
 import { resolver } from '../lib/contenido';
 import { langSi, trL, tr } from '../lib/traduccion';
+import Inclinacion from './Inclinacion.astro';
 import MarcaEjemplo from './MarcaEjemplo.astro';
 
 interface Props {
@@ -21,7 +22,7 @@ const categorias = (await Promise.all(d.categorias.map((c) => resolver('categori
 ---
 
 <article class="tarjeta">
-  <div class="tarjeta__imagen" style={`view-transition-name: robot-${robot.id}`}>
+  <div class="tarjeta__imagen" data-viaja={`robots/${robot.id}`}>
     <Image src={d.foto_principal} alt={alt} widths={[400, 640, 800]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw" />
   </div>
   <div class="tarjeta__cuerpo">
@@ -36,3 +37,4 @@ const categorias = (await Promise.all(d.categorias.map((c) => resolver('categori
     <p lang={langSi(lang, resumen.lang)}>{resumen.texto}</p>
   </div>
 </article>
+<Inclinacion />

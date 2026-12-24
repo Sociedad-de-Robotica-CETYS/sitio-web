@@ -1,6 +1,6 @@
 // Prueba la simulación de FinderBot con cientos de corridas al azar: npm run probar-finderbot
-import { CORRIDA_UTT } from '../src/lib/corrida-utt.ts';
-import { Corrida, CONTORNO, LIMITE, PASO_LIBRE, PISTA, VASOS } from '../src/lib/finderbot.ts';
+import { CORRIDA_UTT } from '../src/lib/escenas/finderbot-utt.ts';
+import { Corrida, CONTORNO, LIMITE, PASO_LIBRE, PISTA, VASOS } from '../src/lib/escenas/finderbot.ts';
 
 const corridas = Number(process.argv[2] ?? 500);
 const desde = Number(process.argv[3] ?? 1);

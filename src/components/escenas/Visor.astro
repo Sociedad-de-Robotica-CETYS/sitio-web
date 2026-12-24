@@ -1,0 +1,179 @@
+---
+// Robots: sala en 3D para girar los modelos del equipo. Cada uno liga a su ficha.
+import Escenario from '../Escenario.astro';
+import { url } from '../../i18n/rutas';
+import { t, type Idioma } from '../../i18n/ui';
+import { publicas } from '../../lib/contenido';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const robots = await publicas('robots');
+const MODELOS = [
+  { id: 'peque-lolazo-mk3', modelo: 'peque' },
+  { id: 'mini-lolazo', modelo: 'mini' },
+];
+const sala = MODELOS.flatMap(({ id, modelo }) => {
+  const r = robots.find((x) => x.id === id);
+  return r ? [{ modelo, nombre: r.data.nombre, url: url(lang, `robots/${id}`) }] : [];
+});
+---
+
+<Escenario lang={lang} escena="visor" descripcion={t(lang, 'visor.descripcion')} forma="10 / 7.6">
+  <p slot="texto">
+    {t(lang, 'visor.texto')}{' '}
+    {sala[0] && <a href={sala[0].url} data-ficha data-prefijo={t(lang, 'visor.ficha')}>{t(lang, 'visor.ficha')} {sala[0].nombre}</a>}
+  </p>
+  <div class="grupo" role="group" aria-label={t(lang, 'visor.elegir')}>
+    {sala.map((r, i) => (
+      <button type="button" class="boton boton--contorno-claro" data-modelo={r.modelo} data-url={r.url} data-nombre={r.nombre} aria-pressed={i === 0 ? 'true' : 'false'}>
+        {r.nombre}
+      </button>
+    ))}
+  </div>
+  <label class="giro">
+    <span>{t(lang, 'visor.girar')}</span>
+    <input type="range" min="0" max="360" step="1" value="35" data-giro />
+  </label>
+</Escenario>
+
+<script>
+  import { circulo, limitar, Lienzo3D, mezcla, type Modelo, type V3 } from '../../lib/escenas/3d';
+  import { montar, reducido } from '../../lib/escenas/bucle';
+  import { MINI_LOLAZO } from '../../lib/modelos/minisumo';
+  import { PEQUE_LOLAZO } from '../../lib/modelos/peque-lolazo';
+
+  // Cada modelo con la mitad de su ancho, para la sombra
+  const SALA: Record<string, { m: Modelo; medio: number }> = { peque: { m: PEQUE_LOLAZO, medio: 69 }, mini: { m: MINI_LOLAZO, medio: 49 } };
+
+  class EscenaVisor extends Lienzo3D {
+    private lente0: [number, number, number] = [1, 0, 0];
+    alza = 0.52;
+    medir() {
+      this.medirLienzo();
+      this.orbita(-Math.PI / 2, 0.52, 900, [0, 0, 26]);
+      this.lente0 = this.encuadre([...circulo(0, 0, 132, 0, 24), ...circulo(0, 0, 60, 92, 24)], 16);
+    }
+    dibujar({ m: modelo, medio }: { m: Modelo; medio: number }, giro: number, mano: number) {
+      this.limpiar();
+      this.orbita(-Math.PI / 2, this.alza, 900, [0, 0, 26]);
+      this.lente(...this.lente0);
+      const c = this.ctx;
+      // Plato giratorio con marcas cada 15 grados
+      this.poli(circulo(8, -6, 132, -8), 'rgb(0 14 32 / 0.4)');
+      this.poli(circulo(0, 0, 128, -8), '#0a3c70');
+      this.poli(circulo(0, 0, 128, 0), '#114a86');
+      this.tira(circulo(0, 0, 122, 0).map((p) => [p[0], p[1]] as const), 1.6, 0, 'rgb(255 255 255 / 0.55)', true);
+      for (let i = 0; i < 24; i++) {
+        const a = giro + (i * Math.PI) / 12;
+        const r = i % 6 === 0 ? 106 : 114;
+        this.tira([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * 121, Math.sin(a) * 121]], i % 6 === 0 ? 2.4 : 1.2, 0, i % 6 === 0 ? '#ffc52e' : 'rgb(255 255 255 / 0.55)');
+      }
+      const [s, k] = [Math.sin(giro), Math.cos(giro)];
+      const m = medio * (1 - mano * 0.4);
+      this.poli([[-m, -m], [m, -m], [m, m], [-m, m]].map(([x, y]): V3 => [x! * k - y! * s + 7 + mano * 30, x! * s + y! * k - 5 - mano * 20, 0.5]), `rgb(0 14 32 / ${0.42 * (1 - mano)})`);
+      c.save();
+      c.globalAlpha = 1 - mano;
+      this.modelo(modelo, { x: 0, y: 0, z: mano * 70, a: giro });
+      c.restore();
+    }
+  }
+
+  function iniciar(raiz: HTMLElement) {
+    const escena = new EscenaVisor(raiz.querySelector('canvas')!);
+    const { lienzo } = escena;
+    const control = raiz.querySelector<HTMLInputElement>('[data-giro]')!;
+    const ficha = raiz.querySelector<HTMLAnchorElement>('[data-ficha]');
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-modelo]')];
+    let actual = botones[0]?.dataset.modelo ?? 'peque';
+    let siguiente = actual;
+    let mano = reducido() ? 0 : 1;
+    let giro = (35 * Math.PI) / 180;
+    let inercia = 0;
+    let tomado = false; // alguien ya lo giró: deja de dar vueltas solo
+    let arrastra: { x: number; y: number } | null = null;
+
+    const rotular = () => (control.value = String(Math.round((((giro * 180) / Math.PI) % 360 + 360) % 360)));
+    const bucle = montar(raiz, {
+      medir: () => escena.medir(),
+      cuadro(dt) {
+        if (siguiente !== actual) {
+          mano = Math.min(1, mano + dt * 5);
+          if (mano === 1) actual = siguiente;
+        } else mano = Math.max(0, mano - dt * 3.4);
+        if (!arrastra) {
+          inercia *= Math.exp(-3.2 * dt);
+          giro += (tomado ? 0 : 0.5 * dt) + inercia * dt;
+        }
+        if (document.activeElement !== control) rotular();
+      },
+      pintar: () => escena.dibujar(SALA[actual]!, giro, mano * mano * (3 - 2 * mano)),
+      quieto: () => tomado && !arrastra && Math.abs(inercia) < 0.01 && mano === 0 && siguiente === actual,
+    });
+    /** Un movimiento de la persona: despierta el dibujo sin volver a girar solo. */
+    const tocar = () => {
+      tomado = true;
+      bucle.correr(true);
+    };
+    raiz.querySelector('[data-pausa]')!.addEventListener('click', () => (tomado = !bucle.corriendo()));
+
+    lienzo.style.cursor = 'grab';
+    lienzo.style.touchAction = 'pan-y';
+    lienzo.addEventListener('pointerdown', (e) => {
+      arrastra = { x: e.clientX, y: e.clientY };
+      lienzo.setPointerCapture(e.pointerId);
+      lienzo.style.cursor = 'grabbing';
+      inercia = 0;
+      tocar();
+    });
+    lienzo.addEventListener('pointermove', (e) => {
+      if (!arrastra) return;
+      const d = (e.clientX - arrastra.x) * 0.0085;
+      giro += d;
+      inercia = mezcla(inercia, d * 60, 0.35);
+      if (e.pointerType === 'mouse') escena.alza = limitar(escena.alza + (e.clientY - arrastra.y) * 0.005, 0.12, 1.25);
+      arrastra = { x: e.clientX, y: e.clientY };
+    });
+    const soltar = () => {
+      arrastra = null;
+      lienzo.style.cursor = 'grab';
+    };
+    lienzo.addEventListener('pointerup', soltar);
+    lienzo.addEventListener('pointercancel', soltar);
+    control.addEventListener('input', () => {
+      giro = (Number(control.value) * Math.PI) / 180;
+      inercia = 0;
+      tocar();
+    });
+    for (const b of botones) {
+      b.addEventListener('click', () => {
+        siguiente = b.dataset.modelo!;
+        botones.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        if (ficha) {
+          ficha.href = b.dataset.url!;
+          ficha.textContent = `${ficha.dataset.prefijo} ${b.dataset.nombre}`;
+        }
+        if (reducido()) [actual, mano] = [siguiente, 0];
+        const solo = tomado;
+        bucle.correr(true);
+        tomado = solo;
+      });
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-escena="visor"]').forEach(iniciar);
+</script>
+
+<style>
+  .grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+  .giro {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--t-xs);
+    min-width: 9rem;
+  }
+</style>

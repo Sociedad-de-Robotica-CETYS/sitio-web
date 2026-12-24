@@ -1,0 +1,113 @@
+---
+// Contacto: Mini Lolazo detecta a quien se le acerca. Voltea hacia el cursor o hacia el enlace que alguien enfoca, y va
+// hacia donde lo tocan. Solo se mueve cuando alguien interactúa, así que no necesita botón de pausa.
+import Escenario from '../Escenario.astro';
+import { t, type Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+---
+
+<Escenario lang={lang} escena="detector" descripcion={t(lang, 'detector.descripcion')} texto={t(lang, 'detector.texto')} forma="10 / 7.4" sinPausa />
+
+<script>
+  import { circulo, limitar, Lienzo3D, mezcla, norma, type V3 } from '../../lib/escenas/3d';
+  import { montar, reducido } from '../../lib/escenas/bucle';
+  import { MINI_LOLAZO } from '../../lib/modelos/minisumo';
+
+  const ALCANCE = 250;
+
+  class EscenaDetector extends Lienzo3D {
+    medir() {
+      this.medirLienzo();
+      this.orbita(-Math.PI / 2 - 0.12, 0.6, 1500);
+      this.lente(...this.encuadre([...circulo(0, 0, ALCANCE + 24, 0, 24), ...circulo(0, 0, 120, 120, 24)], 4));
+    }
+    dibujar(r: { x: number; y: number; a: number }, senal: number, meta: { x: number; y: number } | null) {
+      this.limpiar();
+      const aro = (d: number, ancho: number, color: string) => this.tira(circulo(0, 0, d, 0, 56).map((p) => [p[0], p[1]] as const), ancho, 0, color, true);
+      this.poli(circulo(0, 0, ALCANCE + 14, 0), 'rgb(255 255 255 / 0.05)');
+      for (const [i, d] of [90, 170, ALCANCE].entries()) aro(d, i === 2 ? 3.5 : 1.8, `rgb(255 255 255 / ${i === 2 ? 0.75 : 0.3})`);
+      for (let i = 0; i < 36; i++) {
+        const a = (i * Math.PI) / 18;
+        const l = i % 9 === 0 ? 16 : 7;
+        this.tira([[Math.cos(a) * ALCANCE, Math.sin(a) * ALCANCE], [Math.cos(a) * (ALCANCE + l), Math.sin(a) * (ALCANCE + l)]], 2, 0, 'rgb(255 255 255 / 0.6)');
+      }
+      // Haz del sensor: crece y se enciende cuando encuentra a alguien
+      if (senal > 0.02) {
+        const [n, abre] = [12, 0.34];
+        const largo = mezcla(80, ALCANCE - 20, senal);
+        const arco = (l: number): V3[] => Array.from({ length: n + 1 }, (_, i) => {
+          const a = r.a - abre + (i / n) * 2 * abre;
+          return [r.x + Math.cos(a) * l, r.y + Math.sin(a) * l, 0.4] as const;
+        });
+        this.poli([[r.x, r.y, 0.4], ...arco(largo)], `rgb(255 197 46 / ${0.2 * senal})`);
+        for (const k of [0.45, 0.72, 1]) {
+          const v = arco(largo * k).map((p) => [p[0], p[1]] as const);
+          this.tira(v, 3, 0.6, `rgb(255 197 46 / ${0.9 * senal * k})`);
+        }
+      }
+      if (meta) this.tira(circulo(meta.x, meta.y, 14, 0, 20).map((p) => [p[0], p[1]] as const), 3, 0.6, '#ffc52e', true);
+      const [c, s] = [Math.cos(r.a), Math.sin(r.a)];
+      this.poli([[-52, -50], [52, -50], [52, 50], [-52, 50]].map(([x, y]): V3 => [r.x + x! * c - y! * s + 9, r.y + x! * s + y! * c - 7, 0.3]), 'rgb(0 14 32 / 0.45)');
+      this.modelo(MINI_LOLAZO, { ...r }, senal > 0.6 ? 'rgb(90 235 140)' : undefined);
+    }
+  }
+
+  function iniciar(raiz: HTMLElement) {
+    const escena = new EscenaDetector(raiz.querySelector('canvas')!);
+    const r = { x: 0, y: 0, a: -0.9, v: 0, w: 0 };
+    let mira = { x: 120, y: -200 };
+    let meta: { x: number; y: number } | null = null;
+    let senal = 0;
+    let atento = 0; // segundos que le quedan de atención
+    const bucle = montar(
+      raiz,
+      {
+        medir: () => escena.medir(),
+        paso(dt) {
+          const o = meta ?? mira;
+          const l = Math.hypot(o.x - r.x, o.y - r.y);
+          const falta = norma(Math.atan2(o.y - r.y, o.x - r.x) - r.a);
+          const w = l < 24 ? 0 : limitar(falta * 11, -9, 9);
+          r.w += limitar(w - r.w, -90 * dt, 90 * dt);
+          const v = meta && Math.abs(falta) < 0.6 ? Math.min(620, Math.max(0, l - 6) * 6) : 0;
+          r.v += limitar(v - r.v, -4200 * dt, 2600 * dt);
+          r.a = norma(r.a + r.w * dt);
+          r.x += Math.cos(r.a) * r.v * dt;
+          r.y += Math.sin(r.a) * r.v * dt;
+          if (meta && l < 9 && Math.abs(r.v) < 40) meta = null;
+          atento = Math.max(0, atento - dt);
+          senal += ((atento > 0 && Math.abs(falta) < 0.3 ? 1 : 0) - senal) * Math.min(1, 9 * dt);
+        },
+        pintar: () => escena.dibujar(r, senal, meta),
+        quieto: () => !meta && atento === 0 && senal < 0.02 && Math.abs(r.w) < 0.02 && Math.abs(r.v) < 1,
+      },
+      { sola: false },
+    );
+    /** Voltea hacia un punto de la ventana, aunque quede fuera del dibujo. */
+    const atender = (cx: number, cy: number) => {
+      const c = bucle.lienzo.getBoundingClientRect();
+      const [x, y] = escena.aPlano(cx - c.left, limitar(cy - c.top, c.height * 0.12, 4000));
+      mira = { x, y };
+      atento = 2.2;
+      bucle.correr(true);
+    };
+    if (!reducido()) window.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && atender(e.clientX, e.clientY), { passive: true });
+    document.querySelector('main')!.addEventListener('focusin', (e) => {
+      const c = (e.target as HTMLElement).getBoundingClientRect();
+      atender(c.left + c.width / 2, c.top + c.height / 2);
+    });
+    bucle.lienzo.addEventListener('click', (e) => {
+      const [x, y] = escena.aPlano(...bucle.lugar(e));
+      const d = Math.hypot(x, y);
+      const k = d > ALCANCE - 60 ? (ALCANCE - 60) / d : 1;
+      meta = { x: x * k, y: y * k };
+      atento = 2.4;
+      bucle.correr(true);
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-escena="detector"]').forEach(iniciar);
+</script>

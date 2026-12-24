@@ -1,22 +1,11 @@
 // Modelo 3D de Peque Lolazo MK3 para la simulación.
-// El casco (robot-casco.json) sale del CAD real del robot: solo la forma exterior, redondeada a medio milímetro.
+// El casco (peque-lolazo-casco.json) sale del CAD real del robot: solo la forma exterior, redondeada a medio milímetro.
 // Lo que el CAD no trae (tarjeta, motores, rines, llantas, batería, cables, sensor y cuchilla) está hecho aquí, colocado
 // según los postes y huecos del modelo y las fotos del Torneo Nacional 2026.
 // Milímetros: x al frente, y a la izquierda, z hacia arriba (0 = pista).
-import casco from './robot-casco.json';
-
-type V3 = readonly [number, number, number];
-type RGB = readonly [number, number, number];
-export interface Cara {
-  /** Contorno (antihorario visto desde afuera) y, si tiene, sus huecos. */
-  v: readonly (readonly V3[])[];
-  n: V3;
-  /** Centro, para ordenar por distancia. */
-  m: V3;
-  color: RGB;
-  /** Se ilumina según lo que hace el robot. */
-  led?: boolean;
-}
+import type { Cara, Modelo, RGB, V3 } from '../escenas/3d';
+import casco from './peque-lolazo-casco.json';
+import { caja, cara, caraInterior, centro, cilindro, mover, par, placa } from './piezas';
 
 /** Radio de la llanta y altura del eje sobre la base del CAD: juntos dicen a qué altura queda la base sobre la pista. */
 const [LLANTA, RIN, EJE] = [13.5, 9.6, 9.9];
@@ -26,49 +15,6 @@ const NEGRO: RGB = [46, 51, 58];
 const HULE: RGB = [30, 33, 37];
 const METAL: RGB = [186, 197, 208];
 const PLATA: RGB = [168, 176, 184];
-
-const centro = (v: readonly V3[]): V3 => [0, 1, 2].map((i) => v.reduce((s, p) => s + p[i]!, 0) / v.length) as unknown as V3;
-/** Cara plana a partir de sus vértices; la normal sale del sentido en que se listan. */
-const cara = (v: V3[], color: RGB, extra: Partial<Cara> = {}): Cara => {
-  const n = [0, 0, 0];
-  v.forEach((a, i) => {
-    const b = v[(i + 1) % v.length]!;
-    n[0]! += (a[1] - b[1]) * (a[2] + b[2]);
-    n[1]! += (a[2] - b[2]) * (a[0] + b[0]);
-    n[2]! += (a[0] - b[0]) * (a[1] + b[1]);
-  });
-  const l = Math.hypot(...n) || 1;
-  return { v: [v], n: [n[0]! / l, n[1]! / l, n[2]! / l], m: centro(v), color, ...extra };
-};
-/** Igual, con los vértices al revés: para paredes que se ven por dentro. */
-const caraInterior = (v: V3[], color: RGB) => cara([...v].reverse(), color);
-const placa = (x0: number, x1: number, y0: number, y1: number, z: number, color: RGB, extra?: Partial<Cara>) =>
-  cara([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], color, extra);
-const caja = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, color: RGB, tapa: RGB = color): Cara[] => [
-  placa(x0, x1, y0, y1, z1, tapa),
-  cara([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], color),
-  cara([[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], color),
-  cara([[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], color),
-  cara([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], color),
-];
-/** Cilindro con eje a lo ancho del robot: llantas, rines y motores. */
-const cilindro = (x: number, z: number, y0: number, y1: number, r: number, color: RGB, tapa: RGB = color, lados = 18): Cara[] => {
-  const en = (i: number, y: number, rr = r): V3 => [x + rr * Math.cos((i / lados) * 2 * Math.PI), y, z + rr * Math.sin((i / lados) * 2 * Math.PI)];
-  const giro = Array.from({ length: lados }, (_, i) => i);
-  return [
-    ...giro.map((i) => cara([en(i, y0), en(i, y1), en(i + 1, y1), en(i + 1, y0)], color)),
-    cara(giro.map((i) => en(-i, y1)), tapa),
-    cara(giro.map((i) => en(i, y0)), tapa),
-  ];
-};
-const sube = (c: Cara): Cara => {
-  const s = (p: V3): V3 => [p[0], p[1], p[2] + SUBE];
-  return { ...c, v: c.v.map((l) => l.map(s)), m: s(c.m) };
-};
-const espejo = (c: Cara): Cara => {
-  const s = (p: V3): V3 => [p[0], -p[1], p[2]];
-  return { ...c, v: c.v.map((l) => [...l].reverse().map(s)), n: s(c.n), m: s(c.m) };
-};
 
 // --- Lo que sale del CAD
 const delCad = (c: { n: number[]; v: number[][][] }, color: RGB): Cara => {
@@ -152,13 +98,12 @@ const planoEncima = [
 ];
 const etiqueta = [placa(-57, -43, -22, 40, T + 17.1, [208, 215, 220]), placa(-41, -36, 22, 38, T + 17.1, [120, 130, 140])];
 
-/** Grupos en orden de dibujo: cada uno tapa a los anteriores; dentro de un grupo se ordena por distancia. */
-export const ROBOT: Cara[][] = [
+export const PEQUE_LOLAZO: Modelo = [
   base,
-  [filo, filoAleta, espejo(filoAleta)],
+  [filo, ...par([filoAleta])],
   [placa(-67, 56, -67, 67, 3.9, [24, 27, 31])], // piso de la base, visto por la ventana
   muro(-67, 56, 67, 4, 36),
-  [...rueda, ...rueda.map(espejo), ...cilindro(-48, EJE, -27, 27, 6.4, PLATA)],
+  [...par(rueda), ...cilindro(-48, EJE, -27, 27, 6.4, PLATA)],
   tarjeta,
   componentes,
   muro(W[0], W[1], W[2], 36, 37),
@@ -171,4 +116,4 @@ export const ROBOT: Cara[][] = [
   planoEncima,
   encima,
   etiqueta,
-].map((g) => g.map(sube));
+].map((g) => g.map((c) => mover(c, 0, 0, SUBE)));

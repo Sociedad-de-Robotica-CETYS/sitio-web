@@ -48,7 +48,7 @@ const idiomaContenido = lang === 'en' && !enIngles ? 'es' : undefined;
         <p class="noticia__resumen">{resumen}</p>
       </header>
       {d.portada && (
-        <Image class="noticia__portada" src={d.portada} alt={alt} widths={[640, 960, 1400]} sizes="(min-width: 48rem) 46rem, 100vw" priority />
+        <Image class="noticia__portada" data-viaja={`noticias/${noticia.id}`} src={d.portada} alt={alt} widths={[640, 960, 1400]} sizes="(min-width: 48rem) 46rem, 100vw" priority />
       )}
       <Markdown texto={cuerpo} lang={idiomaContenido} />
       {d.video_url && (

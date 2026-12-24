@@ -1,5 +1,6 @@
 ---
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Detector from '../components/escenas/Detector.astro';
 import Redes from '../components/Redes.astro';
 import Base from '../layouts/Base.astro';
 import { t, type Idioma } from '../i18n/ui';
@@ -20,7 +21,9 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
 ---
 
 <Base lang={lang} ruta="contacto" titulo={t(lang, 'nav.contacto')} descripcion={intro.texto} seo={d.seo} traducida={traduccion.contacto(pagina)}>
-  <EncabezadoPagina titulo={t(lang, 'nav.contacto')} intro={intro.texto} introLang={L(intro)} />
+  <EncabezadoPagina titulo={t(lang, 'nav.contacto')} intro={intro.texto} introLang={L(intro)}>
+    <Detector slot="escena" lang={lang} />
+  </EncabezadoPagina>
   <section class="seccion">
     <div class="contenedor rejilla">
       <div class="tarjeta"><div class="tarjeta__cuerpo">

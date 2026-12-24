@@ -46,14 +46,15 @@ borraron las entradas de EJEMPLO (siguen en el historial de git, incluidos los n
 
 | ✔ | Dato | Qué se publicó | Por qué hay duda |
 |---|---|---|---|
-| [ ] | FCQI 2026, Minisumo | No se incluyó | *Highlights* dice 1.º y 3.º en Minisumo; la foto y la prensa solo comprueban BumperBot 1.º, 2.º y 3.º |
+| [x] | FCQI 2026, Minisumo | No se incluye | Dominic confirma que en la edición 2026 no hubo Minisumo (23/12/2026); *Highlights* está equivocado |
 | [ ] | Bajabot 2024, categoría | FinderBot (antes decía Bumperbot) | *Rendición 2024* dice FinderBot; la nota de CETYS de 2024 dice Bumperbot; la de 2026 habla de tres títulos seguidos en FinderBot |
 | [ ] | Bajabot 2026, fecha | 24 de mayo | La prensa dice "domingo" y las fotos se subieron el lunes 25: **inferido** |
 | [ ] | InterCETYS 2024, resultados | BumperBot 1.º (Patos) y Sumobot 1.º (Heriberto Supremacy) | Solo prensa; el año se tomó de *Rendición 2024* |
 | [ ] | InterCETYS 2025, Minisumo 3.º | No se incluyó ("Corto circuito") | No es seguro que el equipo fuera de la SRC. MiniFox (1.º) y Big Mach 4 (3.º en BumperBot) sí |
 | [ ] | Torneo UABC 2025 | "Participamos", 28 de febrero | Solo hay fotos; faltan los resultados |
 | [ ] | Auto-Cage | Ligado al 1.er lugar de combate autónomo de RoboGames 2024; estado "Retirado" | El robot dice "AUTO-CAGE" en la foto con la medalla: liga y estado **inferidos** |
-| [ ] | Miranda | Consejo: "Miranda Hernández" · noticias y resultados: "Miranda Pérez" | La prensa y su correo de CETYS usan Pérez. ¿Qué nombre prefiere? |
+| [x] | Miranda | "Miranda Pérez Hernández" en el consejo; "Miranda Pérez" en noticias y resultados | Confirmado por Dominic (23/12/2026) |
+| [ ] | Pelea real en Inicio | El robot ganador se presenta como Mini Lolazo | Se reconoce por la cuña de metal con tres ventanas (video `6df7e977…mp4`, carpeta UTT 2026): **inferido** |
 | [ ] | Montserrat Palmer | Se cambió "Monserrat" por "Montserrat" | Así aparece en su correo de CETYS y en la lista de InterCETYS 2026; el post de Instagram dice "Monserrat" |
 | [ ] | Innova CNC | Patrocinador activo, nivel Aliados | Es el logo que no se leía; el nombre se tomó del propio logo |
 | [ ] | Avit Soluciones y SOMAQ | En "Nos han apoyado" | Avit: bandera de MiniFox y prensa 2024. SOMAQ: *Rendición 2023*. ¿Siguen apoyando? |
@@ -210,7 +211,7 @@ nombre.
 | [ ] | Dominic Del Castillo | Vicepresidencia | Ingeniería Mecatrónica | IG-Consejo | |
 | [ ] | Esteban Peña | Finanzas | Ingeniería Mecatrónica | IG-Consejo | |
 | [x] | Jonathan González | Finanzas | Ingeniería Mecatrónica | IG-Consejo + vicepresidencia (6/12/2026) | Apellido confirmado (confirmar acento de González) |
-| [x] | Miranda Hernández | Finanzas | Ingeniería en Energías Renovables | IG-Consejo + vicepresidencia (6/12/2026) | Apellido y nombre oficial de la carrera confirmados (confirmar acento de Hernández) |
+| [x] | Miranda Pérez Hernández | Finanzas | Ingeniería en Energías Renovables | IG-Consejo + vicepresidencia (6/12/2026) | Apellido y nombre oficial de la carrera confirmados (confirmar acento de Hernández) |
 | [ ] | Monserrat Palmer | Finanzas | Ingeniería Mecánica | IG-Consejo | |
 | [x] | Dana Godden | Redes sociales y comunicación | Mercadotecnia Estratégica | IG-Consejo + vicepresidencia (6/12/2026) | Nombre oficial de la carrera confirmado |
 | [ ] | Kitcia Solano | Redes sociales | Ingeniería Mecatrónica | IG-Consejo | En su texto dice que también es tallerista |

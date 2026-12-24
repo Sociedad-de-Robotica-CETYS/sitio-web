@@ -10,73 +10,96 @@
 }
 
 /* ---------- Transición entre páginas ----------
-   Como en el sumo: la página nueva llega, topa con la anterior y la saca por el otro lado.
-   El encabezado no se mueve; lo que existe en las dos páginas (la foto de un robot, la marca del menú)
-   viaja de un lugar a otro. El sentido al regresar lo pone public/js/transiciones.js. */
+   Entre pestañas, la página nueva se desliza sobre la anterior en el sentido del menú. Al abrir la ficha de un robot o
+   una noticia no se desliza nada: su foto viaja de la lista a la ficha y lo demás se funde.
+   Qué tipo toca lo decide public/js/transiciones.js. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
-  }
-  :root {
-    --lado: -1; /* hacia dónde sale la página anterior: -1 izquierda, 1 derecha */
-  }
-  :root:active-view-transition-type(regresa) {
-    --lado: 1;
   }
   ::view-transition {
     background: var(--marino-900);
   }
   ::view-transition-group(*) {
-    animation-duration: 0.55s;
-    animation-timing-function: var(--tope);
+    animation-duration: 0.42s;
+    animation-timing-function: var(--fluida);
   }
-  ::view-transition-old(root),
-  ::view-transition-old(*):only-child {
-    animation: sale 0.55s both;
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     mix-blend-mode: normal;
   }
-  ::view-transition-new(root),
-  ::view-transition-new(*):only-child {
-    animation: llega 0.55s both;
-    mix-blend-mode: normal;
+  /* Fundido corto: la base de todas. La anterior se queda debajo, así la pantalla nunca se oscurece. */
+  ::view-transition-old(root) {
+    animation: none;
   }
-  /* La orilla que empuja: cuchilla amarilla sobre hule negro. */
   ::view-transition-new(root) {
-    box-shadow:
-      0 0 0 0.6rem var(--acento),
-      0 0 0 1.6rem var(--goma);
+    animation: aparece 0.3s ease-out both;
+  }
+  @keyframes aparece {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Entre pestañas */
+  :root:active-view-transition-type(derecha) {
+    --lado: 1;
+  }
+  :root:active-view-transition-type(izquierda) {
+    --lado: -1;
+  }
+  :root:active-view-transition-type(derecha, izquierda) {
+    &::view-transition-old(root) {
+      animation: cede 0.5s var(--fluida) both;
+    }
+    &::view-transition-new(root) {
+      animation: llega 0.5s var(--fluida) both;
+      box-shadow: 0 0 0 4px var(--acento), 0 0 60px rgb(0 10 24 / 0.6);
+    }
   }
   @keyframes llega {
     from {
-      transform: translateX(calc(var(--lado) * -114vw));
-      animation-timing-function: ease-in;
-    }
-    16% {
-      transform: translateX(calc(var(--lado) * (-100vw - 1.6rem)));
-      animation-timing-function: var(--tope);
-    }
-    to {
-      transform: none;
+      transform: translateX(calc(var(--lado) * (100% + 4px)));
     }
   }
-  @keyframes sale {
-    from,
-    16% {
-      transform: none;
-      animation-timing-function: var(--tope);
-    }
+  @keyframes cede {
     to {
-      transform: translateX(calc(var(--lado) * (100vw + 1.6rem)));
+      transform: translateX(calc(var(--lado) * -22%));
+      opacity: 0.45;
     }
   }
-  /* Encabezado y marca del menú: quietos o viajando, nunca empujados. */
-  ::view-transition-old(encabezado),
-  ::view-transition-new(encabezado) {
+
+  /* La foto que viaja: cambia de tamaño sin deformarse ni mostrar dos recortes distintos a la vez. */
+  ::view-transition-group(foto) {
+    animation-duration: 0.46s;
+    z-index: 1;
+  }
+  ::view-transition-image-pair(foto) {
+    overflow: clip;
+    border-radius: var(--radio);
+  }
+  ::view-transition-old(foto),
+  ::view-transition-new(foto) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     animation-duration: 0.2s;
   }
-  ::view-transition-old(marca-menu):only-child,
-  ::view-transition-new(marca-menu):only-child {
-    animation-name: none;
+  ::view-transition-old(foto):only-child,
+  ::view-transition-new(foto):only-child {
+    animation-duration: 0.28s;
+  }
+
+  /* Encabezado fijo; la marca del menú viaja de una pestaña a otra. */
+  ::view-transition-group(encabezado) {
+    z-index: 2;
+  }
+  ::view-transition-group(marca-menu) {
+    z-index: 3;
+  }
+  ::view-transition-old(encabezado),
+  ::view-transition-new(encabezado) {
+    animation-duration: 0.18s;
   }
 
   /* Navegadores sin transición entre documentos. */
@@ -84,12 +107,12 @@
     overflow-x: clip;
   }
   .entra main {
-    animation: entra 0.5s var(--tope) both;
+    animation: entra 0.4s var(--fluida) both;
   }
   @keyframes entra {
     from {
       opacity: 0;
-      transform: translateX(3.5rem);
+      transform: translateY(1.25rem);
     }
   }
 }
@@ -104,6 +127,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 body {
   margin: 0;
@@ -371,6 +399,71 @@ ol {
   }
 }
 
+/* ---------- Controles deslizantes de las escenas ---------- */
+input[type='range'] {
+  --lleno: 0%;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(90deg, var(--acento) var(--lleno), rgb(255 255 255 / 0.4) var(--lleno));
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  background: rgb(255 255 255 / 0.4);
+}
+input[type='range']::-moz-range-progress {
+  height: 4px;
+  background: var(--acento);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 26px;
+  margin-top: -11px;
+  background: var(--blanco);
+  border-right: 4px solid var(--acento);
+  transform: skewX(-14deg);
+}
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 26px;
+  border: 0;
+  border-right: 4px solid var(--acento);
+  border-radius: 0;
+  background: var(--blanco);
+}
+
+/* ---------- Entradas al bajar ----------
+   Los bloques suben a su lugar conforme entran a la pantalla. Van atadas al avance de la página, sin JavaScript. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.rejilla, .areas, .pasos, .razones) > *,
+    .encabezado-seccion,
+    .torneo__foto,
+    .historia__foto,
+    .finderbot__foto,
+    .consejo__foto {
+      animation: sube linear both;
+      /* En variable: el minificador la mete en `animation` y el navegador descarta la regla. */
+      --avance: view();
+      animation-timeline: var(--avance);
+      animation-range: entry 0% entry min(70%, 22rem);
+    }
+  }
+}
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(2.25rem);
+  }
+}
+
 /* ---------- Tarjetas (sin caja: la foto y el título hacen el trabajo) ---------- */
 .tarjeta {
   position: relative;
@@ -388,10 +481,18 @@ ol {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.5s var(--fluida);
+}
+/* La foto se inclina hacia el cursor, como quien la levanta para verla (src/components/Inclinacion.astro). */
+.tarjeta__imagen {
+  transform: perspective(48rem) rotateX(var(--ix, 0deg)) rotateY(var(--iy, 0deg));
+  transition: transform 0.35s var(--tope), box-shadow 0.35s var(--tope);
+}
+.tarjeta:has(.tarjeta__enlace:hover) .tarjeta__imagen {
+  box-shadow: 0 18px 36px -14px rgb(0 27 54 / 0.45);
 }
 .tarjeta:has(.tarjeta__enlace:hover) .tarjeta__imagen img {
-  transform: scale(1.035);
+  transform: scale(1.045);
 }
 .tarjeta:has(.tarjeta__enlace:hover) .tarjeta__enlace {
   text-decoration: underline;

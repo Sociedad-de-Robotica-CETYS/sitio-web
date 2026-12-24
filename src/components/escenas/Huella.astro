@@ -1,0 +1,129 @@
+---
+// Nosotros: la huella del logo como circuito. Se traza al entrar y manda un pulso por el trazo que alguien señala.
+import { TERMINALES, TRAZOS } from '../../lib/huella';
+import { t, type Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+---
+
+<figure class="huella" data-huella>
+  <svg viewBox="150 70 430 570" role="img" aria-label={t(lang, 'huella.descripcion')}>
+    {TRAZOS.map(({ d, largo }, i) => (
+      <g data-trazo style={`--largo: ${largo}; --turno: ${i}`}>
+        <path class="base" d={d}></path>
+        <path class="pulso" d={d}></path>
+        <path class="zona" d={d}></path>
+      </g>
+    ))}
+    {TERMINALES.map(([x, y], i) => <circle cx={x} cy={y} r="15.5" style={`--turno: ${i}`}></circle>)}
+  </svg>
+  <figcaption>{t(lang, 'huella.texto')}</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-huella]').forEach((raiz) => {
+    const trazos = [...raiz.querySelectorAll<SVGGElement>('[data-trazo]')];
+    const encender = (g: SVGGElement) => {
+      if (g.classList.contains('activo')) return;
+      g.classList.add('activo');
+      g.querySelector('.pulso')!.addEventListener('animationend', () => g.classList.remove('activo'), { once: true });
+    };
+    // Con "reducir movimiento" no hay pulso: el trazo señalado solo cambia de color.
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const g of trazos) {
+      g.addEventListener('pointerenter', () => (quieto ? g.classList.add('encendido') : encender(g)));
+      g.addEventListener('pointerleave', () => g.classList.remove('encendido'));
+      if (!quieto) g.addEventListener('click', () => trazos.forEach(encender));
+    }
+    // Al terminar de trazarse, un primer pulso por cada trazo.
+    if (!quieto) trazos.forEach((g, i) => window.setTimeout(() => encender(g), 1500 + i * 160));
+  });
+</script>
+
+<style>
+  .huella {
+    margin: 0;
+    display: grid;
+    gap: var(--e-4);
+    justify-items: center;
+  }
+  svg {
+    width: 100%;
+    max-width: 26rem;
+    height: auto;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .base {
+    stroke: var(--blanco);
+    stroke-width: 19;
+  }
+  /* Un tramo corto de luz que recorre el trazo de punta a punta. */
+  .pulso {
+    stroke: var(--acento);
+    stroke-width: 19;
+    stroke-dasharray: 90px calc(var(--largo) * 1px + 200px);
+    stroke-dashoffset: 100px;
+  }
+  .encendido .base {
+    stroke: var(--acento);
+  }
+  .zona {
+    stroke: transparent;
+    stroke-width: 46;
+    cursor: pointer;
+    pointer-events: stroke;
+  }
+  circle {
+    fill: var(--marino);
+    stroke: var(--blanco);
+    stroke-width: 13;
+    pointer-events: none;
+  }
+  .activo .pulso {
+    animation: recorre calc(0.35s + var(--largo) * 1ms) cubic-bezier(0.45, 0.05, 0.4, 1);
+  }
+  @keyframes recorre {
+    from {
+      stroke-dashoffset: 100px;
+    }
+    to {
+      stroke-dashoffset: calc(var(--largo) * -1px - 20px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .base {
+      stroke-dasharray: calc(var(--largo) * 1px + 20px);
+      animation: trazar-huella 1.1s calc(0.15s + var(--turno) * 0.12s) var(--fluida) backwards;
+    }
+    circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: soldar 0.4s calc(0.7s + var(--turno) * 0.06s) var(--tope) backwards;
+    }
+  }
+  @keyframes trazar-huella {
+    from {
+      stroke-dashoffset: calc(var(--largo) * 1px + 20px);
+    }
+  }
+  @keyframes soldar {
+    from {
+      transform: scale(0);
+    }
+  }
+  figcaption {
+    font-size: var(--t-s);
+    color: rgb(255 255 255 / 0.85);
+    text-align: center;
+    max-width: 26rem;
+    text-wrap: balance;
+  }
+</style>

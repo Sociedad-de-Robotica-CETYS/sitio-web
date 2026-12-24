@@ -9,6 +9,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
+  Speculation-Rules: "/especulacion.json"
+
+# Al apuntar a un enlace, el navegador prepara esa página en segundo plano (Chrome y Edge): el cambio es inmediato.
+/especulacion.json
+  Content-Type: application/speculationrules+json
 
 # Archivos generados por Astro: llevan un hash en el nombre, se pueden guardar un año.
 /_astro/*

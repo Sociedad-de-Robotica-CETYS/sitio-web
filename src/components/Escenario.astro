@@ -1,0 +1,120 @@
+---
+// Marco de las escenas animadas: el canvas, su descripción, el texto al pie y el botón de pausa.
+// Cada escena pone lo suyo en src/components/escenas/ y su motor en src/lib/escenas/.
+import { t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+  /** Nombre con el que la encuentra su script: [data-escena="…"]. */
+  escena: string;
+  descripcion: string;
+  texto?: string;
+  /** Proporción del dibujo, p. ej. '4 / 3'. */
+  forma?: string;
+  /** Sin botón de pausa: la escena solo se mueve cuando alguien la usa. */
+  sinPausa?: boolean;
+  datos?: Record<string, string>;
+}
+const { lang, escena, descripcion, texto, forma = '10 / 8', sinPausa = false, datos = {} } = Astro.props;
+---
+
+<figure
+  class="escenario"
+  data-escena={escena}
+  data-t-pausar={t(lang, 'finder.pausar')}
+  data-t-seguir={t(lang, 'finder.seguir')}
+  data-t-iniciar={t(lang, 'finder.iniciar')}
+  {...datos}
+>
+  <canvas role="img" aria-label={descripcion} style={`aspect-ratio: ${forma}`}></canvas>
+  <figcaption>
+    <div class="escenario__texto">
+      {texto && <p>{texto}</p>}
+      <slot name="texto" />
+    </div>
+    <div class="escenario__controles">
+      <slot />
+      {!sinPausa && (
+        <button type="button" class="escenario__pausa barrido" data-pausa aria-label={t(lang, 'finder.pausar')}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+            <path class="i-sigue" d="M8 5v14l11-7z"></path>
+          </svg>
+        </button>
+      )}
+    </div>
+  </figcaption>
+</figure>
+
+<style>
+  .escenario {
+    margin: 0;
+    display: grid;
+    gap: var(--e-2);
+  }
+  canvas {
+    display: block;
+    /* El dibujo se sale un poco de su columna: así caben los robots que caen fuera de la pista. */
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    max-width: none;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+    touch-action: manipulation;
+  }
+  @media (min-width: 64rem) {
+    canvas {
+      width: calc(100% + 3.5rem);
+      margin: -1.5rem -1.5rem -1rem -2rem;
+    }
+  }
+  canvas:global(.lista) {
+    opacity: 1;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3) var(--e-5);
+    font-size: var(--t-s);
+    color: rgb(255 255 255 / 0.85);
+  }
+  .escenario__texto {
+    flex: 1 1 14rem;
+    max-width: 34rem;
+  }
+  .escenario__texto :global(p) {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1.5;
+    color: inherit;
+  }
+  .escenario__controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3);
+  }
+  .escenario__pausa {
+    --relleno: var(--blanco);
+    --texto-lleno: var(--marino-900);
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    border-radius: var(--radio);
+    background: transparent;
+    color: var(--blanco);
+    cursor: pointer;
+  }
+  .escenario__pausa svg {
+    fill: currentColor;
+  }
+  .escenario__pausa[data-estado='pausa'] .i-pausa,
+  .escenario__pausa:not([data-estado='pausa']) .i-sigue {
+    display: none;
+  }
+</style>

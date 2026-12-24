@@ -1,71 +1,25 @@
 // Dibuja la simulación de FinderBot en 3D sobre un canvas, sin librerías: proyección en perspectiva
 // y orden de atrás hacia adelante. Los colores salen de la identidad de la SRC (tokens.css).
 import { CONTORNO, LINEA, PASO_LIBRE, PISO, PISTA, VASO, type Corrida, type Vaso } from './finderbot';
-import { ROBOT } from './robot-finderbot';
+import { PEQUE_LOLAZO } from '../modelos/peque-lolazo';
+import { envolvente, Lienzo3D, LUZ, mezcla, punto, resta, type V2, type V3 } from './3d';
 
-type V3 = readonly [number, number, number];
-type V2 = readonly [number, number];
-const punto = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const resta = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cruz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unir = (a: V3): V3 => {
-  const n = Math.hypot(...a) || 1;
-  return [a[0] / n, a[1] / n, a[2] / n];
-};
-const LUZ = unir([-0.55, -0.35, 1.1]);
 const SOMBRA: V2 = [0.34, 0.2]; // desplazamiento de la sombra por milímetro de altura
 /** Cuánto se mece la cámara a cada lado, en radianes. */
 export const VAIVEN = 0.1;
 const LADOS = 22;
 const CIRCULO = Array.from({ length: LADOS }, (_, i) => [Math.cos((i / LADOS) * Math.PI * 2), Math.sin((i / LADOS) * Math.PI * 2)] as const);
 
-/** Envolvente convexa (cadena monótona de Andrew). */
-function envolvente(ps: V2[]): V2[] {
-  const o = [...ps].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const giro = (a: V2, b: V2, c: V2) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-  const media = (lista: V2[]) => {
-    const h: V2[] = [];
-    for (const p of lista) {
-      while (h.length > 1 && giro(h[h.length - 2]!, h[h.length - 1]!, p) <= 0) h.pop();
-      h.push(p);
-    }
-    h.pop();
-    return h;
-  };
-  return [...media(o), ...media(o.reverse())];
-}
-
-export class Escena {
-  private ctx: CanvasRenderingContext2D;
-  private ojo: V3 = [0, 0, 0];
-  private der: V3 = [1, 0, 0];
-  private arr: V3 = [0, 0, 1];
-  private fre: V3 = [0, 1, 0];
-  private f = 1;
-  private cx = 0;
-  private cy = 0;
+export class Escena extends Lienzo3D {
   /** Encuadre de toda la pista. */
   private f0 = 1;
   private cx0 = 0;
   private cy0 = 0;
-  private ancho = 1;
-  private alto = 1;
-  private lienzo: HTMLCanvasElement;
-
-  constructor(lienzo: HTMLCanvasElement) {
-    this.lienzo = lienzo;
-    this.ctx = lienzo.getContext('2d')!;
-  }
-
   /** Ajusta el tamaño y encuadra la pista con el piso alrededor. */
   medir() {
-    const caja = this.lienzo.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    [this.ancho, this.alto] = [caja.width, caja.height];
-    this.lienzo.width = Math.round(caja.width * dpr);
-    this.lienzo.height = Math.round(caja.height * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    [this.f0, this.cx0, this.cy0] = [1, 0, 0];
+    this.medirLienzo();
+    this.f0 = 1;
+    this.cx0 = this.cy0 = 0;
     // Hasta aquí llegan los vasos al rodar (medido en miles de caídas), en los dos extremos del vaivén.
     const [largo, corto] = [745, 520];
     const ps = [-VAIVEN, VAIVEN].flatMap((v) => {
@@ -87,53 +41,15 @@ export class Escena {
    * `cerca` va de 0 (toda la pista) a 1 (siguiendo al robot, más abajo y con más acercamiento).
    */
   camara(vaiven: number, cerca = 0, x = 0, y = 0) {
-    const mezcla = (a: number, b: number) => a + (b - a) * cerca;
-    const [az, el, r] = [-1.02 + vaiven, mezcla(0.72, 0.5), mezcla(2700, 1550)];
-    const mira: V3 = [x * cerca, y * cerca, mezcla(-40, 20)];
-    this.ojo = [mira[0] + Math.cos(az) * Math.cos(el) * r, mira[1] + Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r];
+    this.orbita(-1.02 + vaiven, mezcla(0.72, 0.5, cerca), mezcla(2700, 1550, cerca), [x * cerca, y * cerca, mezcla(-40, 20, cerca)]);
     // El centro del cuadro pasa del encuadre de la pista al del robot.
-    [this.f, this.cx, this.cy] = [this.f0 * mezcla(1, 1.75), mezcla(this.cx0, this.ancho / 2), mezcla(this.cy0, this.alto * 0.56)];
-    this.fre = unir(resta(mira, this.ojo));
-    this.der = unir(cruz(this.fre, [0, 0, 1]));
-    this.arr = cruz(this.der, this.fre);
-  }
-
-  private pro(p: V3): V2 {
-    const d = resta(p, this.ojo);
-    const k = this.f / punto(d, this.fre);
-    return [this.cx + punto(d, this.der) * k, this.cy - punto(d, this.arr) * k];
-  }
-
-  /** Punto de la pista bajo una coordenada del canvas (en píxeles CSS). */
-  aPista(sx: number, sy: number): V2 {
-    const [a, b] = [(sx - this.cx) / this.f, -(sy - this.cy) / this.f];
-    const rayo: V3 = [0, 1, 2].map((i) => this.fre[i]! + this.der[i]! * a + this.arr[i]! * b) as unknown as V3;
-    const t = -this.ojo[2] / rayo[2];
-    return [this.ojo[0] + rayo[0] * t, this.ojo[1] + rayo[1] * t];
-  }
-
-  private trazo(ps: readonly V2[]) {
-    const c = this.ctx;
-    c.beginPath();
-    ps.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
-    c.closePath();
-  }
-  private poli(ps: readonly V3[], relleno: string) {
-    this.trazo(ps.map((p) => this.pro(p)));
-    this.ctx.fillStyle = relleno;
-    this.ctx.fill();
-  }
-
-  /** ¿La cámara y el objeto quedan del mismo lado de una cara de la caja? Entonces va delante de ella. */
-  private delante(x: number, y: number, ox: number, oy: number, sx: number, sy: number) {
-    return (x > sx && ox > sx) || (x < -sx && ox < -sx) || (y > sy && oy > sy) || (y < -sy && oy < -sy);
+    this.lente(this.f0 * mezcla(1, 1.75, cerca), mezcla(this.cx0, this.ancho / 2, cerca), mezcla(this.cy0, this.alto * 0.56, cerca));
   }
 
   dibujar(corrida: Corrida, haz: boolean) {
-    const c = this.ctx;
     const r = corrida.robot;
-    c.clearRect(0, 0, this.ancho, this.alto);
-    const lejos = (o: Vaso) => punto(resta([o.x, o.y, o.z], this.ojo), this.fre);
+    this.limpiar();
+    const lejos = (o: Vaso) => this.lejos([o.x, o.y, o.z]);
     const orden = [...corrida.vasos].sort((a, b) => lejos(b) - lejos(a));
     const caidos = orden.filter((o) => o.estado === 'piso' || (o.estado === 'cae' && o.z < 20));
     const atras = caidos.filter((o) => !this.delante(o.x, o.y, this.ojo[0], this.ojo[1], PISTA, PISTA));
@@ -161,7 +77,7 @@ export class Escena {
       if (this.delante(lx, ly, ojoLocal[0], ojoLocal[1], 68, 68)) frente.push(o);
       else this.vaso(o);
     }
-    this.robot(corrida, ca, sa);
+    this.modelo(PEQUE_LOLAZO, r, corrida.fase === 'ataca' ? 'rgb(90 235 140)' : undefined);
     for (const o of [...frente, ...caidos.filter((o) => !atras.includes(o))]) this.vaso(o);
   }
 
@@ -313,43 +229,6 @@ export class Escena {
       c.fillStyle = '#74889d';
       c.fill();
       c.restore();
-    }
-  }
-
-  private robot(corrida: Corrida, ca: number, sa: number) {
-    const { x, y } = corrida.robot;
-    const c = this.ctx;
-    const led = corrida.fase === 'ataca' ? 'rgb(90 235 140)' : 'rgb(255 197 46)';
-    const gira = (p: V3): V3 => [p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca, p[2]];
-    // La cámara y la luz vistas desde el robot: así las normales del modelo no se recalculan.
-    const o = resta(this.ojo, [x, y, 0]);
-    const ojo: V3 = [o[0] * ca + o[1] * sa, -o[0] * sa + o[1] * ca, o[2]];
-    c.lineJoin = 'round';
-    for (const grupo of ROBOT) {
-      const caras = grupo
-        .map((cara) => ({ cara, d: Math.hypot(...resta(ojo, cara.m)) }))
-        .filter(({ cara }) => punto(cara.n, resta(ojo, cara.m)) > 0)
-        .sort((a, b) => b.d - a.d);
-      for (const { cara } of caras) {
-        const luz = 0.5 + 0.75 * Math.max(0, punto(gira(cara.n), LUZ));
-        const color = cara.led ? led : `rgb(${cara.color.map((k) => Math.min(255, Math.round(k * luz))).join(' ')})`;
-        c.beginPath();
-        for (const lazo of cara.v) {
-          lazo.forEach((p, i) => {
-            const g = gira(p);
-            const q = this.pro([g[0] + x, g[1] + y, g[2]]);
-            if (i) c.lineTo(q[0], q[1]);
-            else c.moveTo(q[0], q[1]);
-          });
-          c.closePath();
-        }
-        c.fillStyle = color;
-        c.fill('evenodd');
-        // Un trazo del mismo color tapa las rendijas entre caras.
-        c.strokeStyle = color;
-        c.lineWidth = 0.6;
-        c.stroke();
-      }
     }
   }
 }

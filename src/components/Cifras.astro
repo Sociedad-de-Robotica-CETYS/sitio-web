@@ -27,11 +27,39 @@ const lista = [
     {lista.map((x) => (
       <div>
         <dt>{x.etiqueta}</dt>
-        <dd>{x.valor}</dd>
+        <dd data-cifra>{x.valor}</dd>
       </div>
     ))}
   </dl>
 )}
+
+<script>
+  // Las cifras suben hasta su valor la primera vez que se ven. El número final siempre está en el HTML.
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const ojo = new IntersectionObserver(
+      (vistas) => {
+        for (const { target, isIntersecting } of vistas) {
+          if (!isIntersecting) continue;
+          ojo.unobserve(target);
+          const n = target as HTMLElement;
+          const final = n.textContent!;
+          const meta = Number(final);
+          if (!Number.isInteger(meta) || meta < 3) continue;
+          n.style.minWidth = `${n.offsetWidth}px`;
+          const inicio = performance.now();
+          const subir = (ahora: number) => {
+            const t = Math.min(1, (ahora - inicio) / 1100);
+            n.textContent = t < 1 ? String(Math.round(meta * (1 - (1 - t) ** 4))) : final;
+            if (t < 1) requestAnimationFrame(subir);
+          };
+          requestAnimationFrame(subir);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll('[data-cifra]').forEach((n) => ojo.observe(n));
+  }
+</script>
 
 <style>
   .cifras {
@@ -52,6 +80,7 @@ const lista = [
     font-stretch: 125%;
     letter-spacing: -0.04em;
     line-height: 0.95;
+    font-variant-numeric: tabular-nums;
     color: var(--marino);
   }
   .cifras dt {

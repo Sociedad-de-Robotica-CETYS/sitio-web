@@ -1,0 +1,171 @@
+---
+// Competencias: seguidor de línea sobre la pista de MECAMEX 2025. Se controla la velocidad: de más, se sale en la curva.
+import Escenario from '../Escenario.astro';
+import { t, type Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const id = 'velocidad-seguidor';
+---
+
+<Escenario lang={lang} escena="seguidor" descripcion={t(lang, 'seguidor.descripcion')} texto={t(lang, 'seguidor.texto')} forma="10 / 7.4">
+  <dl class="tiempos">
+    <div><dt>{t(lang, 'seguidor.vuelta')}</dt><dd data-vuelta>0.0 s</dd></div>
+    <div><dt>{t(lang, 'seguidor.mejor')}</dt><dd data-mejor>–</dd></div>
+  </dl>
+  <label class="velocidad" for={id}>
+    <span>{t(lang, 'seguidor.velocidad')} <output for={id} data-velocidad>1.5 m/s</output></span>
+    <input id={id} type="range" min="0.6" max="3.2" step="0.1" value="1.5" />
+  </label>
+</Escenario>
+
+<script>
+  import { circulo, Lienzo3D, type V2, type V3 } from '../../lib/escenas/3d';
+  import { montar } from '../../lib/escenas/bucle';
+  import { HOJA, LINEA_MECAMEX } from '../../lib/escenas/pista-mecamex';
+  import { Vuelta } from '../../lib/escenas/seguidor';
+  import { SEGUIDOR } from '../../lib/modelos/seguidor';
+
+  const LINEA: V2[] = Array.from({ length: LINEA_MECAMEX.length / 2 }, (_, i) => [LINEA_MECAMEX[i * 2]!, LINEA_MECAMEX[i * 2 + 1]!]);
+  const [W, H] = [HOJA.ancho / 2, HOJA.alto / 2];
+  const CONOS: V2[] = [[-1690, 330], [-1720, 60], [-1690, -210], [-1860, 200], [-1880, -70]];
+
+  class EscenaSeguidor extends Lienzo3D {
+    private fondo = document.createElement('canvas');
+    rastro: V2[] = [];
+
+    medir() {
+      this.medirLienzo();
+      this.orbita(-1.22, 0.88, 7600);
+      const hoja: V3[] = [[-W, -H, 0], [W, -H, 0], [W, H, 0], [-W, H, 0]];
+      this.lente(...this.encuadre([...hoja, [-1960, 0, 0]], 10));
+      // La hoja y la línea no cambian: se dibujan una vez y se copian en cada cuadro.
+      this.limpiar();
+      this.poli(hoja.map(([x, y]) => [x + 50, y - 40, -30] as const), 'rgb(0 14 32 / 0.4)');
+      this.poli([[-W, -H, 0], [W, -H, 0], [W, -H, -24], [-W, -H, -24]], '#aebccb');
+      this.poli([[W, -H, 0], [W, H, 0], [W, H, -24], [W, -H, -24]], '#8d9caf');
+      this.poli(hoja, '#f6f8fb');
+      this.tira(LINEA, 26, 0, '#15181b', true);
+      const [a, b] = [LINEA[0]!, LINEA[1]!];
+      this.tira([[a[0] - 90, a[1]], [a[0] + 90, b[1] + (a[1] - b[1])]], 22, 0, '#15181b');
+      for (const [x, y] of [...CONOS].sort((p, q) => this.lejos([q[0], q[1], 0]) - this.lejos([p[0], p[1], 0]))) this.cono(x, y);
+      this.fondo.width = this.lienzo.width;
+      this.fondo.height = this.lienzo.height;
+      this.fondo.getContext('2d')!.drawImage(this.lienzo, 0, 0);
+    }
+    private cono(x: number, y: number) {
+      this.poli(circulo(x + 26, y + 12, 92, -24, 20), 'rgb(0 14 32 / 0.4)');
+      this.poli([[x - 75, y - 75, -20], [x + 75, y - 75, -20], [x + 75, y + 75, -20], [x - 75, y + 75, -20]], '#d9540f');
+      const [base, punta] = [circulo(x, y, 56, -16, 20).map((p) => this.pro(p)), circulo(x, y, 20, 150, 12).map((p) => this.pro(p))];
+      const xs = base.map((p) => p[0]);
+      const g = this.ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0);
+      g.addColorStop(0, '#ff8a3a');
+      g.addColorStop(1, '#c9470a');
+      const izq = base.reduce((a, b) => (b[0] < a[0] ? b : a));
+      const der = base.reduce((a, b) => (b[0] > a[0] ? b : a));
+      const [pi, pd] = [punta.reduce((a, b) => (b[0] < a[0] ? b : a)), punta.reduce((a, b) => (b[0] > a[0] ? b : a))];
+      this.trazo(base);
+      this.ctx.fillStyle = g;
+      this.ctx.fill();
+      this.trazo([izq, pi, pd, der]);
+      this.ctx.fill();
+      this.trazo(punta);
+      this.ctx.fillStyle = '#ffa562';
+      this.ctx.fill();
+    }
+    dibujar(v: Vuelta) {
+      const c = this.ctx;
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, this.lienzo.width, this.lienzo.height);
+      c.drawImage(this.fondo, 0, 0);
+      c.restore();
+      // Estela amarilla por donde acaba de pasar
+      const n = this.rastro.length;
+      for (let i = 1; i < n; i++) this.tira([this.rastro[i - 1]!, this.rastro[i]!], 30, 1, `rgb(255 186 20 / ${(0.85 * i) / n})`);
+      const r = v.robot;
+      const z = v.mano * 420;
+      const [ca, sa] = [Math.cos(r.a), Math.sin(r.a)];
+      const huella = [[-46, -64], [30, -64], [140, -50], [160, -56], [160, 56], [140, 50], [30, 64], [-46, 64]];
+      this.poli(huella.map(([x, y]) => [r.x + x! * ca - y! * sa + 10 + z * 0.3, r.y + x! * sa + y! * ca - 8 - z * 0.2, 1] as const), `rgb(0 24 52 / ${0.3 - 0.18 * v.mano})`);
+      c.save();
+      c.globalAlpha = 1 - 0.35 * v.mano;
+      this.modelo(SEGUIDOR, { x: r.x, y: r.y, z, a: r.a }, undefined, 1.25);
+      c.restore();
+    }
+  }
+
+  function iniciar(raiz: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const escena = new EscenaSeguidor($('canvas') as HTMLCanvasElement);
+    const vuelta = new Vuelta(LINEA_MECAMEX);
+    const control = $<HTMLInputElement>('input');
+    const escribir = (n: HTMLElement, s: string) => n.textContent !== s && (n.textContent = s);
+    const leer = () => {
+      vuelta.rapidez = Number(control.value) * 1000;
+      escribir($('[data-velocidad]'), `${Number(control.value).toFixed(1)} m/s`);
+      control.style.setProperty('--lleno', `${((Number(control.value) - 0.6) / 2.6) * 100}%`);
+    };
+    const bucle = montar(raiz, {
+      medir: () => escena.medir(),
+      paso(dt) {
+        vuelta.paso(dt);
+      },
+      cuadro() {
+        const { x, y } = vuelta.robot;
+        const u = escena.rastro[escena.rastro.length - 1];
+        if (vuelta.estado !== 'corre') escena.rastro.splice(0, 2);
+        else if (!u || Math.hypot(u[0] - x, u[1] - y) > 24) {
+          escena.rastro.push([x, y]);
+          if (escena.rastro.length > 34) escena.rastro.shift();
+        }
+      },
+      pintar() {
+        escena.dibujar(vuelta);
+        escribir($('[data-vuelta]'), `${vuelta.tiempo.toFixed(1)} s`);
+        escribir($('[data-mejor]'), vuelta.mejor ? `${vuelta.mejor.toFixed(1)} s` : '–');
+      },
+    });
+    control.addEventListener('input', () => {
+      leer();
+      bucle.correr(true);
+    });
+    leer();
+  }
+  document.querySelectorAll<HTMLElement>('[data-escena="seguidor"]').forEach(iniciar);
+</script>
+
+<style>
+  .tiempos {
+    display: flex;
+    gap: var(--e-5);
+    margin: 0;
+  }
+  dt {
+    font-size: var(--t-xs);
+    color: rgb(255 255 255 / 0.82);
+  }
+  dd {
+    margin: 0;
+    min-width: 4.2ch;
+    font-weight: 800;
+    font-size: 1.35rem;
+    font-stretch: var(--ancho-titulos);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--blanco);
+  }
+  .velocidad {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--t-xs);
+    min-width: 11rem;
+  }
+  output {
+    font-weight: 700;
+    color: var(--blanco);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

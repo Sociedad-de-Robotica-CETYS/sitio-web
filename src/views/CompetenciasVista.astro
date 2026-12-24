@@ -1,5 +1,6 @@
 ---
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Seguidor from '../components/escenas/Seguidor.astro';
 import FilaTorneo from '../components/FilaTorneo.astro';
 import Vacio from '../components/Vacio.astro';
 import Base from '../layouts/Base.astro';
@@ -26,12 +27,15 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
 ---
 
 <Base lang={lang} ruta="competencias" titulo={titulo.texto} descripcion={intro?.texto} seo={d.seo} traducida={traduccion.listado()}>
-  <EncabezadoPagina titulo={titulo.texto} tituloLang={L(titulo)} intro={intro?.texto} introLang={intro && L(intro)} />
+  <EncabezadoPagina titulo={titulo.texto} tituloLang={L(titulo)} intro={intro?.texto} introLang={intro && L(intro)}>
+    <Seguidor slot="escena" lang={lang} />
+  </EncabezadoPagina>
   <section class="seccion">
     <div class="contenedor">
       {competencias.length === 0 ? (
         <Vacio mensaje={vacio.texto} lang={L(vacio)} />
       ) : (
+        <div class="recorrido">
         <ol class="linea">
           {anios.map((anio) => (
             <li class="linea__anio">
@@ -46,6 +50,16 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
             </li>
           ))}
         </ol>
+        {/* El seguidor de línea acompaña el recorrido: se queda a media pantalla y la línea pasa debajo. */}
+        <div class="recorrido__robot" aria-hidden="true">
+          <svg viewBox="0 0 48 72" width="40" height="60">
+            <rect x="2" y="8" width="8" height="18" rx="2" fill="#15181b" /><rect x="38" y="8" width="8" height="18" rx="2" fill="#15181b" />
+            <rect x="10" y="4" width="28" height="28" rx="3" fill="#c4323c" /><rect x="16" y="8" width="16" height="12" rx="2" fill="#2f6fb3" />
+            <path d="M19 32v26M29 32v26" stroke="#15181b" stroke-width="3" /><rect x="8" y="57" width="32" height="8" rx="2" fill="#c4323c" />
+            <path d="M13 61h2M20 61h2M27 61h2M34 61h2" stroke="#ffc52e" stroke-width="3" />
+          </svg>
+        </div>
+        </div>
       )}
     </div>
   </section>
@@ -89,32 +103,44 @@ const L = (x: { lang: Idioma }) => langSi(lang, x.lang);
       top: 6.5rem;
       align-self: start;
     }
-    /* Rastro del robot: se dibuja al avanzar por la temporada. */
+    /* La línea que sigue el robot: amarilla por donde ya pasó y gris por delante. El fondo es fijo a la ventana, así
+       que el cambio de color siempre queda a la altura del robot. */
     .linea__torneos::before {
       content: '';
       position: absolute;
       left: calc(var(--e-7) / -2 - 2px);
       top: 0.6rem;
-      bottom: 0;
+      bottom: calc(var(--e-8) * -1);
       width: 4px;
-      background: var(--acento);
-      transform-origin: top;
+      background: linear-gradient(var(--acento) 48vh, var(--gris-claro) 48vh) fixed;
     }
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      @media (prefers-reduced-motion: no-preference) {
-        .linea__torneos::before {
-          animation: trazar linear both;
-          /* En variable: el minificador la mete en `animation` y el navegador descarta la regla. */
-          --avance: view();
-          animation-timeline: var(--avance);
-          animation-range: entry 40% exit 0%;
-        }
-      }
+    .linea__anio:last-child .linea__torneos::before {
+      bottom: 0;
+    }
+    .recorrido {
+      position: relative;
+    }
+    .recorrido__robot {
+      display: block;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(15rem + var(--e-7) / 2 - 20px);
+      width: 40px;
+      pointer-events: none;
+    }
+    .recorrido__robot svg {
+      position: sticky;
+      top: calc(48vh - 34px);
+      filter: drop-shadow(0 3px 4px rgb(0 27 54 / 0.35));
     }
   }
-  @keyframes trazar {
-    from {
-      transform: scaleY(0);
+  .recorrido__robot {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .recorrido__robot {
+      display: block;
     }
   }
 </style>
