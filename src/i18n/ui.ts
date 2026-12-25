@@ -45,9 +45,10 @@ const es = {
   'inicio.robots': 'Nuestros robots',
 
   // Combate animado del inicio
-  'sumo.descripcionMini': 'Combate de minisumo en 3D: Mini Lolazo y un rival pelean sobre un ring negro de borde blanco hasta que uno sale.',
-  'sumo.textoMini': 'Dos robots autónomos de 500 g, un dohyo de 77 cm, y pierde el primero que sale. Toca el ring para cambiar de lugar al rival.',
-  'sumo.real': 'Pelea real: Mini Lolazo en la UTT 2026.',
+  'adelanto.etiqueta': 'Adelanto',
+  'adelanto.titulo': 'Phantom contra Aegis. Esto todavía no pasa.',
+  'adelanto.texto': 'Dos minisumos nuevos, todavía en diseño. Pierde el primero que sale del ring.',
+  'adelanto.descripcion': 'Animación en 3D: Phantom, un robot oscuro, y Aegis, gris y azul con dos banderas, pelean sobre un ring negro de borde blanco hasta que uno sale. Cada quien gana una pelea.',
   'sumo.descripcion3kg': 'Combate de sumo de 3 kg en 3D: dos robots metálicos chocan sobre un ring y sacan chispas.',
   'sumo.texto3kg': 'Sumo de 3 kg: la misma idea del minisumo, con robots seis veces más pesados. Toca el ring para retar al robot de la SRC.',
   'sumo.rival': 'Rival',
@@ -236,9 +237,10 @@ const en: Record<Clave, string> = {
 
   'inicio.logros': 'Highlights',
   'inicio.temporada': 'Season',
-  'sumo.descripcionMini': '3D minisumo bout: Mini Lolazo and a rival fight on a black ring with a white edge until one of them is out.',
-  'sumo.textoMini': 'Two 500 g autonomous robots, a 77 cm ring, and the first one out loses. Tap the ring to move the rival.',
-  'sumo.real': 'Real match: Mini Lolazo at UTT 2026.',
+  'adelanto.etiqueta': 'Sneak peek',
+  'adelanto.titulo': "Phantom vs. Aegis. This hasn't happened yet.",
+  'adelanto.texto': 'Two new minisumo robots, still being designed. The first one out of the ring loses.',
+  'adelanto.descripcion': '3D animation: Phantom, a dark robot, and Aegis, gray and blue with two flags, fight on a black ring with a white edge until one of them is out. Each one wins a match.',
   'sumo.descripcion3kg': '3D 3 kg sumo bout: two metal robots crash on a ring and throw sparks.',
   'sumo.texto3kg': '3 kg sumo: the same idea as minisumo, with robots six times heavier. Tap the ring to challenge the SRC robot.',
   'sumo.rival': 'Rival',

@@ -69,16 +69,19 @@ scripts/                  # verificar-panel, limpiar-ejemplos, generar-marca
 
   | Pestaña | Escena | De dónde sale |
   |---|---|---|
-  | Inicio | Minisumo | Primera pelea: video de la UTT 2026 (`sumo-utt.ts`). Las demás, al azar. Tocar a Mini Lolazo la repite |
+  | Inicio | Adelanto en video | Phantom contra Aegis, dos minisumos en diseño (`Adelanto.astro` y `src/assets/adelanto/`) |
   | Nosotros | Huella | Trazos del emblema oficial (`src/lib/huella.ts`) |
   | Robots | Sala 3D | Modelos de Peque Lolazo MK3 (CAD) y Mini Lolazo (renders y videos) |
   | Competencias | Seguidor de línea | Pista de MECAMEX 2025, rectificada de un video (`pista-mecamex.ts`) |
-  | Noticias | Sumo de 3 kg | Mismo motor del minisumo |
+  | Noticias | Sumo de 3 kg | Peleas al azar (`sumo.ts`) |
   | Únete | FinderBot | Pista del reglamento de la SRC. Tocar el robot (o escribir `mk3`) repite la corrida de 18 s de la UTT 2026 |
   | Patrocinadores | Hockeybot | Los logos de las bandas salen de Patrocinadores (los activos) |
   | Contacto | Mini Lolazo | Voltea hacia el cursor o el enlace enfocado |
 
   `peque-lolazo-casco.json` es la forma exterior simplificada del CAD; el STEP no está en el repositorio, que es público.
+  **El adelanto de Inicio** se renderiza fuera de este repositorio: aquí solo van los videos terminados. Los modelos, el CAD
+  y las notas de esos dos robots no se suben, porque el repositorio es público. El servidor no entrega archivos por partes
+  (y Safari las exige para reproducir), así que la página baja el video completo y lo reproduce desde memoria.
   Si se toca un motor, correr su prueba: `npm run probar-finderbot`, `npm run probar-sumo` o `npm run probar-hockey`.
 - **Transición entre páginas** (`src/styles/global.css` y `public/js/transiciones.js`): entre pestañas se desliza en el
   sentido del menú; al abrir un robot o una noticia, su foto viaja a la ficha (`data-viaja`). Chrome y Edge preparan la

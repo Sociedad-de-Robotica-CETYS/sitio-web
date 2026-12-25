@@ -54,7 +54,7 @@ borraron las entradas de EJEMPLO (siguen en el historial de git, incluidos los n
 | [ ] | Torneo UABC 2025 | "Participamos", 28 de febrero | Solo hay fotos; faltan los resultados |
 | [ ] | Auto-Cage | Ligado al 1.er lugar de combate autónomo de RoboGames 2024; estado "Retirado" | El robot dice "AUTO-CAGE" en la foto con la medalla: liga y estado **inferidos** |
 | [x] | Miranda | "Miranda Pérez Hernández" en el consejo; "Miranda Pérez" en noticias y resultados | Confirmado por Dominic (23/12/2026) |
-| [x] | Pelea real en Inicio | El robot ganador se presenta como Mini Lolazo | Confirmado por Dominic (24/12/2026); video `6df7e977…mp4`, carpeta UTT 2026 |
+| [x] | Adelanto en Inicio (Phantom y Aegis) | Se presentan como minisumos en diseño; todavía no compiten ni tienen resultados | Material y textos entregados por Dominic (24/12/2026). El video es una animación |
 | [ ] | Montserrat Palmer | Se cambió "Monserrat" por "Montserrat" | Así aparece en su correo de CETYS y en la lista de InterCETYS 2026; el post de Instagram dice "Monserrat" |
 | [ ] | Innova CNC | Patrocinador activo, nivel Aliados | Es el logo que no se leía; el nombre se tomó del propio logo |
 | [ ] | Avit Soluciones y SOMAQ | En "Nos han apoyado" | Avit: bandera de MiniFox y prensa 2024. SOMAQ: *Rendición 2023*. ¿Siguen apoyando? |

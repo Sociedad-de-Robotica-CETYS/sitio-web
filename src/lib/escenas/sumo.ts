@@ -1,4 +1,4 @@
-// Motor de los combates de sumo (minisumo y 3 kg): dos robots autónomos en un dohyo. Milímetros y segundos, a escala de
+// Motor del combate de sumo de 3 kg: dos robots autónomos en un dohyo. Milímetros y segundos, a escala de
 // minisumo (ring de 77 cm, robots de 10 × 10 cm); el de 3 kg es el doble de grande y guarda la misma proporción.
 import { limitar, norma, TAU, type Pose } from './3d.ts';
 
@@ -7,12 +7,6 @@ export const NEGRO = 360; // radio de la superficie negra
 export const ALTO = 25;
 const MEDIO = 49; // medio robot
 
-/** Una pelea grabada: x, y (mm) y rumbo (grados) de cada robot, seguidos, cada `paso` segundos. */
-export interface GuionSumo {
-  paso: number;
-  src: readonly number[];
-  rival: readonly number[];
-}
 type Plan = 'busca' | 'ataca' | 'flanquea' | 'zafa' | 'orilla';
 export interface Luchador extends Pose {
   z: number;
@@ -46,15 +40,13 @@ export class Combate {
   /** Último choque, para las chispas y la sacudida: el dibujo lo consume. */
   golpe: { x: number; y: number; fuerza: number } | null = null;
   private reloj = 0;
-  private guion: GuionSumo | null;
   private contacto = 0; // segundos seguidos en contacto
   private forcejeo = 0; // cuánto aguantan de frente antes de que una cuña entre
   private suelto = 1; // segundos desde el último contacto
   private azar: () => number;
 
-  constructor(azar: () => number = Math.random, guion: GuionSumo | null = null) {
+  constructor(azar: () => number = Math.random) {
     this.azar = azar;
-    this.guion = guion;
     this.src = this.nuevo(1, 9.5);
     this.rival = this.nuevo(0.84, 7);
     this.colocar();
@@ -65,9 +57,6 @@ export class Combate {
   private nuevo(fuerza: number, giro: number): Luchador {
     return { x: 0, y: 0, z: 0, a: 0, v: 0, w: 0, cabeceo: 0, alabeo: 0, fuerza, giro, plan: 'busca', reloj: 0, lado: 1, levantado: false, opacidad: 1, mano: 0, marcas: [] };
   }
-  get grabada() {
-    return this.guion !== null;
-  }
   private get dos() {
     return [this.src, this.rival] as const;
   }
@@ -75,9 +64,7 @@ export class Combate {
   /** Pone a los dos en sus marcas. */
   private colocar(rival?: { x: number; y: number }) {
     const { src, rival: r } = this;
-    if (this.guion) {
-      this.leer(0, 0);
-    } else if (rival) {
+    if (rival) {
       Object.assign(r, rival, { a: this.azar() * TAU });
       if (Math.hypot(src.x - r.x, src.y - r.y) < 190) {
         const a = Math.atan2(-r.y, -r.x);
@@ -102,39 +89,17 @@ export class Combate {
   retar(x: number, y: number) {
     const d = Math.hypot(x, y);
     if (d > 300) [x, y] = [(x * 300) / d, (y * 300) / d];
-    this.guion = null;
     if (this.fase === 'gana' || this.fase === 'retira') Object.assign(this.src, { opacidad: 1, mano: 0 });
     this.colocar({ x, y });
     Object.assign(this.src, { opacidad: 1, mano: 0 });
     Object.assign(this.rival, { opacidad: 0, mano: 1 });
     [this.fase, this.reloj] = ['entra', 0];
   }
-  /** Vuelve a empezar, con una pelea grabada o al azar. */
-  reiniciar(guion: GuionSumo | null = null) {
-    this.guion = guion;
+  /** Vuelve a empezar. */
+  reiniciar() {
     this.colocar();
     for (const l of this.dos) [l.opacidad, l.mano] = [0, 1];
     [this.fase, this.reloj] = ['entra', 0];
-  }
-
-  private leer(t: number, dt: number): boolean {
-    const g = this.guion!;
-    const n = g.src.length / 3 - 1;
-    const u = t / g.paso;
-    if (u >= n) return false;
-    const i = Math.floor(u);
-    const f = u - i;
-    for (const [l, datos] of [[this.src, g.src], [this.rival, g.rival]] as const) {
-      const en = (k: number) => {
-        const p = (j: number) => datos[Math.max(0, Math.min(n, j)) * 3 + k]!;
-        const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
-        return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
-      };
-      const [x, y, a] = [en(0), en(1), norma((en(2) * Math.PI) / 180)];
-      if (dt > 0) l.v = ((x - l.x) * Math.cos(a) + (y - l.y) * Math.sin(a)) / dt;
-      [l.x, l.y, l.a] = [x, y, a];
-    }
-    return true;
   }
 
   paso(dt: number) {
@@ -146,17 +111,12 @@ export class Combate {
     } else if (this.fase === 'espera') {
       if (this.reloj > 0.8) [this.fase, this.reloj] = ['pelea', 0];
     } else if (this.fase === 'pelea') {
-      if (this.guion) {
-        if (!this.leer(this.reloj, dt)) this.gana('src');
-        else this.orillas(dt);
-      } else {
-        this.pensar(this.src, this.rival, dt);
-        this.pensar(this.rival, this.src, dt);
-        this.rodar(dt);
-        this.chocar(dt);
-        this.orillas(dt);
-        for (const [l, otro] of [[this.src, 'rival'], [this.rival, 'src']] as const) if (Math.hypot(l.x, l.y) > RING + 14) this.gana(otro);
-      }
+      this.pensar(this.src, this.rival, dt);
+      this.pensar(this.rival, this.src, dt);
+      this.rodar(dt);
+      this.chocar(dt);
+      this.orillas(dt);
+      for (const [l, otro] of [[this.src, 'rival'], [this.rival, 'src']] as const) if (Math.hypot(l.x, l.y) > RING + 14) this.gana(otro);
     } else if (this.fase === 'gana') {
       // El que gana retrocede un poco y da vueltas; el otro termina de caer.
       const g = this.ganador === 'src' ? this.src : this.rival;
@@ -190,7 +150,6 @@ export class Combate {
   private gana(quien: 'src' | 'rival') {
     this.ganador = quien;
     this.marcador[quien]++;
-    this.guion = null;
     (quien === 'src' ? this.src : this.rival).lado = this.azar() < 0.5 ? -1 : 1;
     [this.fase, this.reloj] = ['gana', 0];
   }

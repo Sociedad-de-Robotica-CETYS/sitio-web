@@ -1,8 +1,7 @@
-// Los dos minisumos del combate del inicio (10 × 10 cm). Mini Lolazo sale de sus renders y videos: cuña de metal con tres
-// ventanas para los sensores, aletas arriba, tarjeta atrás, llantas grandes y dos banderas. El rival es el de la pelea de
-// la UTT: cuña negra, cuerpo rojo, llantas azules y cables naranjas.
+// Mini Lolazo (10 × 10 cm), a partir de sus renders y videos: cuña de metal con tres ventanas para los sensores, aletas
+// arriba, tarjeta atrás, llantas grandes y dos banderas.
 import type { Cara, Modelo, RGB, V3 } from '../escenas/3d';
-import { barra, caja, cara, cilindro, disco, par } from './piezas';
+import { barra, caja, cara, cilindro, par } from './piezas';
 
 const NEGRO: RGB = [48, 53, 60];
 const METAL: RGB = [172, 183, 194];
@@ -38,25 +37,4 @@ export const MINI_LOLAZO: Modelo = [
     ...caja(-38, -30, 6, 14, 53, 58, [190, 40, 44]),
   ],
   par([...barra([-20, 14, 54], [-34, 40, 104], 3, [226, 232, 238])]),
-];
-
-const ROJO: RGB = [196, 44, 52];
-const AZUL: RGB = [30, 112, 196];
-export const RIVAL_MINISUMO: Modelo = [
-  par([...cilindro(-26, 17, 22, 49, 17, AZUL, [150, 190, 226]), ...cilindro(-26, 17, 48, 49.6, 5, [70, 76, 84])]),
-  [
-    ...caja(-42, 12, -22, 22, 6, 40, ROJO, [214, 60, 66]),
-    cara([[50, -49, 0], [50, 49, 0], [14, 46, 44], [14, -46, 44]], NEGRO),
-    cara([[12, 46, 4], [12, -46, 4], [14, -46, 44], [14, 46, 44]], NEGRO),
-    ...par([cara([[50, 49, 0], [12, 46, 0], [14, 46, 44]], NEGRO)]),
-  ],
-  [...caja(-38, -6, -18, 18, 40, 48, [30, 60, 120], [44, 84, 160])],
-  [
-    ...barra([-34, -10, 48], [-22, -16, 62], 2.6, [228, 120, 30]),
-    ...barra([-22, -16, 62], [-4, 0, 60], 2.6, [228, 120, 30]),
-    ...barra([-4, 0, 60], [2, 14, 46], 2.6, [228, 120, 30]),
-    ...barra([-36, 8, 48], [-28, 14, 58], 2.2, [230, 190, 40]),
-    ...barra([-28, 14, 58], [-10, 12, 50], 2.2, [230, 190, 40]),
-    ...disco(-20, 0, 48, 54, 5, [30, 33, 38]),
-  ],
 ];

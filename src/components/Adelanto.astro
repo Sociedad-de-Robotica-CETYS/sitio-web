@@ -1,0 +1,252 @@
+---
+// Portada: el adelanto en video de los próximos minisumos. El video se renderiza fuera de este repositorio (los modelos no
+// son públicos); aquí solo viven los archivos terminados, en src/assets/adelanto/.
+import { Image } from 'astro:assets';
+import anchoAv1 from '../assets/adelanto/ancho-av1.mp4?url';
+import anchoH264 from '../assets/adelanto/ancho-h264.mp4?url';
+import cuadroAv1 from '../assets/adelanto/cuadro-av1.mp4?url';
+import cuadroH264 from '../assets/adelanto/cuadro-h264.mp4?url';
+import portada from '../assets/adelanto/portada.jpg';
+import { t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+---
+
+<div
+  class="adelanto"
+  data-adelanto
+  data-ancho={`${anchoAv1} ${anchoH264}`}
+  data-cuadro={`${cuadroAv1} ${cuadroH264}`}
+  data-t-pausar={t(lang, 'finder.pausar')}
+  data-t-seguir={t(lang, 'finder.seguir')}
+  data-t-iniciar={t(lang, 'finder.iniciar')}
+>
+  <div class="adelanto__pantalla" role="img" aria-label={t(lang, 'adelanto.descripcion')}>
+    <Image src={portada} alt="" widths={[640, 960, 1280]} sizes="(min-width: 48rem) 100vw, 178vw" loading="eager" fetchpriority="high" />
+    <video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true"></video>
+  </div>
+  <p class="adelanto__nombre" aria-hidden="true" data-nombre></p>
+  <div class="contenedor adelanto__pie">
+    <div class="adelanto__texto">
+      <p class="adelanto__etiqueta">{t(lang, 'adelanto.etiqueta')}</p>
+      <p class="adelanto__titulo">{t(lang, 'adelanto.titulo')}</p>
+      <p>{t(lang, 'adelanto.texto')}</p>
+    </div>
+    <button type="button" class="adelanto__pausa barrido" data-pausa data-estado="pausa" aria-label={t(lang, 'finder.iniciar')} hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+        <path class="i-sigue" d="M8 5v14l11-7z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Cuándo aparece el nombre de cada robot, en segundos del video.
+  const NOMBRES: [string, number, number][] = [
+    ['Phantom', 0.35, 1.95],
+    ['Aegis', 2.1, 3.7],
+  ];
+
+  function iniciar(raiz: HTMLElement) {
+    const video = raiz.querySelector('video')!;
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-pausa]')!;
+    const nombre = raiz.querySelector<HTMLElement>('[data-nombre]')!;
+    const d = raiz.dataset;
+    let quiere = false;
+    let visible = false;
+    let carga: Promise<void> | null = null;
+
+    // El servidor no entrega archivos por partes y Safari las exige para reproducir: se baja completo y se usa en memoria.
+    const cargar = () =>
+      (carga ??= (async () => {
+        const [av1, h264] = (window.matchMedia('(min-width: 48rem)').matches ? d.ancho! : d.cuadro!).split(' ') as [string, string];
+        const r = await fetch(video.canPlayType('video/mp4; codecs="av01.0.05M.10"') === 'probably' ? av1 : h264);
+        if (!r.ok) throw new Error(`video ${r.status}`);
+        video.src = URL.createObjectURL(await r.blob());
+      })());
+    const rotular = () => {
+      boton.dataset.estado = quiere ? 'corre' : 'pausa';
+      boton.setAttribute('aria-label', quiere ? d.tPausar! : video.currentTime > 0 ? d.tSeguir! : d.tIniciar!);
+    };
+    const aplicar = async () => {
+      rotular();
+      if (!quiere || !visible) return video.pause();
+      try {
+        await cargar();
+        if (quiere && visible) await video.play();
+      } catch {
+        // Sin video (red caída o el teléfono en ahorro de batería) se queda la imagen, y el botón vuelve a "iniciar".
+        if (!video.src) carga = null;
+        if (visible) quiere = false;
+        rotular();
+      }
+    };
+    const rotulo = () => {
+      const s = video.currentTime;
+      const n = NOMBRES.find(([, a, b]) => s >= a && s < b)?.[0];
+      nombre.classList.toggle('visible', !!n);
+      if (n && nombre.textContent !== n) nombre.textContent = n;
+      if (!video.paused) requestAnimationFrame(rotulo);
+    };
+    video.addEventListener('playing', () => {
+      raiz.classList.add('corre');
+      rotulo();
+    });
+    boton.addEventListener('click', () => {
+      quiere = !quiere;
+      aplicar();
+    });
+    boton.hidden = false;
+
+    const ahorra = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    quiere = !ahorra && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rotular();
+    new IntersectionObserver(
+      ([e]) => {
+        visible = !!e?.isIntersecting;
+        aplicar();
+      },
+      { threshold: 0.15 },
+    ).observe(raiz.querySelector('.adelanto__pantalla')!);
+  }
+  const todos = () => document.querySelectorAll<HTMLElement>('[data-adelanto]').forEach(iniciar);
+  // Si el navegador prepara la página en segundo plano, el video espera a que alguien la abra.
+  const doc = document as Document & { prerendering?: boolean };
+  if (doc.prerendering) document.addEventListener('prerenderingchange', todos, { once: true });
+  else todos();
+</script>
+
+<style>
+  .adelanto {
+    display: contents;
+  }
+  .adelanto__pantalla {
+    position: relative;
+    grid-area: pantalla;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  .adelanto__pantalla :global(img),
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+  video {
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+  }
+  .corre video {
+    opacity: 1;
+  }
+  /* Velo: la imagen se funde con el fondo donde va el texto. */
+  .adelanto__pantalla::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--noche) 2%, rgb(1 8 18 / 0) 42%), linear-gradient(180deg, rgb(1 8 18 / 0.55), rgb(1 8 18 / 0) 18%);
+  }
+  .adelanto__nombre {
+    grid-area: pantalla;
+    z-index: 1;
+    align-self: start;
+    justify-self: start;
+    margin: var(--e-5) 0 0 1rem;
+    font-family: var(--fuente-titulos);
+    font-stretch: var(--ancho-titulos);
+    font-weight: 800;
+    font-size: var(--t-xl);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--blanco);
+    clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%);
+    transition: clip-path 0.45s var(--fluida);
+    pointer-events: none;
+  }
+  .adelanto__nombre.visible {
+    clip-path: polygon(0 -10%, 112% -10%, 100% 110%, -12% 110%);
+  }
+  .adelanto__pie {
+    grid-area: pie;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--e-5);
+    padding-bottom: var(--e-6);
+  }
+  .adelanto__texto p {
+    margin: 0;
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .adelanto__texto .adelanto__etiqueta {
+    display: inline-block;
+    margin-bottom: var(--e-2);
+    padding: 0.2rem 0.85rem 0.2rem 0.65rem;
+    background: var(--acento);
+    color: var(--marino-900);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    line-height: 1.4;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.5rem) 100%, 0 100%);
+  }
+  .adelanto__texto .adelanto__titulo {
+    font-weight: 700;
+    color: var(--blanco);
+  }
+  .adelanto__pausa {
+    --relleno: var(--blanco);
+    --texto-lleno: var(--marino-900);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    border-radius: var(--radio);
+    background: rgb(1 8 18 / 0.4);
+    color: var(--blanco);
+    cursor: pointer;
+  }
+  .adelanto__pausa[hidden] {
+    display: none;
+  }
+  .adelanto__pausa svg {
+    fill: currentColor;
+  }
+  .adelanto__pausa[data-estado='pausa'] .i-pausa,
+  .adelanto__pausa:not([data-estado='pausa']) .i-sigue {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .adelanto__pantalla {
+      grid-area: 1 / 1 / -1 / -1;
+      aspect-ratio: auto;
+    }
+    .adelanto__pantalla :global(img),
+    video {
+      object-position: 60% 50%;
+    }
+    .adelanto__pantalla::after {
+      background:
+        linear-gradient(90deg, rgb(1 8 18 / 0.94), rgb(1 8 18 / 0.72) 30%, rgb(1 8 18 / 0) 58%),
+        linear-gradient(0deg, rgb(1 8 18 / 0.92), rgb(1 8 18 / 0) 34%);
+    }
+    .adelanto__nombre {
+      grid-area: texto;
+      align-self: start;
+      justify-self: end;
+      margin: var(--e-7) max(1rem, calc((100vw - var(--ancho)) / 2 + 1rem)) 0 0;
+      font-size: var(--t-xxl);
+    }
+  }
+</style>

@@ -1,6 +1,5 @@
 // Prueba el motor de sumo con cientos de peleas al azar: npm run probar-sumo
-import { Combate, RING } from '../src/lib/escenas/sumo.ts';
-import { PELEA_UTT } from '../src/lib/escenas/sumo-utt.ts';
+import { Combate } from '../src/lib/escenas/sumo.ts';
 const azar = (s) => () => {
   s = (s + 0x6d2b79f5) | 0;
   let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -39,11 +38,6 @@ for (let i = 1; i <= n; i++) {
 duran.sort((a, b) => a - b);
 const p = (q) => duran[Math.floor((n - 1) * q)].toFixed(1);
 console.log(`${n} peleas · duran ${p(0.05)} a ${p(0.95)} s, mediana ${p(0.5)}, máximo ${p(1)} · la SRC gana ${Math.round((src / n) * 100)}% · ${solo} terminan sin tocarse`);
-const u = new Combate(azar(1), PELEA_UTT);
-let t = 0;
-while (u.fase !== 'gana' && t < 9) { u.paso(1 / 120); t += 1 / 120; }
-console.log(`Pelea de la UTT: gana ${u.ganador} a los ${(t - 0.8).toFixed(1)} s, rival a ${Math.round(Math.hypot(u.rival.x, u.rival.y))} mm (orilla ${RING})`);
-if (u.ganador !== 'src' || Math.hypot(u.rival.x, u.rival.y) < RING) fallas.push('la pelea de la UTT no termina como en el video');
 if (solo > n * 0.05) fallas.push('demasiadas peleas sin contacto');
 if (fallas.length) {
   console.error(`✗ ${fallas.length} fallas:\n${fallas.slice(0, 10).join('\n')}`);

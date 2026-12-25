@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
+import Adelanto from '../components/Adelanto.astro';
 import Cifras from '../components/Cifras.astro';
-import Sumo from '../components/escenas/Sumo.astro';
 import FilaTorneo from '../components/FilaTorneo.astro';
 import LogosPatrocinadores from '../components/LogosPatrocinadores.astro';
 import Markdown from '../components/Markdown.astro';
@@ -48,17 +48,15 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
   traducida={traduccion.inicio(pagina)}
 >
   <section class="heroe seccion--oscura">
-    <div class="contenedor heroe__rejilla">
-      <div class="heroe__texto">
-        <h1 lang={langSi(lang, titulo.lang)}>{titulo.texto}</h1>
-        <p class="heroe__bajada" lang={langSi(lang, texto.lang)}>{texto.texto}</p>
-        <div class="grupo-botones">
-          <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.patrocina')}</a>
-          <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
-        </div>
+    <div class="contenedor heroe__texto">
+      <h1 lang={langSi(lang, titulo.lang)}>{titulo.texto}</h1>
+      <p class="heroe__bajada" lang={langSi(lang, texto.lang)}>{texto.texto}</p>
+      <div class="grupo-botones">
+        <a class="boton boton--acento" href={url(lang, 'patrocinadores')}>{t(lang, 'boton.patrocina')}</a>
+        <a class="boton boton--contorno" href={url(lang, 'unete')}>{t(lang, 'boton.unete')}</a>
       </div>
-      <Sumo lang={lang} clase="mini" />
     </div>
+    <Adelanto lang={lang} />
   </section>
 
   {d.hero_imagen && (
@@ -184,28 +182,44 @@ const nombreSitio = tr(lang, general.nombre_completo, general.en.nombre_completo
 
 <style>
   .heroe {
-    background: var(--marino);
-    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-    overflow: hidden;
-  }
-  .heroe__rejilla {
+    --noche: #010812;
     display: grid;
-    gap: var(--e-7);
-    align-items: center;
+    grid-template: 'pantalla' auto 'texto' auto 'pie' auto / minmax(0, 1fr);
+    background: var(--noche);
+  }
+  .heroe__texto {
+    grid-area: texto;
+    z-index: 1;
+    /* En el teléfono el título se encima en la parte baja del video. */
+    margin-top: -3.5rem;
+    padding-bottom: var(--e-6);
   }
   .heroe h1 {
-    margin-bottom: var(--e-5);
+    margin-bottom: var(--e-4);
   }
   .heroe__bajada {
     font-size: var(--t-l);
     line-height: 1.45;
     color: rgb(255 255 255 / 0.92);
-    max-width: 34rem;
-    margin-bottom: var(--e-6);
+    max-width: 30rem;
+    margin-bottom: var(--e-5);
   }
-  @media (min-width: 64rem) {
-    .heroe__rejilla {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  .heroe :global(.adelanto__pie) {
+    z-index: 1;
+  }
+  @media (min-width: 48rem) {
+    .heroe {
+      grid-template: 'texto' 1fr 'pie' auto / minmax(0, 1fr);
+      min-height: clamp(36rem, calc(100svh - 4.5rem), 56rem);
+    }
+    .heroe__texto {
+      align-self: center;
+      margin-top: 0;
+      padding-block: var(--e-7) var(--e-6);
+    }
+    .heroe h1 {
+      max-width: 9.5em;
+      font-size: clamp(2.35rem, 0.9rem + 3.6vw, 4.25rem);
     }
   }
 
